@@ -6,6 +6,7 @@ import {
 } from '../../../shared/chess/services/chess-sound.service';
 import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
 import { PanelComponent } from '../../../shared/ui/panel/panel.component';
+import { SelectMenuComponent } from '../../../shared/ui/select-menu/select-menu.component';
 
 type SoundPackOption = {
   id: ChessSoundPack;
@@ -16,7 +17,7 @@ type SoundPackOption = {
 @Component({
   selector: 'app-appearance-settings-page',
   standalone: true,
-  imports: [PageHeaderComponent, PanelComponent],
+  imports: [SelectMenuComponent, PageHeaderComponent, PanelComponent],
   templateUrl: './appearance-settings-page.component.html',
   styleUrl: './appearance-settings-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,8 +47,7 @@ export class AppearanceSettingsPageComponent {
     () => this.soundPacks.find((option) => option.id === this.sounds.pack())?.description ?? '',
   );
 
-  protected changePack(event: Event): void {
-    const pack = (event.target as HTMLSelectElement).value as ChessSoundPack;
+  protected changePack(pack: ChessSoundPack): void {
     this.sounds.setPack(pack);
     if (pack !== 'silent') this.sounds.play('move');
   }
@@ -60,4 +60,8 @@ export class AppearanceSettingsPageComponent {
   protected preview(kind: ChessSoundKind): void {
     this.sounds.play(kind);
   }
+
+  protected readonly soundPackOptions = computed(() =>
+    this.soundPacks.map((option) => ({ value: option.id, label: option.label })),
+  );
 }

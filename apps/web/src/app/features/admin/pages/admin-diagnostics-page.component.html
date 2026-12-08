@@ -83,31 +83,22 @@
           subtitle="Choose an account from the selected user, then preview the exact impact before any destructive operation is accepted."
         >
           <div class="admin-lifecycle-form">
-            <label
-              >Action
-              <select
+            <div class="select-field">Action
+              <app-select-menu
+                ariaLabel="Data lifecycle action"
+                [options]="lifecycleActionOptions"
                 [ngModel]="store.lifecycleAction()"
                 (ngModelChange)="store.setLifecycleAction($event)"
-              >
-                <option value="PURGE_ACCOUNT_DATA">Purge account data</option>
-                <option value="DELETE_EXTERNAL_ACCOUNT">Delete external account</option>
-                <option value="UNANALYSE_GAMES">Un-analyse games</option>
-                <option value="UNINDEX_GAMES">Un-index games</option>
-              </select>
-            </label>
-            <label>Account
-              <select
+              />
+            </div>
+            <div class="select-field">Account
+              <app-select-menu
+                ariaLabel="Account"
+                [options]="lifecycleAccountOptions()"
                 [ngModel]="store.lifecycleAccountId()"
                 (ngModelChange)="store.setLifecycleAccountId($event)"
-              >
-                <option value="">Choose an account</option>
-                @for (account of store.lifecycleAccounts(); track account.id) {
-                  <option [value]="account.id">
-                    {{ account.provider }} · {{ account.username }} · Account {{ account.id }}
-                  </option>
-                }
-              </select>
-            </label>
+              />
+            </div>
             @if (
               store.lifecycleAction() === 'UNANALYSE_GAMES' ||
               store.lifecycleAction() === 'UNINDEX_GAMES'

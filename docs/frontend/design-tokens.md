@@ -98,7 +98,7 @@ The shared page header, panel, shell actions, context strip, fact grid, select m
 
 - `app-context-strip` renders typed, read-only label/value context without deriving feature state.
 - `app-fact-grid` renders typed semantic facts; owning features retain status, formatting, eligibility, and command logic.
-- `app-select-menu` owns controlled single-choice trigger, overlay, selection, and keyboard presentation; consuming features own option meaning and state transitions.
+- `app-select-menu` uses the `.ui-select-trigger` presentation in `design-system.css` for standard sizing, chevron alignment, and common focus and disabled states. Its options panel shares the application palette across browsers and supports plain options, captions, and semantic markers. The Tags multiselect also uses the shared trigger style.
 - `app-state-message` owns the generic loading/empty/error presentation contract; loading uses polite status semantics, errors use assertive alert semantics, and feature/domain notices remain feature-owned.
 - Shared primitives remain OnPush, router-free, store-free, HTTP-free, and feature-agnostic.
 - Feature-specific semantic data colours and responsive workflow composition remain with the owning feature.

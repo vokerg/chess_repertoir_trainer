@@ -214,36 +214,27 @@
           <div class="line-transfer-form">
             <div class="stack form-field">
               <label for="target-course" class="metric-label">Target course</label>
-              <select
-                id="target-course"
+              <app-select-menu
+                ariaLabel="Target course"
+                [options]="targetCourseOptions()"
+                controlId="target-course"
                 [ngModel]="store.targetCourseId()"
                 (ngModelChange)="store.setTargetCourseId($event)"
                 name="targetCourse"
-                [disabled]="
-                  store.loadingTransferTargets() || store.transferringLineId() === line.id
-                "
-              >
-                @for (course of store.targetCourses(); track course.id) {
-                  <option [ngValue]="course.id">{{ course.name }}</option>
-                }
-              </select>
+                [disabled]="store.loadingTransferTargets() || store.transferringLineId() === line.id"
+              />
             </div>
             <div class="stack form-field">
               <label for="target-chapter" class="metric-label">Target chapter</label>
-              <select
-                id="target-chapter"
+              <app-select-menu
+                ariaLabel="Target chapter"
+                [options]="targetChapterOptions()"
+                controlId="target-chapter"
                 [ngModel]="store.targetChapterId()"
                 (ngModelChange)="store.setTargetChapterId($event)"
                 name="targetChapter"
-                [disabled]="
-                  store.loadingTransferTargets() || store.transferringLineId() === line.id
-                "
-              >
-                <option [ngValue]="null">Choose a chapter...</option>
-                @for (targetChapter of store.targetChapters(); track targetChapter.id) {
-                  <option [ngValue]="targetChapter.id">{{ targetChapter.name }}</option>
-                }
-              </select>
+                [disabled]="store.loadingTransferTargets() || store.transferringLineId() === line.id"
+              />
             </div>
             <div class="collection-actions line-transfer-actions">
               @if (store.targetChapterId(); as targetChapterId) {
@@ -299,16 +290,15 @@
         </div>
         <div class="stack form-field">
           <label for="line-side" class="metric-label">Side to train</label>
-          <select
-            id="line-side"
+          <app-select-menu
+            ariaLabel="Side to train"
+            [options]="lineSideOptions"
+            controlId="line-side"
             [ngModel]="store.newLineSide()"
             (ngModelChange)="store.setNewLineSide($event)"
             name="sideToTrain"
             required
-          >
-            <option value="WHITE">White</option>
-            <option value="BLACK">Black</option>
-          </select>
+          />
         </div>
         <div class="stack form-field">
           <label for="line-fen" class="metric-label">Starting position</label>
@@ -333,17 +323,14 @@
       <div class="pgn-tools disclosure-body">
         <div class="stack form-field pgn-tool-card">
           <label class="metric-label" for="export-line-id">Export line</label>
-          <select
-            id="export-line-id"
+          <app-select-menu
+            ariaLabel="Line to export"
+            [options]="exportLineOptions()"
+            controlId="export-line-id"
             [ngModel]="store.exportLineId()"
             (ngModelChange)="store.setExportLineId($event)"
             name="exportLineId"
-          >
-            <option [ngValue]="null">Choose a line...</option>
-            @for (line of store.lines(); track line.id) {
-              <option [ngValue]="line.id">{{ line.name }}</option>
-            }
-          </select>
+          />
           <button
             type="button"
             class="secondary"
@@ -371,15 +358,13 @@
             name="importName"
             placeholder="Imported line name"
           />
-          <select
+          <app-select-menu
+            ariaLabel="Side to train for imported line"
+            [options]="importSideOptions"
             [ngModel]="store.importSide()"
             (ngModelChange)="store.setImportSide($event)"
             name="importSide"
-            aria-label="Side to train for imported line"
-          >
-            <option value="WHITE">Train White</option>
-            <option value="BLACK">Train Black</option>
-          </select>
+          />
           <input
             [ngModel]="store.importStartingFen()"
             (ngModelChange)="store.setImportStartingFen($event)"

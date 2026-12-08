@@ -69,20 +69,14 @@
                 </div>
               } @else {
                 <div class="profile-switcher-select-wrap">
-                  <select
-                    id="profile-account-select"
-                    class="profile-switcher-select"
+                  <app-select-menu
+                    ariaLabel="Switch account"
+                    [options]="accountSelectOptions()"
+                    controlId="profile-account-select"
                     [value]="accountId() ?? ''"
-                    (change)="onAccountSelectionChange($any($event.target).value)"
+                    (valueChange)="onAccountSelectionChange($event)"
                     [disabled]="accountsLoading()"
-                    aria-label="Switch account"
-                  >
-                    @for (option of accountOptions(); track option.id) {
-                      <option [value]="option.id" [selected]="option.id === accountId()">
-                        {{ accountOptionLabel(option) }}
-                      </option>
-                    }
-                  </select>
+                  />
                 </div>
               }
             </div>

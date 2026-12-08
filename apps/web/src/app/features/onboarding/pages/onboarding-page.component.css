@@ -71,7 +71,6 @@ h1 { max-width: 780px; }
 
 .start-layout { display: grid; gap: 20px; margin-top: 22px; }
 .account-field { display: grid; gap: 8px; max-width: 440px; }
-select,
 input,
 button,
 .primary-link,
@@ -80,7 +79,6 @@ button,
   min-height: 42px;
   border-radius: 10px;
 }
-select,
 input {
   border: 1px solid var(--ui-border);
   padding: 0 12px;
@@ -185,7 +183,6 @@ button:disabled { cursor: default; opacity: 0.55; }
 .readiness-grid article { text-transform: capitalize; }
 
 :host :where(
-  select,
   input,
   button,
   summary,

@@ -92,17 +92,12 @@
   gap: 1rem;
 }
 
-.peers-selects label {
+.peers-selects .select-field {
   display: grid;
   gap: 0.5rem;
   color: var(--ui-text-muted);
   font-size: 0.86rem;
   font-weight: 800;
-}
-
-.peers-selects select {
-  width: 100%;
-  min-height: 2.45rem;
 }
 
 .peers-filter-note {

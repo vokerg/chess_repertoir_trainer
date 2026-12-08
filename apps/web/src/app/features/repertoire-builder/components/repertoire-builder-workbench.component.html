@@ -376,21 +376,16 @@
                 course output.
               </p>
               <div class="candidate-explanation-controls">
-                <label>
+                <div class="select-field">
                   <span>Compare with</span>
-                  <select
+                  <app-select-menu
+                    ariaLabel="Compare with"
+                    [options]="comparisonOptions()"
                     [value]="candidateExplanationComparisonMoveUci() ?? ''"
                     [disabled]="candidateExplanationLoading()"
-                    (change)="handleExplanationComparisonChange($event)"
-                  >
-                    <option value="">No comparison</option>
-                    @for (comparison of comparisonCandidates(); track comparison.moveUci) {
-                      <option [value]="comparison.moveUci">
-                        #{{ comparison.rank }} {{ comparison.moveSan }}
-                      </option>
-                    }
-                  </select>
-                </label>
+                    (valueChange)="handleExplanationComparisonChange($event)"
+                  />
+                </div>
                 <button
                   type="button"
                   class="secondary-button"

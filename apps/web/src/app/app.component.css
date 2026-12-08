@@ -21,10 +21,15 @@
 @media (max-width: 760px) {
   .app-shell {
     --app-mobile-primary-nav-clearance: calc(76px + env(safe-area-inset-bottom));
+    --app-mobile-study-action-clearance: 0px;
 
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
     padding-top: 10px;
+  }
+
+  .app-shell:has(.study-page) {
+    --app-mobile-study-action-clearance: 84px;
   }
 
   .app-main {
@@ -37,6 +42,8 @@
   }
 
   app-imported-game-job-panel {
-    bottom: calc(10px + var(--app-mobile-primary-nav-clearance));
+    bottom: calc(
+      10px + var(--app-mobile-primary-nav-clearance) + var(--app-mobile-study-action-clearance)
+    );
   }
 }

@@ -28,8 +28,7 @@
   letter-spacing: 0.01em;
 }
 
-.profile-field.compact input,
-.profile-field.compact select {
+.profile-field.compact input {
   padding-block: 0.7rem;
 }
 

@@ -34,7 +34,7 @@ describe('AppearanceSettingsPageComponent', () => {
     const root = fixture.nativeElement as HTMLElement;
     const packLabel = root.querySelector('label[for="board-sound-pack"]');
     const volumeLabel = root.querySelector('label[for="board-sound-volume"]');
-    const pack = root.querySelector('#board-sound-pack') as HTMLSelectElement;
+    const pack = root.querySelector('#board-sound-pack') as HTMLButtonElement;
     const volume = root.querySelector('#board-sound-volume') as HTMLInputElement;
     const preview = root.querySelector('[role="group"][aria-labelledby="board-sound-preview-label"]');
 
@@ -50,9 +50,13 @@ describe('AppearanceSettingsPageComponent', () => {
   it('persists a selected pack and previews its move sound', () => {
     const pack = (fixture.nativeElement as HTMLElement).querySelector(
       '#board-sound-pack',
-    ) as HTMLSelectElement;
-    pack.value = 'digital';
-    pack.dispatchEvent(new Event('change'));
+    ) as HTMLButtonElement;
+    pack.click();
+    fixture.detectChanges();
+    const digital = Array.from(fixture.nativeElement.querySelectorAll(
+      '[role="option"]',
+    ) as NodeListOf<HTMLButtonElement>).find((option) => option.textContent?.trim() === 'Digital');
+    digital?.click();
 
     expect(sounds.setPack).toHaveBeenCalledOnceWith('digital');
     expect(sounds.play).toHaveBeenCalledOnceWith('move');

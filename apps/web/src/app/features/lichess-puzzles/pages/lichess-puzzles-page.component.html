@@ -25,18 +25,16 @@
       subtitle="Fresh mixed puzzles are selected relative to your current Lichess puzzle rating."
     >
       <div class="puzzle-settings">
-        <label>
+        <div class="select-field">
           <span>Difficulty</span>
-          <select
+          <app-select-menu
+            ariaLabel="Difficulty"
+            [options]="difficulties"
             [value]="store.difficulty()"
             [disabled]="settingsLocked()"
-            (change)="setDifficultyFromEvent($event)"
-          >
-            @for (difficulty of difficulties; track difficulty.value) {
-              <option [value]="difficulty.value">{{ difficulty.label }}</option>
-            }
-          </select>
-        </label>
+            (valueChange)="setDifficulty($event)"
+          />
+        </div>
 
         <label class="rated-setting">
           <input

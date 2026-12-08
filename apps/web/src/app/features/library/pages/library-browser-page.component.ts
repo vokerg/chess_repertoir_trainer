@@ -1,4 +1,4 @@
-﻿import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
 import { PanelComponent } from '../../../shared/ui/panel/panel.component';
 import { StudyLineListComponent } from '../components/study-line-list/study-line-list.component';
@@ -9,11 +9,13 @@ import {
 import { TrainingBasketPanelComponent } from '../components/training-basket-panel/training-basket-panel.component';
 import { LibraryApiService } from '../data-access/library-api.service';
 import { LibraryBrowserStore } from '../state/library-browser.store';
+import { SelectMenuComponent } from '../../../shared/ui/select-menu/select-menu.component';
 
 @Component({
   selector: 'app-library-browser-page',
   standalone: true,
   imports: [
+    SelectMenuComponent,
     PageHeaderComponent,
     PanelComponent,
     StudyScopeListComponent,
@@ -27,6 +29,11 @@ import { LibraryBrowserStore } from '../state/library-browser.store';
 })
 export class LibraryBrowserPageComponent implements OnInit {
   protected readonly store = inject(LibraryBrowserStore);
+  protected readonly linesOpen = signal(false);
+  protected readonly linePickerLabel = computed(() => {
+    const count = this.store.selectedLineIds().length;
+    return count ? `${count} ${count === 1 ? 'line' : 'lines'} selected` : 'Choose individual lines';
+  });
 
   protected readonly courseItems = computed<StudyScopeItem[]>(() =>
     this.store.courses().map((course) => ({
@@ -57,4 +64,12 @@ export class LibraryBrowserPageComponent implements OnInit {
   ngOnInit(): void {
     void this.store.loadCourses();
   }
+
+  protected readonly repertoireSelectOptions = computed(() =>
+    this.courseItems().map((course) => ({ value: course.id, label: course.title })),
+  );
+
+  protected readonly sectionSelectOptions = computed(() =>
+    this.chapterItems().map((chapter) => ({ value: chapter.id, label: chapter.title })),
+  );
 }

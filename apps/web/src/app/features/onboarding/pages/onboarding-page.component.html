@@ -55,19 +55,15 @@
                 <button type="button" class="secondary" (click)="store.initialize()">Retry account list</button>
               </div>
             } @else if (store.hasConnectedAccount()) {
-              <label class="account-field">
+              <div class="account-field">
                 <span>Account to prepare</span>
-                <select
+                <app-select-menu
+                  ariaLabel="Account to prepare"
+                  [options]="importAccountOptions()"
                   [value]="store.selectedAccountId() ?? ''"
-                  (change)="store.selectAccount(+$any($event.target).value)"
-                >
-                  @for (account of store.accounts(); track account.id) {
-                    <option [value]="account.id">
-                      {{ providerLabel(account.provider) }} · {{ account.username }}
-                    </option>
-                  }
-                </select>
-              </label>
+                  (valueChange)="store.selectAccount($event)"
+                />
+              </div>
             } @else {
               <p class="empty-account">Add a public Lichess or Chess.com username to continue.</p>
             }
@@ -78,16 +74,15 @@
                 <p>No password is needed. This uses the same account connection contract as Settings.</p>
               </div>
               <div class="account-handoff-fields">
-                <label class="account-field">
+                <div class="account-field">
                   <span>Provider</span>
-                  <select
+                  <app-select-menu
+                    ariaLabel="Provider"
+                    [options]="providerOptions"
                     [value]="store.accountProvider()"
-                    (change)="store.setAccountProvider($any($event.target).value)"
-                  >
-                    <option value="LICHESS">Lichess</option>
-                    <option value="CHESS_COM">Chess.com</option>
-                  </select>
-                </label>
+                    (valueChange)="store.setAccountProvider($event)"
+                  />
+                </div>
                 <label class="account-field">
                   <span>Public username</span>
                   <input
@@ -218,17 +213,15 @@
             </div>
 
             @if (store.expansionAccounts().length > 0) {
-              <label class="account-field">
+              <div class="account-field">
                 <span>Additional account</span>
-                <select
+                <app-select-menu
+                  ariaLabel="Additional account"
+                  [options]="expansionAccountOptions()"
                   [value]="store.expansionAccountId() ?? ''"
-                  (change)="store.selectExpansionAccount(+$any($event.target).value)"
-                >
-                  @for (account of store.expansionAccounts(); track account.id) {
-                    <option [value]="account.id">{{ providerLabel(account.provider) }} · {{ account.username }}</option>
-                  }
-                </select>
-              </label>
+                  (valueChange)="store.selectExpansionAccount($event)"
+                />
+              </div>
               <button
                 type="button"
                 class="primary"
@@ -243,16 +236,15 @@
 
             <div class="account-handoff compact-handoff">
               <div class="account-handoff-fields">
-                <label class="account-field">
+                <div class="account-field">
                   <span>Provider</span>
-                  <select
+                  <app-select-menu
+                    ariaLabel="Provider"
+                    [options]="providerOptions"
                     [value]="store.accountProvider()"
-                    (change)="store.setAccountProvider($any($event.target).value)"
-                  >
-                    <option value="LICHESS">Lichess</option>
-                    <option value="CHESS_COM">Chess.com</option>
-                  </select>
-                </label>
+                    (valueChange)="store.setAccountProvider($event)"
+                  />
+                </div>
                 <label class="account-field">
                   <span>Public username</span>
                   <input

@@ -31,6 +31,7 @@ import {
   type RepertoireBuilderPreviewRow,
   type RepertoireBuilderSourceItem,
 } from '../state/repertoire-builder.models';
+import { SelectMenuComponent } from '../../../shared/ui/select-menu/select-menu.component';
 
 export interface RepertoireBuilderQueueMove {
   branchId: string;
@@ -40,7 +41,7 @@ export interface RepertoireBuilderQueueMove {
 @Component({
   selector: 'app-repertoire-builder-workbench',
   standalone: true,
-  imports: [ChessgroundBoardComponent, EngineEvalBarComponent, PanelComponent],
+  imports: [SelectMenuComponent, ChessgroundBoardComponent, EngineEvalBarComponent, PanelComponent],
   templateUrl: './repertoire-builder-workbench.component.html',
   styleUrls: [
     './repertoire-builder-workbench.component.css',
@@ -182,8 +183,7 @@ export class RepertoireBuilderWorkbenchComponent {
     this.boardMove.emit(moveUci);
   }
 
-  protected handleExplanationComparisonChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
+  protected handleExplanationComparisonChange(value: string): void {
     this.candidateExplanationComparisonChanged.emit(value || null);
   }
 
@@ -301,4 +301,9 @@ export class RepertoireBuilderWorkbenchComponent {
     const pawns = scoreCpForTarget / 100;
     return `${pawns >= 0 ? '+' : ''}${pawns.toFixed(2)}`;
   }
+
+  protected readonly comparisonOptions = computed(() => [
+    { value: '', label: 'No comparison' },
+    ...this.comparisonCandidates().map((comparison) => ({ value: comparison.moveUci, label: `#${comparison.rank} ${comparison.moveSan}` })),
+  ]);
 }

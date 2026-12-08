@@ -65,7 +65,6 @@
 .secondary-button,
 .persona-card,
 .side-group label,
-select,
 textarea {
   transition: border-color 140ms ease, background 140ms ease, color 140ms ease, transform 140ms ease;
 }
@@ -107,7 +106,6 @@ textarea {
   line-height: 1.35;
 }
 
-select,
 textarea,
 .fixed-starting-scope {
   width: 100%;
@@ -307,7 +305,6 @@ textarea {
 }
 
 button:focus-visible,
-select:focus-visible,
 textarea:focus-visible,
 .side-group label:has(input:focus-visible),
 .persona-card:has(input:focus-visible),

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { computed, ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type {
   OnboardingAction,
@@ -9,6 +9,7 @@ import type {
 import { AccountsApiService } from '../../accounts/data-access/accounts-api.service';
 import { OnboardingApiService } from '../data-access/onboarding-api.service';
 import { OnboardingStore } from '../state/onboarding.store';
+import { SelectMenuComponent } from '../../../shared/ui/select-menu/select-menu.component';
 
 const MUTATING_ACTIONS = new Set<OnboardingActionCode>([
   'RESUME_PREPARATION',
@@ -56,7 +57,7 @@ const ATTENTION_LABELS: Record<OnboardingAttentionCode, string> = {
 @Component({
   selector: 'app-onboarding-page',
   standalone: true,
-  imports: [RouterLink],
+  imports: [SelectMenuComponent, RouterLink],
   providers: [AccountsApiService, OnboardingApiService, OnboardingStore],
   templateUrl: './onboarding-page.component.html',
   styleUrl: './onboarding-page.component.css',
@@ -126,4 +127,17 @@ export class OnboardingPageComponent implements OnInit {
   protected providerLabel(provider: string): string {
     return provider === 'CHESS_COM' ? 'Chess.com' : provider === 'LICHESS' ? 'Lichess' : provider;
   }
+
+  protected readonly importAccountOptions = computed(() =>
+    this.store.accounts().map((account) => ({ value: account.id, label: `${this.providerLabel(account.provider)} · ${account.username}` })),
+  );
+
+  protected readonly expansionAccountOptions = computed(() =>
+    this.store.expansionAccounts().map((account) => ({ value: account.id, label: `${this.providerLabel(account.provider)} · ${account.username}` })),
+  );
+
+  protected readonly providerOptions = [
+    { value: 'LICHESS', label: 'Lichess' },
+    { value: 'CHESS_COM', label: 'Chess.com' },
+  ] as const;
 }

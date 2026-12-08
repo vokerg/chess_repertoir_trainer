@@ -19,29 +19,25 @@
         <p class="status-note">Loading bots...</p>
       } @else {
         <div class="challenge-grid">
-          <label>
+          <div class="select-field">
             Bot
-            <select
+            <app-select-menu
+              ariaLabel="Opponent"
+              [options]="opponentOptions()"
               [ngModel]="store.botChallengeUsername()"
               (ngModelChange)="store.setBotChallengeUsername($event)"
-            >
-              @for (bot of store.botChallengeOptions(); track bot.username) {
-                <option [value]="bot.username">{{ bot.label }}</option>
-              }
-            </select>
-          </label>
+            />
+          </div>
 
-          <label>
+          <div class="select-field">
             Color
-            <select
+            <app-select-menu
+              ariaLabel="Play as"
+              [options]="colorOptions"
               [ngModel]="store.botChallengeColor()"
               (ngModelChange)="store.setBotChallengeColor($event)"
-            >
-              <option value="white">White</option>
-              <option value="black">Black</option>
-              <option value="random">Random</option>
-            </select>
-          </label>
+            />
+          </div>
 
           <label>
             Minutes

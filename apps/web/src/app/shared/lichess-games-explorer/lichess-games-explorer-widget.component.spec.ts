@@ -58,8 +58,7 @@ describe('LichessGamesExplorerWidgetComponent', () => {
     button('.peers-header button').click();
     fixture.detectChanges();
 
-    select('Time controls').value = 'BULLET';
-    select('Time controls').dispatchEvent(new Event('change'));
+    select('Time controls', 'Bullet');
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -74,8 +73,7 @@ describe('LichessGamesExplorerWidgetComponent', () => {
     button('.peers-header button').click();
     fixture.detectChanges();
 
-    select('Player level').value = 'GROUP:1800';
-    select('Player level').dispatchEvent(new Event('change'));
+    select('Player level', '1800–1999');
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -103,15 +101,14 @@ describe('LichessGamesExplorerWidgetComponent', () => {
     return element;
   }
 
-  function select(label: string): HTMLSelectElement {
-    const labels = Array.from(
-      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLLabelElement>('label'),
-    );
-    const element = labels
-      .find((candidate) => candidate.textContent?.includes(label))
-      ?.querySelector<HTMLSelectElement>('select');
-    if (!element) throw new Error(`Missing select: ${label}`);
-    return element;
+  function select(label: string, value: string): void {
+    button(`[role="combobox"][aria-label="${label}"]`).click();
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const option = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="option"]'))
+      .find((candidate) => candidate.textContent?.trim() === value);
+    expect(option).toBeDefined();
+    option?.click();
   }
 });
 

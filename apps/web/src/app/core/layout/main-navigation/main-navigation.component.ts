@@ -19,6 +19,7 @@ import { AuthService } from '../../auth/auth.service';
 import { ClerkUserButtonComponent } from '../../auth/clerk-user-button.component';
 import { BrandLockupComponent } from '../../../shared/ui/brand/brand-lockup.component';
 import { BrandMarkComponent } from '../../../shared/ui/brand/brand-mark.component';
+import { MEDIA_QUERIES } from '../../../shared/ui/responsive/breakpoints';
 import { NavIconComponent, type NavIconName } from '../../../shared/ui/nav-icon/nav-icon.component';
 
 type AppNavSection = 'primary' | 'workspace';
@@ -66,6 +67,7 @@ export class MainNavigationComponent implements OnInit, AfterViewInit, OnDestroy
   @ViewChild('mobileMenuDialog') private mobileMenuDialogRef?: ElementRef<HTMLDialogElement>;
   @ViewChild('mobileMenuCloseButton')
   private mobileMenuCloseButtonRef?: ElementRef<HTMLButtonElement>;
+  @ViewChild('mobileMenuBody') private mobileMenuBodyRef?: ElementRef<HTMLElement>;
   @ViewChild('mobileMoreButton') private mobileMoreButtonRef?: ElementRef<HTMLButtonElement>;
 
   protected readonly railCollapsed = signal(false);
@@ -296,6 +298,15 @@ export class MainNavigationComponent implements OnInit, AfterViewInit, OnDestroy
     this.mobilePrimaryNavIds.includes(item.id),
   );
 
+  private readonly mobilePrimaryLinks = new Set(this.mobilePrimaryNavItems.map((item) => item.link));
+  protected readonly mobileMenuGroups = this.mainNavItems
+    .filter((group) => group.children || !this.mobilePrimaryLinks.has(group.link))
+    .map((group) => ({
+      ...group,
+      children: group.children?.filter((item) => !this.mobilePrimaryLinks.has(item.link)),
+    }))
+    .filter((group) => group.children?.length !== 0);
+
   protected readonly authNavItems: readonly AppNavItem[] = [
     {
       id: 'login',
@@ -344,6 +355,13 @@ export class MainNavigationComponent implements OnInit, AfterViewInit, OnDestroy
     this.restoreMobileMenuFocus = false;
     const dialog = this.mobileMenuDialogRef?.nativeElement;
     if (dialog?.open) dialog.close();
+  }
+
+  @HostListener('window:resize')
+  protected closeMobileMenuOnDesktop(): void {
+    if (this.mobileMenuOpen() && !window.matchMedia(MEDIA_QUERIES.mobile).matches) {
+      this.closeMobileMenu();
+    }
   }
 
   @HostListener('document:keydown.escape')
@@ -436,7 +454,10 @@ export class MainNavigationComponent implements OnInit, AfterViewInit, OnDestroy
     if (!dialog) return;
 
     if (open) {
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.open) {
+        dialog.showModal();
+        this.mobileMenuBodyRef?.nativeElement.scrollTo(0, 0);
+      }
       queueMicrotask(() => this.mobileMenuCloseButtonRef?.nativeElement.focus());
       return;
     }

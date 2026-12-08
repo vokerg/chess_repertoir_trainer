@@ -26,25 +26,23 @@
     }
 
     <form class="destination-form" [formGroup]="form" (ngSubmit)="requestPreview()">
-      <label class="field">
+      <div class="field">
         <span>Course</span>
-        <select formControlName="courseId">
-          <option [ngValue]="null">Choose a course</option>
-          @for (course of courses(); track course.id) {
-            <option [ngValue]="course.id">{{ course.name }}</option>
-          }
-        </select>
-      </label>
+        <app-select-menu
+          ariaLabel="Course"
+          [options]="courseOptions()"
+          formControlName="courseId"
+        />
+      </div>
 
-      <label class="field">
+      <div class="field">
         <span>Chapter</span>
-        <select formControlName="chapterId">
-          <option [ngValue]="null">Choose a chapter</option>
-          @for (chapter of chapters(); track chapter.id) {
-            <option [ngValue]="chapter.id">{{ chapter.name }}</option>
-          }
-        </select>
-      </label>
+        <app-select-menu
+          ariaLabel="Chapter"
+          [options]="chapterOptions()"
+          formControlName="chapterId"
+        />
+      </div>
 
       <label class="field">
         <span>{{ destinationLocked() ? 'Source line' : 'Reviewed new-line name' }}</span>

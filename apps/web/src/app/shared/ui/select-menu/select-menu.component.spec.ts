@@ -20,7 +20,7 @@ describe('SelectMenuComponent', () => {
       imports: [SelectMenuComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(SelectMenuComponent);
+    fixture = TestBed.createComponent(SelectMenuComponent<string>);
     fixture.componentRef.setInput('ariaLabel', 'Platform');
     fixture.componentRef.setInput('value', 'LICHESS');
     fixture.componentRef.setInput('options', options);
@@ -90,6 +90,27 @@ describe('SelectMenuComponent', () => {
 
     expect(values).toEqual(['CHESS_COM']);
     expect(fixture.nativeElement.querySelector('.select-menu-panel')).toBeNull();
+  });
+
+  it('dismisses the open popover with Escape and restores trigger focus', async () => {
+    trigger().click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const panel: HTMLElement = fixture.nativeElement.querySelector('.select-menu-panel');
+    const activeOption: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.select-menu-option-active',
+    );
+    expect(panel.matches(':popover-open')).toBeTrue();
+    expect(document.activeElement).toBe(activeOption);
+
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    activeOption.dispatchEvent(escape);
+    fixture.detectChanges();
+
+    expect(escape.defaultPrevented).toBeTrue();
+    expect(trigger().getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(trigger());
   });
 
   function trigger(): HTMLButtonElement {

@@ -3,8 +3,25 @@
     <section class="reintegration-dialog" role="dialog" aria-modal="true" aria-labelledby="reintegration-title" (click)="$event.stopPropagation()">
       <header class="dialog-header"><div><p class="eyebrow">Course merge</p><h2 id="reintegration-title">Reintegrate analysis tree</h2></div><button type="button" class="secondary" (click)="store.close()">Close</button></header>
       <div class="selection-grid">
-        <label>Course<select [ngModel]="store.selectedCourseId() ?? ''" (ngModelChange)="selectCourse($event)"><option value="">Select course</option>@for (course of store.courses(); track course.id) { <option [value]="course.id">{{ course.name }}</option> }</select></label>
-        <label>Chapter<select [disabled]="!store.selectedCourseId() || store.loadingChapters()" [ngModel]="store.selectedChapterId() ?? ''" (ngModelChange)="selectChapter($event)"><option value="">Select chapter</option>@for (chapter of store.chapters(); track chapter.id) { <option [value]="chapter.id">{{ chapter.name }}</option> }</select></label>
+        <div class="select-field">
+          <span>Course</span>
+          <app-select-menu
+            ariaLabel="Course"
+            [options]="courseOptions()"
+            [value]="store.selectedCourseId() ?? ''"
+            (valueChange)="selectCourse($event)"
+          />
+        </div>
+        <div class="select-field">
+          <span>Chapter</span>
+          <app-select-menu
+            ariaLabel="Chapter"
+            [options]="chapterOptions()"
+            [disabled]="!store.selectedCourseId() || store.loadingChapters()"
+            [value]="store.selectedChapterId() ?? ''"
+            (valueChange)="selectChapter($event)"
+          />
+        </div>
       </div>
       @if (store.previewLoading()) { <p class="status-note">Computing merge preview...</p> }
       @if (store.error(); as error) { <p class="status-error">{{ error }}</p> }
@@ -28,7 +45,21 @@
             </div>
           }
           @case ('NEW_LINE') {
-            <div class="new-line-form"><label>Line name<input [ngModel]="store.newLineName()" (ngModelChange)="store.setNewLineName($event)" placeholder="Analysis line"></label><label>Side to train<select [ngModel]="store.newLineSideToTrain()" (ngModelChange)="selectSide($event)"><option value="WHITE">White</option><option value="BLACK">Black</option></select></label></div>
+            <div class="new-line-form">
+              <label>
+                Line name
+                <input [ngModel]="store.newLineName()" (ngModelChange)="store.setNewLineName($event)" placeholder="Analysis line" />
+              </label>
+              <div class="select-field">
+                <span>Side to train</span>
+                <app-select-menu
+                  ariaLabel="Side to train"
+                  [options]="sideOptions"
+                  [value]="store.newLineSideToTrain()"
+                  (valueChange)="selectSide($event)"
+                />
+              </div>
+            </div>
             <p class="counts">Total {{ preview.newLine.counts.totalAnalysisMoves }} | Add {{ preview.newLine.counts.createdMoves }} | Conflicts {{ preview.newLine.counts.conflictingMoves }}</p>
             @for (warning of preview.newLine.warnings; track warning) { <p class="warning">{{ warning }}</p> }
             <ng-container *ngTemplateOutlet="conflicts; context: { items: preview.newLine.conflicts }" />

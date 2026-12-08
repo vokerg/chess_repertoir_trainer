@@ -278,28 +278,6 @@
   display: inline-block;
 }
 
-.profile-switcher-select {
-  min-height: 2rem;
-  border: 1px solid var(--ui-border-strong);
-  border-radius: var(--ui-radius-control);
-  padding: 0.25rem 0.7rem;
-  background: var(--ui-chrome-raised);
-  color: var(--ui-text-inverse);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 750;
-  cursor: pointer;
-}
-
-.profile-switcher-select:hover:not(:disabled) {
-  border-color: var(--ui-action);
-}
-
-.profile-switcher-select:focus-visible {
-  outline: 2px solid var(--ui-focus-outline);
-  outline-offset: 1px;
-}
-
 .profile-hero-actions {
   display: flex;
   align-items: center;

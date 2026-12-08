@@ -49,7 +49,7 @@
   margin: 1.25rem 0;
 }
 
-.challenge-grid label {
+.challenge-grid .select-field {
   display: grid;
   gap: 0.4rem;
   color: var(--ui-text-muted);

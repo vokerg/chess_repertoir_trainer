@@ -147,7 +147,7 @@ describe('RepertoireBuilderCourseDialogComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('exact source line endpoint');
     expect(newLineButton?.disabled).toBeTrue();
     expect(existingButton?.disabled).toBeFalse();
-    expect((fixture.nativeElement.querySelector('select[formControlName="courseId"]') as HTMLSelectElement).disabled)
+    expect((fixture.nativeElement.querySelector('[formControlName="courseId"] [role="combobox"]') as HTMLButtonElement).disabled)
       .toBeTrue();
   });
 

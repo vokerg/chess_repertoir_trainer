@@ -1,12 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import { computed, ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LinesApiService, readLinesError } from '../data-access/lines-api.service';
 import { ImportLinePgnPayload, LineSummary, RepertoireColor } from '../data-access/lines.models';
+import { SelectMenuComponent } from '../../../shared/ui/select-menu/select-menu.component';
 
 @Component({
   selector: 'app-pgn-tools',
   standalone: true,
-  imports: [FormsModule],
+  imports: [SelectMenuComponent, FormsModule],
   templateUrl: './pgn-tools.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -75,4 +76,14 @@ export class PgnToolsComponent {
       },
     });
   }
+
+  protected readonly exportLineOptions = computed(() => [
+    { value: null, label: 'Choose a line...' },
+    ...this.lines().map((line) => ({ value: line.id, label: line.name })),
+  ]);
+
+  protected readonly importSideOptions = [
+    { value: 'WHITE', label: 'Train White' },
+    { value: 'BLACK', label: 'Train Black' },
+  ] as const;
 }

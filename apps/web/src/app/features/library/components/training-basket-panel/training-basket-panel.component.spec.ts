@@ -28,8 +28,8 @@ describe('TrainingBasketPanelComponent', () => {
     const buttons = Array.from(
       fixture.nativeElement.querySelectorAll('button'),
     ) as HTMLButtonElement[];
-    const selectedScope = buttons.find((button) =>
-      button.textContent?.includes('Selected lines'),
+    const selectedScope = buttons.find(
+      (button) => button.classList.contains('scope-option') && button.textContent?.includes('Selected lines'),
     );
     const selectedMode = buttons.find(
       (button) => button.querySelector('strong')?.textContent?.trim() === 'Weak',
@@ -79,6 +79,33 @@ describe('TrainingBasketPanelComponent', () => {
     expect(scopes).toEqual(['CHAPTER']);
     expect(modes).toEqual(['ALL']);
     expect(starts).toEqual([{ mode: 'WEAK_SUBLINES', scope: 'SELECTED_LINES' }]);
+  });
+
+  it('keeps the compact scope and focus controls wired to the same session options', async () => {
+    await fixture.whenStable();
+    const [scope, focus] = Array.from(fixture.nativeElement.querySelectorAll(
+      '.session-controls-mobile [role="combobox"]',
+    ) as NodeListOf<HTMLButtonElement>);
+    const changes: string[] = [];
+    fixture.componentInstance.scopeChange.subscribe((value) => changes.push(value));
+    fixture.componentInstance.modeChange.subscribe((value) => changes.push(value));
+
+    expect(scope.textContent).toContain('Selected lines');
+    expect(focus.textContent).toContain('Weak');
+
+    scope.click();
+    fixture.detectChanges();
+    const options = () => Array.from(fixture.nativeElement.querySelectorAll(
+      '.session-controls-mobile [role="option"]',
+    ) as NodeListOf<HTMLButtonElement>);
+    options().find((option) => option.textContent?.includes('This section'))?.click();
+    fixture.detectChanges();
+    focus.click();
+    fixture.detectChanges();
+    expect(options().find((option) => option.textContent?.includes('Untrained'))?.disabled).toBeTrue();
+    options().find((option) => option.textContent?.includes('Daily Review'))?.click();
+
+    expect(changes).toEqual(['CHAPTER', 'DAILY_REVIEW']);
   });
 
   it('presents Daily Review as a descriptive choice with a truthful recap', () => {
