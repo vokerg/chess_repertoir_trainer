@@ -11,16 +11,14 @@
     <div class="sound-settings">
       <div class="setting-field">
         <label class="setting-label" for="board-sound-pack">Sound pack</label>
-        <select appSelect
-          id="board-sound-pack"
+        <app-select-menu
+          ariaLabel="Sound pack"
+          [options]="soundPackOptions()"
+          controlId="board-sound-pack"
           [value]="sounds.pack()"
-          (change)="changePack($event)"
-          aria-describedby="board-sound-pack-help"
-        >
-          @for (option of soundPacks; track option.id) {
-            <option [value]="option.id">{{ option.label }}</option>
-          }
-        </select>
+          (valueChange)="changePack($event)"
+          describedBy="board-sound-pack-help"
+        />
         <p id="board-sound-pack-help" class="setting-help">{{ selectedPackDescription() }}</p>
       </div>
 

@@ -1,17 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { PanelComponent } from '../../../../shared/ui/panel/panel.component';
 import type { LibraryMarathonMode, LibraryTrainingScope } from '../../data-access/library.models';
-import { SelectComponent } from '../../../../shared/ui/select/select.component';
+import { SelectMenuComponent, type UiSelectMenuOption } from '../../../../shared/ui/select-menu/select-menu.component';
 
 export interface TrainingBasketStart {
   mode: LibraryMarathonMode;
   scope: LibraryTrainingScope;
 }
 
-interface SessionOption<T> {
-  id: T;
-  label: string;
+interface SessionOption<T extends string> extends UiSelectMenuOption<T> {
   caption: string;
   disabled: boolean;
 }
@@ -19,7 +16,7 @@ interface SessionOption<T> {
 @Component({
   selector: 'app-training-basket-panel',
   standalone: true,
-  imports: [SelectComponent, FormsModule, PanelComponent],
+  imports: [SelectMenuComponent, PanelComponent],
   templateUrl: './training-basket-panel.component.html',
   styleUrl: './training-basket-panel.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,19 +39,19 @@ export class TrainingBasketPanelComponent {
   protected readonly scopeOptions = computed<readonly SessionOption<LibraryTrainingScope>[]>(
     () => [
       {
-        id: 'COURSE',
+        value: 'COURSE',
         label: 'Whole course',
         caption: 'Every active subline',
         disabled: !this.canUseCourseScope(),
       },
       {
-        id: 'CHAPTER',
+        value: 'CHAPTER',
         label: 'This section',
         caption: 'The open section only',
         disabled: !this.canUseChapterScope(),
       },
       {
-        id: 'SELECTED_LINES',
+        value: 'SELECTED_LINES',
         label: 'Selected lines',
         caption: 'Your current selection',
         disabled: !this.canUseSelectedLinesScope(),
@@ -64,25 +61,25 @@ export class TrainingBasketPanelComponent {
   protected readonly modeOptions = computed<readonly SessionOption<LibraryMarathonMode>[]>(
     () => [
       {
-        id: 'DAILY_REVIEW',
+        value: 'DAILY_REVIEW',
         label: 'Daily Review',
         caption: 'Scheduled for today',
         disabled: !this.canStart() || this.activeSublineCount() === 0,
       },
       {
-        id: 'ALL',
+        value: 'ALL',
         label: 'All',
         caption: 'Everything in scope',
         disabled: !this.canStart() || this.activeSublineCount() === 0,
       },
       {
-        id: 'WEAK_SUBLINES',
+        value: 'WEAK_SUBLINES',
         label: 'Weak',
         caption: 'Needs reinforcement',
         disabled: !this.canStart() || this.weakSublineCount() === 0,
       },
       {
-        id: 'UNTRAINED_SUBLINES',
+        value: 'UNTRAINED_SUBLINES',
         label: 'Untrained',
         caption: 'Not attempted yet',
         disabled: !this.canStart() || this.untrainedSublineCount() === 0,
@@ -108,10 +105,10 @@ export class TrainingBasketPanelComponent {
     return `Start ${count} ${count === 1 ? 'subline' : 'sublines'}`;
   });
   protected readonly selectedScopeLabel = computed(
-    () => this.scopeOptions().find((option) => option.id === this.scope())?.label ?? 'Not set',
+    () => this.scopeOptions().find((option) => option.value === this.scope())?.label ?? 'Not set',
   );
   protected readonly selectedModeLabel = computed(
-    () => this.modeOptions().find((option) => option.id === this.mode())?.label ?? 'Not set',
+    () => this.modeOptions().find((option) => option.value === this.mode())?.label ?? 'Not set',
   );
   protected readonly materialLabel = computed(() => {
     if (this.mode() === 'DAILY_REVIEW') return 'Due today';
@@ -131,4 +128,5 @@ export class TrainingBasketPanelComponent {
     if (!this.canStartMode()) return;
     this.startMode.emit({ mode: this.mode(), scope: this.scope() });
   }
+
 }

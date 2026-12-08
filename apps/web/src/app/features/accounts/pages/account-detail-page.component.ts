@@ -35,13 +35,13 @@ import {
 } from '../data-access/accounts.models';
 import { providerLabel } from '../helpers/account-labels';
 import { getRatingHistoryRangeQuery } from '../helpers/rating-history-ranges';
-import { SelectComponent } from '../../../shared/ui/select/select.component';
+import { SelectMenuComponent } from '../../../shared/ui/select-menu/select-menu.component';
 
 @Component({
   selector: 'app-account-detail-page',
   standalone: true,
   imports: [
-    SelectComponent,
+    SelectMenuComponent,
     RouterLink,
     PanelComponent,
     StateMessageComponent,
@@ -157,7 +157,7 @@ export class AccountDetailPageComponent implements OnInit {
   }
 
   protected accountOptionLabel(account: ExternalAccount): string {
-    const label = `${providerLabel(account.provider)} @${account.username}`;
+    const label = `${this.providerLabel(account.provider)} @${account.username}`;
     return account.isDefaultProgressAccount ? `${label} (default)` : label;
   }
 
@@ -303,4 +303,8 @@ export class AccountDetailPageComponent implements OnInit {
     }
     return fallback;
   }
+
+  protected readonly accountSelectOptions = computed(() =>
+    this.accountOptions().map((option) => ({ value: option.id, label: this.accountOptionLabel(option) })),
+  );
 }

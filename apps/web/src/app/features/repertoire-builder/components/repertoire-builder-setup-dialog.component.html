@@ -60,35 +60,35 @@
             <small>The source link fixes the exact line position; no broader scope is applied.</small>
           </div>
         } @else {
-          <label class="field">
+          <div class="field">
             <span>Starting scope</span>
-            <select appSelect formControlName="startingScope">
-              @for (option of startingScopeOptions(); track option.value) {
-                <option [value]="option.value">{{ option.label }}</option>
-              }
-            </select>
+            <app-select-menu
+              ariaLabel="Starting scope"
+              [options]="startingScopeOptions()"
+              formControlName="startingScope"
+            />
             <small>Scoped starts become the exact root position of this draft.</small>
-          </label>
+          </div>
         }
 
-        <label class="field">
+        <div class="field">
           <span>Speed population</span>
-          <select appSelect formControlName="speedPreset">
-            @for (option of speedOptions; track option.value) {
-              <option [value]="option.value">{{ option.label }}</option>
-            }
-          </select>
-        </label>
+          <app-select-menu
+            ariaLabel="Speed population"
+            [options]="speedOptions"
+            formControlName="speedPreset"
+          />
+        </div>
 
-        <label class="field">
+        <div class="field">
           <span>Rating target</span>
-          <select appSelect formControlName="ratingSelection">
-            @for (option of ratingOptions; track option.value) {
-              <option [value]="option.value">{{ option.label }}</option>
-            }
-          </select>
+          <app-select-menu
+            ariaLabel="Rating target"
+            [options]="ratingOptions"
+            formControlName="ratingSelection"
+          />
           <small>Peer targets use your factual account evidence. Explicit groups remain manual targets.</small>
-        </label>
+        </div>
       </div>
 
       @if (!fixedSide() && form.controls.startingScope.value === 'CUSTOM') {

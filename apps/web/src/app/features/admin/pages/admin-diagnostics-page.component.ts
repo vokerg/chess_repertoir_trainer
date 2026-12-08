@@ -15,13 +15,13 @@ import {
   type UiFactItem,
 } from '../../../shared/ui/fact-grid/fact-grid.component';
 import { PanelComponent } from '../../../shared/ui/panel/panel.component';
-import { SelectComponent } from '../../../shared/ui/select/select.component';
+import { SelectMenuComponent } from '../../../shared/ui/select-menu/select-menu.component';
 
 @Component({
   selector: 'app-admin-diagnostics-page',
   standalone: true,
   imports: [
-    SelectComponent,
+    SelectMenuComponent,
     AdminUserDiagnosticsComponent,
     AdminUserListComponent,
     DataLifecycleSafetyComponent,
@@ -80,4 +80,16 @@ export class AdminDiagnosticsPageComponent implements OnInit {
   ngOnInit(): void {
     void this.store.initialize();
   }
+
+  protected readonly lifecycleActionOptions = [
+    { value: 'PURGE_ACCOUNT_DATA', label: 'Purge account data' },
+    { value: 'DELETE_EXTERNAL_ACCOUNT', label: 'Delete external account' },
+    { value: 'UNANALYSE_GAMES', label: 'Un-analyse games' },
+    { value: 'UNINDEX_GAMES', label: 'Un-index games' },
+  ] as const;
+
+  protected readonly lifecycleAccountOptions = computed(() => [
+    { value: '', label: 'Choose an account' },
+    ...this.store.lifecycleAccounts().map((account) => ({ value: account.id, label: `${account.provider} · ${account.username} · Account ${account.id}` })),
+  ]);
 }

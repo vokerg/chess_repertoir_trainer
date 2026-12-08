@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { computed, ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import type { PlayerChessProfileDimension } from '@chess-trainer/contracts/player-chess-profile';
 import type {
   PlayerChessProfilePerformanceRowViewModel,
@@ -9,10 +9,10 @@ import type {
   PlayerChessProfileView,
 } from '../state/player-chess-profile.models';
 import { playerChessProfileDimensionLabel } from '../helpers/player-chess-profile-view-model';
-import { SelectComponent } from '../../../shared/ui/select/select.component';
+import { SelectMenuComponent } from '../../../shared/ui/select-menu/select-menu.component';
 
 @Component({
-  imports: [SelectComponent],
+  imports: [SelectMenuComponent],
   selector: 'app-player-chess-profile-breakdown',
   standalone: true,
   templateUrl: './player-chess-profile-breakdown.component.html',
@@ -41,4 +41,8 @@ export class PlayerChessProfileBreakdownComponent {
   protected deltaWidth(value: number | null): number {
     return value === null ? 0 : Math.min(48, Math.max(3, Math.abs(value) * 3));
   }
+
+  protected readonly dimensionOptions = computed(() =>
+    this.dimensions.map((dimension) => ({ value: dimension, label: this.dimensionLabel(dimension) })),
+  );
 }

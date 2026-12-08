@@ -15,11 +15,11 @@ import { PanelComponent } from '../../../shared/ui/panel/panel.component';
 import { LichessPuzzleTrainerComponent } from '../components/lichess-puzzle-trainer.component';
 import { LichessPuzzlesApiService } from '../data-access/lichess-puzzles-api.service';
 import { LichessPuzzlesStore } from '../state/lichess-puzzles.store';
-import { SelectComponent } from '../../../shared/ui/select/select.component';
+import { SelectMenuComponent } from '../../../shared/ui/select-menu/select-menu.component';
 
 @Component({
   standalone: true,
-  imports: [SelectComponent, RouterLink, PageHeaderComponent, PanelComponent, LichessPuzzleTrainerComponent],
+  imports: [SelectMenuComponent, RouterLink, PageHeaderComponent, PanelComponent, LichessPuzzleTrainerComponent],
   providers: [LichessPuzzlesApiService, LichessPuzzlesStore],
   templateUrl: './lichess-puzzles-page.component.html',
   styleUrl: './lichess-puzzles-page.component.css',
@@ -70,8 +70,8 @@ export class LichessPuzzlesPageComponent implements OnInit {
     this.store.setRated((event.target as HTMLInputElement).checked);
   }
 
-  protected setDifficultyFromEvent(event: Event): void {
-    this.store.setDifficulty((event.target as HTMLSelectElement).value);
+  protected setDifficulty(value: string): void {
+    this.store.setDifficulty(value);
   }
 }
 

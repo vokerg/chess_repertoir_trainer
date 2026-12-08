@@ -9,12 +9,11 @@
 
   <div class="stack" style="gap:0.55rem;">
     <label class="metric-label">Export line</label>
-    <select appSelect [(ngModel)]="exportLineId">
-      <option [ngValue]="null">Choose a line...</option>
-      @for (line of lines(); track line.id) {
-        <option [ngValue]="line.id">{{ line.name }}</option>
-      }
-    </select>
+    <app-select-menu
+      ariaLabel="Line to export"
+      [options]="exportLineOptions()"
+      [(ngModel)]="exportLineId"
+    />
     <button type="button" class="secondary" (click)="exportPgn()" [disabled]="!exportLineId || exporting()">
       {{ exporting() ? 'Exporting...' : 'Export PGN' }}
     </button>
@@ -27,10 +26,11 @@
   <div class="stack" style="gap:0.55rem;">
     <label class="metric-label">Import PGN as new line</label>
     <input [(ngModel)]="importName" placeholder="Imported line name" />
-    <select appSelect [(ngModel)]="importSide">
-      <option value="WHITE">Train White</option>
-      <option value="BLACK">Train Black</option>
-    </select>
+    <app-select-menu
+      ariaLabel="Side to train"
+      [options]="importSideOptions"
+      [(ngModel)]="importSide"
+    />
     <input [(ngModel)]="importStartingFen" placeholder="startpos" />
     <textarea [(ngModel)]="importPgnText" rows="8" placeholder="Paste PGN here" style="width:100%;font-family:monospace;"></textarea>
     <button type="button" class="primary" (click)="importPgn()" [disabled]="importing() || !chapterId() || !importName || !importPgnText">

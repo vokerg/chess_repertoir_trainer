@@ -36,23 +36,25 @@
       </div>
 
       <div class="peers-selects">
-        <label>
+        <div class="select-field">
           Time controls
-          <select appSelect [value]="filters().speedPreset" (change)="setSpeedPreset($event)">
-            @for (option of speedOptions; track option.value) {
-              <option [value]="option.value">{{ option.label }}</option>
-            }
-          </select>
-        </label>
+          <app-select-menu
+            ariaLabel="Time controls"
+            [options]="speedOptions"
+            [value]="filters().speedPreset"
+            (valueChange)="setSpeedPreset($event)"
+          />
+        </div>
 
-        <label>
+        <div class="select-field">
           Player level
-          <select appSelect [value]="currentRatingSelection()" (change)="setRatingSelection($event)">
-            @for (option of ratingOptions; track option.value) {
-              <option [value]="option.value">{{ option.label }}</option>
-            }
-          </select>
-        </label>
+          <app-select-menu
+            ariaLabel="Player level"
+            [options]="ratingOptions"
+            [value]="currentRatingSelection()"
+            (valueChange)="setRatingSelection($event)"
+          />
+        </div>
       </div>
 
       <p class="peers-filter-note">

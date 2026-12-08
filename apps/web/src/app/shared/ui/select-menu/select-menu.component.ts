@@ -7,11 +7,14 @@ import {
   QueryList,
   ViewChild,
   ViewChildren,
+  booleanAttribute,
   computed,
+  forwardRef,
   input,
   output,
   signal,
 } from '@angular/core';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 export type UiSelectMenuMarker =
   | 'action'
@@ -22,8 +25,10 @@ export type UiSelectMenuMarker =
   | 'danger'
   | 'info';
 
-export interface UiSelectMenuOption {
-  value: string;
+type SelectValue = string | number | null;
+
+export interface UiSelectMenuOption<T extends SelectValue = string> {
+  value: T;
   label: string;
   caption?: string;
   marker?: UiSelectMenuMarker;
@@ -37,9 +42,12 @@ let selectMenuSequence = 0;
   standalone: true,
   templateUrl: './select-menu.component.html',
   styleUrl: './select-menu.component.css',
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SelectMenuComponent), multi: true },
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SelectMenuComponent implements OnDestroy {
+export class SelectMenuComponent<T extends SelectValue = string> implements ControlValueAccessor, OnDestroy {
   @ViewChild('trigger') private trigger?: ElementRef<HTMLButtonElement>;
   @ViewChildren('optionButton') private optionButtons?: QueryList<ElementRef<HTMLButtonElement>>;
   @ViewChild('menuPanel') private set menuPanel(ref: ElementRef<HTMLElement> | undefined) {
@@ -50,24 +58,62 @@ export class SelectMenuComponent implements OnDestroy {
   private panel?: HTMLElement;
   private panelListeners?: AbortController;
 
-  readonly value = input.required<string>();
-  readonly options = input.required<readonly UiSelectMenuOption[]>();
+  private readonly formValue = signal<T | undefined>(undefined);
+  private readonly formDisabled = signal(false);
+  private onChange: (value: T) => void = () => {};
+  private onTouched: () => void = () => {};
+
+  readonly value = input<T>();
+  readonly options = input.required<readonly UiSelectMenuOption<T>[]>();
   readonly ariaLabel = input.required<string>();
   readonly placeholder = input('Select');
-  readonly disabled = input(false);
+  readonly disabled = input(false, { transform: booleanAttribute });
+  readonly required = input(false, { transform: booleanAttribute });
+  readonly controlId = input<string>();
+  readonly describedBy = input<string>();
   readonly panelAlign = input<'start' | 'end'>('start');
-  readonly valueChange = output<string>();
+  readonly valueChange = output<T>();
+  protected readonly currentValue = computed(() => {
+    const value = this.value();
+    return value === undefined ? this.formValue() : value;
+  });
+  protected readonly controlDisabled = computed(() => this.disabled() || this.formDisabled());
 
   readonly open = signal(false);
   readonly activeIndex = signal(-1);
   readonly selectedOption = computed(
-    () => this.options().find((option) => option.value === this.value()) ?? null,
+    () => this.options().find((option) => option.value === this.currentValue()) ?? null,
   );
 
-  protected readonly controlId = `ui-select-menu-${++selectMenuSequence}`;
-  protected readonly panelId = `${this.controlId}-panel`;
+  private readonly generatedId = `ui-select-menu-${++selectMenuSequence}`;
+  protected readonly triggerId = computed(() => this.controlId() ?? this.generatedId);
+  protected readonly panelId = `${this.generatedId}-panel`;
 
   constructor(private readonly host: ElementRef<HTMLElement>) {}
+
+  writeValue(value: T | undefined): void {
+    this.formValue.set(value);
+  }
+
+  registerOnChange(callback: (value: T) => void): void {
+    this.onChange = callback;
+  }
+
+  registerOnTouched(callback: () => void): void {
+    this.onTouched = callback;
+  }
+
+  setDisabledState(disabled: boolean): void {
+    this.formDisabled.set(disabled);
+    if (disabled && this.open()) this.close(false);
+  }
+
+  @HostListener('focusout', ['$event'])
+  protected onFocusOut(event: FocusEvent): void {
+    if (event.relatedTarget instanceof Node && this.host.nativeElement.contains(event.relatedTarget)) return;
+    if (this.open()) this.close(false);
+    this.onTouched();
+  }
 
   @HostListener('document:click', ['$event'])
   protected onDocumentClick(event: MouseEvent): void {
@@ -81,7 +127,7 @@ export class SelectMenuComponent implements OnDestroy {
   }
 
   protected toggle(): void {
-    if (this.disabled()) return;
+    if (this.controlDisabled()) return;
     if (this.open()) {
       this.close(false);
       return;
@@ -90,7 +136,7 @@ export class SelectMenuComponent implements OnDestroy {
   }
 
   protected onTriggerKeydown(event: KeyboardEvent): void {
-    if (this.disabled()) return;
+    if (this.controlDisabled()) return;
 
     if (event.key === 'Escape' && this.open()) {
       this.dismissWithEscape(event);
@@ -161,10 +207,13 @@ export class SelectMenuComponent implements OnDestroy {
     }
   }
 
-  protected select(option: UiSelectMenuOption): void {
-    if (option.disabled) return;
-    if (option.value !== this.value()) this.valueChange.emit(option.value);
+  protected select(option: UiSelectMenuOption<T>): void {
+    if (option.disabled || this.controlDisabled()) return;
     this.close(true);
+    if (option.value === this.currentValue()) return;
+    this.formValue.set(option.value);
+    this.onChange(option.value);
+    this.valueChange.emit(option.value);
   }
 
   protected markerClasses(marker: UiSelectMenuMarker): string {
@@ -242,22 +291,22 @@ export class SelectMenuComponent implements OnDestroy {
 
   private close(restoreFocus: boolean): void {
     this.panelListeners?.abort();
-    this.panel?.hidePopover?.();
     this.open.set(false);
+    this.panel?.hidePopover?.();
     this.activeIndex.set(-1);
     if (restoreFocus) this.trigger?.nativeElement.focus({ preventScroll: true });
   }
 
   private selectedIndexOrFirst(): number {
     const selectedIndex = this.options().findIndex(
-      (option) => option.value === this.value() && !option.disabled,
+      (option) => option.value === this.currentValue() && !option.disabled,
     );
     return selectedIndex === -1 ? this.firstEnabledIndex() : selectedIndex;
   }
 
   private selectedIndexOrLast(): number {
     const selectedIndex = this.options().findIndex(
-      (option) => option.value === this.value() && !option.disabled,
+      (option) => option.value === this.currentValue() && !option.disabled,
     );
     return selectedIndex === -1 ? this.lastEnabledIndex() : selectedIndex;
   }

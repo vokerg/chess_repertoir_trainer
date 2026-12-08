@@ -1,21 +1,23 @@
 <app-panel title="Set your focus" [subtitle]="sourceLabel()">
   <div class="session-controls-mobile">
-    <label>
+    <div class="select-field">
       <span>Train</span>
-      <select appSelect [ngModel]="scope()" (ngModelChange)="selectScope($event)">
-        @for (option of scopeOptions(); track option.id) {
-          <option [ngValue]="option.id" [disabled]="option.disabled">{{ option.label }}</option>
-        }
-      </select>
-    </label>
-    <label>
+      <app-select-menu
+        ariaLabel="Train"
+        [options]="scopeOptions()"
+        [value]="scope()"
+        (valueChange)="selectScope($event)"
+      />
+    </div>
+    <div class="select-field">
       <span>Focus</span>
-      <select appSelect [ngModel]="mode()" (ngModelChange)="selectMode($event)">
-        @for (option of modeOptions(); track option.id) {
-          <option [ngValue]="option.id" [disabled]="option.disabled">{{ option.label }}</option>
-        }
-      </select>
-    </label>
+      <app-select-menu
+        ariaLabel="Focus"
+        [options]="modeOptions()"
+        [value]="mode()"
+        (valueChange)="selectMode($event)"
+      />
+    </div>
     @if (!canStartMode()) {
       <p class="session-status" role="status">
         {{ canStart() ? 'No sublines for this focus.' : 'Choose material to start training.' }}
@@ -27,14 +29,14 @@
     <section class="session-control-group" aria-labelledby="training-scope-title">
       <h4 id="training-scope-title">Train</h4>
       <div class="scope-options">
-        @for (option of scopeOptions(); track option.id) {
+        @for (option of scopeOptions(); track option.value) {
           <button
             type="button"
             class="scope-option"
-            [class.active]="scope() === option.id"
-            [attr.aria-pressed]="scope() === option.id"
+            [class.active]="scope() === option.value"
+            [attr.aria-pressed]="scope() === option.value"
             [disabled]="option.disabled"
-            (click)="selectScope(option.id)"
+            (click)="selectScope(option.value)"
           >
             <span class="scope-radio" aria-hidden="true"></span>
             <span><strong>{{ option.label }}</strong><small>{{ option.caption }}</small></span>
@@ -46,14 +48,14 @@
     <section class="session-control-group" aria-labelledby="training-mode-title">
       <h4 id="training-mode-title">Prioritise</h4>
       <div class="mode-options" aria-label="Training priority">
-        @for (option of modeOptions(); track option.id) {
+        @for (option of modeOptions(); track option.value) {
           <button
             type="button"
             class="mode-option"
-            [class.active]="mode() === option.id"
-            [attr.aria-pressed]="mode() === option.id"
+            [class.active]="mode() === option.value"
+            [attr.aria-pressed]="mode() === option.value"
             [disabled]="option.disabled"
-            (click)="selectMode(option.id)"
+            (click)="selectMode(option.value)"
           >
             <strong>{{ option.label }}</strong>
             <small>{{ option.caption }}</small>

@@ -34,7 +34,9 @@ describe('RepertoireBuilderSetupDialogComponent', () => {
 
   it('changes scoped-start shortcuts with the selected repertoire side', () => {
     const root = fixture.nativeElement as HTMLElement;
-    const scope = root.querySelector('[formControlName="startingScope"]') as HTMLSelectElement;
+    const scope = root.querySelector('[formControlName="startingScope"]') as HTMLElement;
+    scope.querySelector<HTMLButtonElement>('[role="combobox"]')!.click();
+    fixture.detectChanges();
     expect(scope.textContent).toContain('Start with 1.e4');
 
     const black = root.querySelector('input[value="BLACK"]') as HTMLInputElement;
@@ -49,10 +51,7 @@ describe('RepertoireBuilderSetupDialogComponent', () => {
     const submissions: RepertoireBuilderSetup[] = [];
     fixture.componentInstance.submitted.subscribe((value) => submissions.push(value));
     const root = fixture.nativeElement as HTMLElement;
-    const scope = root.querySelector('[formControlName="startingScope"]') as HTMLSelectElement;
-    scope.value = 'CUSTOM';
-    scope.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
+    openCustomScope(root);
 
     const manual = root.querySelector('[formControlName="customStartingPosition"]') as HTMLTextAreaElement;
     manual.value = '1. e4 c5';
@@ -73,10 +72,7 @@ describe('RepertoireBuilderSetupDialogComponent', () => {
     const submissions: RepertoireBuilderSetup[] = [];
     fixture.componentInstance.submitted.subscribe((value) => submissions.push(value));
     const root = fixture.nativeElement as HTMLElement;
-    const scope = root.querySelector('[formControlName="startingScope"]') as HTMLSelectElement;
-    scope.value = 'CUSTOM';
-    scope.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
+    openCustomScope(root);
 
     const manual = root.querySelector('[formControlName="customStartingPosition"]') as HTMLTextAreaElement;
     manual.value = 'not a chess position';
@@ -171,6 +167,16 @@ describe('RepertoireBuilderSetupDialogComponent', () => {
     expect(submissions[0].side).toBe('BLACK');
     expect(submissions[0].profileDefaults).toBeUndefined();
   });
+  function openCustomScope(root: HTMLElement): void {
+    root.querySelector<HTMLButtonElement>('[formControlName="startingScope"] [role="combobox"]')!.click();
+    fixture.detectChanges();
+    const custom = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="option"]'))
+      .find((option) => option.textContent?.includes('Other'));
+    expect(custom).toBeDefined();
+    custom?.click();
+    fixture.detectChanges();
+  }
+
 });
 
 function createProfileDefaults(): RepertoireBuilderProfileDefaults {

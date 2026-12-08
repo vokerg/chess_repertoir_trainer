@@ -7,17 +7,16 @@
 
   <app-panel title="Add import source" subtitle="Use the public username for a Lichess or Chess.com account. The first refresh is intentionally limited to a recent window.">
     <form class="account-form" (ngSubmit)="store.createAccount()">
-      <label class="account-field">
+      <div class="account-field">
         <span>Provider</span>
-        <select appSelect
+        <app-select-menu
+          ariaLabel="Provider"
+          [options]="providerOptions"
           [ngModel]="store.form().provider"
           (ngModelChange)="store.updateForm('provider', $event)"
           name="provider"
-        >
-          <option value="LICHESS">Lichess</option>
-          <option value="CHESS_COM">Chess.com</option>
-        </select>
-      </label>
+        />
+      </div>
 
       <label class="account-field">
         <span>Username</span>
@@ -262,16 +261,15 @@
                   </button>
                 </div>
                 <div class="account-lifecycle-form">
-                  <label>
+                  <div class="select-field">
                     Action
-                    <select appSelect
+                    <app-select-menu
+                      ariaLabel="Data lifecycle action"
+                      [options]="lifecycleActionOptions"
                       [ngModel]="store.lifecycleAction()"
                       (ngModelChange)="store.setLifecycleAction($event)"
-                    >
-                      <option value="PURGE_ACCOUNT_DATA">Purge account data</option>
-                      <option value="DELETE_EXTERNAL_ACCOUNT">Delete connected account</option>
-                    </select>
-                  </label>
+                    />
+                  </div>
                   <button
                     type="button"
                     class="secondary"

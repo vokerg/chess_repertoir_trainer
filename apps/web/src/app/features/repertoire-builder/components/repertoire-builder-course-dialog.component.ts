@@ -1,4 +1,4 @@
-import {
+import { computed,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -26,14 +26,14 @@ import type {
   RepertoireBuilderChapterOption,
   RepertoireBuilderCourseOption,
 } from '../data-access/repertoire-builder-api.service';
-import { SelectComponent } from '../../../shared/ui/select/select.component';
+import { SelectMenuComponent } from '../../../shared/ui/select-menu/select-menu.component';
 
 type BuilderCourseMergeCandidate = BuilderCourseReintegrationPreviewResponse['candidates'][number];
 
 @Component({
   selector: 'app-repertoire-builder-course-dialog',
   standalone: true,
-  imports: [SelectComponent, ReactiveFormsModule],
+  imports: [SelectMenuComponent, ReactiveFormsModule],
   templateUrl: './repertoire-builder-course-dialog.component.html',
   styleUrls: [
     './repertoire-builder-course-dialog.component.css',
@@ -167,6 +167,16 @@ export class RepertoireBuilderCourseDialogComponent {
     const required = this.requiredTarget();
     return required === null || sameTarget(required, candidate);
   }
+
+  protected readonly courseOptions = computed(() => [
+    { value: null, label: 'Choose a course' },
+    ...this.courses().map((course) => ({ value: course.id, label: course.name })),
+  ]);
+
+  protected readonly chapterOptions = computed(() => [
+    { value: null, label: 'Choose a chapter' },
+    ...this.chapters().map((chapter) => ({ value: chapter.id, label: chapter.name })),
+  ]);
 }
 
 function targetFromCandidate(candidate: BuilderCourseMergeCandidate): BuilderCourseReintegrationTarget {

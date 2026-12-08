@@ -6,7 +6,7 @@
   justify-content: space-between;
 }
 
-.candidate-explanation-controls label {
+.candidate-explanation-controls .select-field {
   display: grid;
   gap: var(--space-1);
   min-width: min(100%, 16rem);
@@ -103,7 +103,7 @@
     align-items: stretch;
   }
 
-  .candidate-explanation-controls label,
+  .candidate-explanation-controls .select-field,
   .candidate-explanation-controls button {
     width: 100%;
   }

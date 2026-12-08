@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
 import { PanelComponent } from '../../../shared/ui/panel/panel.component';
 import { StudyLineListComponent } from '../components/study-line-list/study-line-list.component';
@@ -10,14 +9,13 @@ import {
 import { TrainingBasketPanelComponent } from '../components/training-basket-panel/training-basket-panel.component';
 import { LibraryApiService } from '../data-access/library-api.service';
 import { LibraryBrowserStore } from '../state/library-browser.store';
-import { SelectComponent } from '../../../shared/ui/select/select.component';
+import { SelectMenuComponent } from '../../../shared/ui/select-menu/select-menu.component';
 
 @Component({
   selector: 'app-library-browser-page',
   standalone: true,
   imports: [
-    SelectComponent,
-    FormsModule,
+    SelectMenuComponent,
     PageHeaderComponent,
     PanelComponent,
     StudyScopeListComponent,
@@ -66,4 +64,12 @@ export class LibraryBrowserPageComponent implements OnInit {
   ngOnInit(): void {
     void this.store.loadCourses();
   }
+
+  protected readonly repertoireSelectOptions = computed(() =>
+    this.courseItems().map((course) => ({ value: course.id, label: course.title })),
+  );
+
+  protected readonly sectionSelectOptions = computed(() =>
+    this.chapterItems().map((chapter) => ({ value: chapter.id, label: chapter.title })),
+  );
 }

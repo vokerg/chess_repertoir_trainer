@@ -20,7 +20,7 @@ describe('SelectMenuComponent', () => {
       imports: [SelectMenuComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(SelectMenuComponent);
+    fixture = TestBed.createComponent(SelectMenuComponent<string>);
     fixture.componentRef.setInput('ariaLabel', 'Platform');
     fixture.componentRef.setInput('value', 'LICHESS');
     fixture.componentRef.setInput('options', options);

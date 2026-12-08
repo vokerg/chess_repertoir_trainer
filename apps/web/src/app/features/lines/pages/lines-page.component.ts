@@ -20,12 +20,12 @@ import { PanelComponent } from '../../../shared/ui/panel/panel.component';
 import { LineHealthTableComponent } from '../components/line-health-table/line-health-table.component';
 import { LineSummary } from '../data-access/lines.models';
 import { LinesPageStore } from '../state/lines-page.store';
-import { SelectComponent } from '../../../shared/ui/select/select.component';
+import { SelectMenuComponent } from '../../../shared/ui/select-menu/select-menu.component';
 
 @Component({
   selector: 'app-lines-page',
   standalone: true,
-  imports: [SelectComponent, FormsModule, RouterLink, PageHeaderComponent, PanelComponent, LineHealthTableComponent],
+  imports: [SelectMenuComponent, FormsModule, RouterLink, PageHeaderComponent, PanelComponent, LineHealthTableComponent],
   providers: [LinesPageStore],
   templateUrl: './lines-page.component.html',
   styleUrl: './lines-page.component.css',
@@ -115,4 +115,28 @@ export class LinesPageComponent implements OnInit {
       line.trainingStats.weakSublineCount > 0
     );
   }
+
+  protected readonly targetCourseOptions = computed(() =>
+    this.store.targetCourses().map((course) => ({ value: course.id, label: course.name })),
+  );
+
+  protected readonly targetChapterOptions = computed(() => [
+    { value: null, label: 'Choose a chapter...' },
+    ...this.store.targetChapters().map((targetChapter) => ({ value: targetChapter.id, label: targetChapter.name })),
+  ]);
+
+  protected readonly lineSideOptions = [
+    { value: 'WHITE', label: 'White' },
+    { value: 'BLACK', label: 'Black' },
+  ] as const;
+
+  protected readonly exportLineOptions = computed(() => [
+    { value: null, label: 'Choose a line...' },
+    ...this.store.lines().map((line) => ({ value: line.id, label: line.name })),
+  ]);
+
+  protected readonly importSideOptions = [
+    { value: 'WHITE', label: 'Train White' },
+    { value: 'BLACK', label: 'Train Black' },
+  ] as const;
 }

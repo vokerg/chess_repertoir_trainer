@@ -47,7 +47,7 @@
   margin: var(--space-4) 0;
 }
 
-.challenge-grid label {
+.challenge-grid .select-field {
   display: grid;
   gap: var(--space-1);
   color: var(--muted-strong);

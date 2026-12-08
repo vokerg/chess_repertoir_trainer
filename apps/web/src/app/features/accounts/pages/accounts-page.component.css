@@ -256,7 +256,7 @@
   gap: var(--space-2);
 }
 
-.account-lifecycle-form label {
+.account-lifecycle-form :is(label, .select-field) {
   display: grid;
   gap: 0.35rem;
   width: min(100%, 24rem);

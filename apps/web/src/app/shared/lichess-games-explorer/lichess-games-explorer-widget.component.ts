@@ -23,12 +23,12 @@ import {
   speedPresetLabel,
   type LichessGamesExplorerFilters,
 } from './lichess-games-explorer.models';
-import { SelectComponent } from '../ui/select/select.component';
+import { SelectMenuComponent } from '../ui/select-menu/select-menu.component';
 
 @Component({
   selector: 'app-lichess-games-explorer-widget',
   standalone: true,
-  imports: [SelectComponent, OpeningExplorerResultsComponent],
+  imports: [SelectMenuComponent, OpeningExplorerResultsComponent],
   templateUrl: './lichess-games-explorer-widget.component.html',
   styleUrl: './lichess-games-explorer-widget.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -92,15 +92,13 @@ export class LichessGamesExplorerWidgetComponent {
     this.filtersOpen.update((open) => !open);
   }
 
-  protected setSpeedPreset(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
+  protected setSpeedPreset(value: string): void {
     const option = this.speedOptions.find((candidate) => candidate.value === value);
     if (!option) return;
     this.filters.update((filters) => ({ ...filters, speedPreset: option.value }));
   }
 
-  protected setRatingSelection(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
+  protected setRatingSelection(value: string): void {
     const option = this.ratingOptions.find((candidate) => candidate.value === value);
     if (!option) return;
     this.filters.update((filters) => ({

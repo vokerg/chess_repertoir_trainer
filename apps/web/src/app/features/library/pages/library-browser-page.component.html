@@ -16,27 +16,29 @@
         } @else if (!courseItems().length) {
           <p>No repertoires are available.</p>
         } @else {
-          <label class="study-field">
+          <div class="study-field">
             <span>Repertoire</span>
-            <select appSelect [ngModel]="store.selectedCourseId()" (ngModelChange)="store.selectCourse($event)">
-              @for (course of courseItems(); track course.id) {
-                <option [ngValue]="course.id">{{ course.title }}</option>
-              }
-            </select>
-          </label>
+            <app-select-menu
+              ariaLabel="Repertoire"
+              [options]="repertoireSelectOptions()"
+              [value]="store.selectedCourseId() ?? undefined"
+              (valueChange)="store.selectCourse($event)"
+            />
+          </div>
           @if (store.chapterLoading()) {
             <p role="status">Loading sections…</p>
           } @else if (store.chapterError(); as error) {
             <p role="alert">{{ error }}</p>
           } @else if (chapterItems().length) {
-            <label class="study-field">
+            <div class="study-field">
               <span>Section</span>
-              <select appSelect [ngModel]="store.selectedChapterId()" (ngModelChange)="store.selectChapter($event)">
-                @for (chapter of chapterItems(); track chapter.id) {
-                  <option [ngValue]="chapter.id">{{ chapter.title }}</option>
-                }
-              </select>
-            </label>
+              <app-select-menu
+                ariaLabel="Section"
+                [options]="sectionSelectOptions()"
+                [value]="store.selectedChapterId() ?? undefined"
+                (valueChange)="store.selectChapter($event)"
+              />
+            </div>
           }
           @if (store.selectedChapter()) {
             <button

@@ -155,13 +155,7 @@ textarea:focus {
 }
 
 @media (forced-colors: active) {
-  .ui-select-native {
-    appearance: auto;
-    background-image: none;
-    padding-inline: 0.75rem;
-  }
-
-  .ui-select-trigger:not(.ui-select-native) {
+  .ui-select-trigger {
     --select-chevron: ButtonText;
 
     forced-color-adjust: none;

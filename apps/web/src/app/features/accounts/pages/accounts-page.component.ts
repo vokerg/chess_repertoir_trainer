@@ -23,13 +23,13 @@ import type {
 } from '../data-access/accounts.models';
 import { dateLabel, providerClass, providerLabel } from '../helpers/account-labels';
 import { AccountsStore } from '../state/accounts.store';
-import { SelectComponent } from '../../../shared/ui/select/select.component';
+import { SelectMenuComponent } from '../../../shared/ui/select-menu/select-menu.component';
 
 @Component({
   selector: 'app-accounts-page',
   standalone: true,
   imports: [
-    SelectComponent,
+    SelectMenuComponent,
     NgClass,
     FormsModule,
     RouterLink,
@@ -178,4 +178,14 @@ export class AccountsPageComponent implements OnInit {
   protected canRetry(run: AccountImportRun): boolean {
     return run.status === 'FAILED' || run.status === 'CANCELLED';
   }
+
+  protected readonly providerOptions = [
+    { value: 'LICHESS', label: 'Lichess' },
+    { value: 'CHESS_COM', label: 'Chess.com' },
+  ] as const;
+
+  protected readonly lifecycleActionOptions = [
+    { value: 'PURGE_ACCOUNT_DATA', label: 'Purge account data' },
+    { value: 'DELETE_EXTERNAL_ACCOUNT', label: 'Delete connected account' },
+  ] as const;
 }

@@ -18,14 +18,15 @@
     </button>
   </div>
 
-  <label class="profile-dimension-select">
+  <div class="profile-dimension-select">
     <span>Dimension</span>
-    <select appSelect [value]="selectedDimension()" (change)="dimensionChange.emit($any($event.target).value)">
-      @for (dimension of dimensions; track dimension) {
-        <option [value]="dimension">{{ dimensionLabel(dimension) }}</option>
-      }
-    </select>
-  </label>
+    <app-select-menu
+      ariaLabel="Dimension"
+      [options]="dimensionOptions()"
+      [value]="selectedDimension()"
+      (valueChange)="dimensionChange.emit($event)"
+    />
+  </div>
 </div>
 
 @if (activeView() === 'PREFERENCE') {

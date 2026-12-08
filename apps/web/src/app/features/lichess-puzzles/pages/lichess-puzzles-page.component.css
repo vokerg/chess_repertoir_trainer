@@ -51,12 +51,12 @@
   align-items: end;
 }
 
-.puzzle-settings > label:not(.rated-setting) {
+.puzzle-settings > .select-field {
   display: grid;
   gap: 0.4rem;
 }
 
-.puzzle-settings label > span:first-child {
+.puzzle-settings :is(label, .select-field) > span:first-child {
   color: var(--ui-text-muted);
   font-size: 0.78rem;
   font-weight: 850;

@@ -28,8 +28,8 @@ describe('TrainingBasketPanelComponent', () => {
     const buttons = Array.from(
       fixture.nativeElement.querySelectorAll('button'),
     ) as HTMLButtonElement[];
-    const selectedScope = buttons.find((button) =>
-      button.textContent?.includes('Selected lines'),
+    const selectedScope = buttons.find(
+      (button) => button.classList.contains('scope-option') && button.textContent?.includes('Selected lines'),
     );
     const selectedMode = buttons.find(
       (button) => button.querySelector('strong')?.textContent?.trim() === 'Weak',
@@ -84,21 +84,26 @@ describe('TrainingBasketPanelComponent', () => {
   it('keeps the compact scope and focus controls wired to the same session options', async () => {
     await fixture.whenStable();
     const [scope, focus] = Array.from(fixture.nativeElement.querySelectorAll(
-      '.session-controls-mobile select',
-    ) as NodeListOf<HTMLSelectElement>);
+      '.session-controls-mobile [role="combobox"]',
+    ) as NodeListOf<HTMLButtonElement>);
     const changes: string[] = [];
     fixture.componentInstance.scopeChange.subscribe((value) => changes.push(value));
     fixture.componentInstance.modeChange.subscribe((value) => changes.push(value));
 
-    expect(scope.selectedOptions[0].textContent).toBe('Selected lines');
-    expect(focus.selectedOptions[0].textContent).toBe('Weak');
-    expect(Array.from(focus.options).find((option) => option.text === 'Untrained')?.disabled)
-      .toBeTrue();
+    expect(scope.textContent).toContain('Selected lines');
+    expect(focus.textContent).toContain('Weak');
 
-    scope.selectedIndex = 1;
-    scope.dispatchEvent(new Event('change'));
-    focus.selectedIndex = 0;
-    focus.dispatchEvent(new Event('change'));
+    scope.click();
+    fixture.detectChanges();
+    const options = () => Array.from(fixture.nativeElement.querySelectorAll(
+      '.session-controls-mobile [role="option"]',
+    ) as NodeListOf<HTMLButtonElement>);
+    options().find((option) => option.textContent?.includes('This section'))?.click();
+    fixture.detectChanges();
+    focus.click();
+    fixture.detectChanges();
+    expect(options().find((option) => option.textContent?.includes('Untrained'))?.disabled).toBeTrue();
+    options().find((option) => option.textContent?.includes('Daily Review'))?.click();
 
     expect(changes).toEqual(['CHAPTER', 'DAILY_REVIEW']);
   });

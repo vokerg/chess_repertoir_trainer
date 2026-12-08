@@ -22,7 +22,7 @@ import {
   type RepertoireBuilderSetup,
   type RepertoireBuilderStartingScope,
 } from '../state/repertoire-builder.models';
-import { SelectComponent } from '../../../shared/ui/select/select.component';
+import { SelectMenuComponent } from '../../../shared/ui/select-menu/select-menu.component';
 
 interface RatingOption {
   value: string;
@@ -61,7 +61,7 @@ const RATING_OPTIONS: readonly RatingOption[] = [
 @Component({
   selector: 'app-repertoire-builder-setup-dialog',
   standalone: true,
-  imports: [SelectComponent, ReactiveFormsModule],
+  imports: [SelectMenuComponent, ReactiveFormsModule],
   templateUrl: './repertoire-builder-setup-dialog.component.html',
   styleUrl: './repertoire-builder-setup-dialog.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
