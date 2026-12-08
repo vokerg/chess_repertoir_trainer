@@ -77,7 +77,6 @@ samp {
 }
 
 input,
-select,
 textarea {
   border-color: var(--ui-border);
   border-radius: var(--ui-radius-control);
@@ -86,11 +85,102 @@ textarea {
 }
 
 input:focus,
-select:focus,
 textarea:focus {
   border-color: var(--ui-action-strong);
   background: var(--ui-surface);
   box-shadow: 0 0 0 4px var(--ui-focus-ring);
+}
+
+.ui-select-trigger {
+  --select-chevron: var(--ui-text-muted);
+
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  appearance: none;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-control);
+  padding: 0.6em 2.5rem 0.6em 0.75rem;
+  background-color: var(--ui-surface);
+  background-image:
+    linear-gradient(45deg, transparent 43%, var(--select-chevron) 44% 62%, transparent 63%),
+    linear-gradient(-45deg, transparent 43%, var(--select-chevron) 44% 62%, transparent 63%);
+  background-position: right 1.1rem center, right 0.8rem center;
+  background-repeat: no-repeat;
+  background-size: 0.34rem 0.35rem;
+  box-shadow: none;
+  color: var(--ui-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: normal;
+  text-align: start;
+  text-overflow: ellipsis;
+  text-transform: none;
+}
+
+.ui-select-trigger:dir(rtl) {
+  background-position: left 0.8rem center, left 1.1rem center;
+  padding-inline: 0.75rem 2.5rem;
+}
+
+.ui-select-trigger:hover:not(:disabled) {
+  border-color: var(--ui-border-strong);
+  background-color: var(--ui-surface-muted);
+}
+
+.ui-select-trigger:focus-visible,
+.ui-select-trigger[aria-expanded='true'] {
+  border-color: var(--ui-action-strong);
+  outline: 3px solid var(--ui-focus-outline);
+  outline-offset: 2px;
+}
+
+.ui-select-trigger:disabled {
+  --select-chevron: var(--ui-text-subtle);
+
+  background-color: var(--ui-surface-quiet);
+  color: var(--ui-text-muted);
+  cursor: not-allowed;
+}
+
+/* Keep in sync with VIEWPORT_BREAKPOINTS.mobileMaxPx. */
+@media (max-width: 760px) {
+  .ui-select-trigger {
+    font-size: 1rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .ui-select-native {
+    appearance: auto;
+    background-image: none;
+    padding-inline: 0.75rem;
+  }
+
+  .ui-select-trigger:not(.ui-select-native) {
+    --select-chevron: ButtonText;
+
+    forced-color-adjust: none;
+    border-color: ButtonText;
+    background-color: ButtonFace;
+    color: ButtonText;
+  }
+
+  .ui-select-trigger[aria-expanded='true'],
+  .ui-select-trigger:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .ui-select-trigger:disabled {
+    --select-chevron: GrayText;
+
+    border-color: GrayText;
+    color: GrayText;
+  }
 }
 
 .app-shell :where(button:not([class^="cl-"]):not([class*=" cl-"])):not(.clerk-user-button *):focus-visible,

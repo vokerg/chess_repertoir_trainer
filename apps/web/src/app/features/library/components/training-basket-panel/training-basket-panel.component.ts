@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { FormsModule } from '@angular/forms';
 import { PanelComponent } from '../../../../shared/ui/panel/panel.component';
 import type { LibraryMarathonMode, LibraryTrainingScope } from '../../data-access/library.models';
+import { SelectComponent } from '../../../../shared/ui/select/select.component';
 
 export interface TrainingBasketStart {
   mode: LibraryMarathonMode;
@@ -18,7 +19,7 @@ interface SessionOption<T> {
 @Component({
   selector: 'app-training-basket-panel',
   standalone: true,
-  imports: [FormsModule, PanelComponent],
+  imports: [SelectComponent, FormsModule, PanelComponent],
   templateUrl: './training-basket-panel.component.html',
   styleUrl: './training-basket-panel.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

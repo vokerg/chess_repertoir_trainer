@@ -378,7 +378,7 @@
               <div class="candidate-explanation-controls">
                 <label>
                   <span>Compare with</span>
-                  <select
+                  <select appSelect
                     [value]="candidateExplanationComparisonMoveUci() ?? ''"
                     [disabled]="candidateExplanationLoading()"
                     (change)="handleExplanationComparisonChange($event)"

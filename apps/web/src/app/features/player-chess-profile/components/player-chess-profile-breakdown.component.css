@@ -60,10 +60,6 @@
   font-weight: 750;
 }
 
-.profile-dimension-select select {
-  padding-block: 0.68rem;
-}
-
 .profile-breakdown-list {
   display: grid;
   gap: var(--space-3);

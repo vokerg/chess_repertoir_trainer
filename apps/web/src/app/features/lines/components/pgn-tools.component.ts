@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, inject, input, output, signal } fro
 import { FormsModule } from '@angular/forms';
 import { LinesApiService, readLinesError } from '../data-access/lines-api.service';
 import { ImportLinePgnPayload, LineSummary, RepertoireColor } from '../data-access/lines.models';
+import { SelectComponent } from '../../../shared/ui/select/select.component';
 
 @Component({
   selector: 'app-pgn-tools',
   standalone: true,
-  imports: [FormsModule],
+  imports: [SelectComponent, FormsModule],
   templateUrl: './pgn-tools.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

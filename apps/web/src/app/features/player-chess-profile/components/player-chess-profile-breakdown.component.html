@@ -20,7 +20,7 @@
 
   <label class="profile-dimension-select">
     <span>Dimension</span>
-    <select [value]="selectedDimension()" (change)="dimensionChange.emit($any($event.target).value)">
+    <select appSelect [value]="selectedDimension()" (change)="dimensionChange.emit($any($event.target).value)">
       @for (dimension of dimensions; track dimension) {
         <option [value]="dimension">{{ dimensionLabel(dimension) }}</option>
       }

@@ -20,11 +20,12 @@ import { PanelComponent } from '../../../shared/ui/panel/panel.component';
 import { LineHealthTableComponent } from '../components/line-health-table/line-health-table.component';
 import { LineSummary } from '../data-access/lines.models';
 import { LinesPageStore } from '../state/lines-page.store';
+import { SelectComponent } from '../../../shared/ui/select/select.component';
 
 @Component({
   selector: 'app-lines-page',
   standalone: true,
-  imports: [FormsModule, RouterLink, PageHeaderComponent, PanelComponent, LineHealthTableComponent],
+  imports: [SelectComponent, FormsModule, RouterLink, PageHeaderComponent, PanelComponent, LineHealthTableComponent],
   providers: [LinesPageStore],
   templateUrl: './lines-page.component.html',
   styleUrl: './lines-page.component.css',

@@ -4,9 +4,10 @@ import { FormsModule } from '@angular/forms';
 import type { AnalysisReintegrationCandidate } from '@chess-trainer/contracts/courses';
 import type { RepertoireColor } from '../data-access/analysis-reintegration.models';
 import { AnalysisReintegrationStore, candidateKey } from '../state/analysis-reintegration.store';
+import { SelectComponent } from '../../../shared/ui/select/select.component';
 
 @Component({ selector: 'app-analysis-reintegration-dialog', standalone: true,
-  imports: [CommonModule, FormsModule], templateUrl: './analysis-reintegration-dialog.component.html',
+  imports: [SelectComponent, CommonModule, FormsModule], templateUrl: './analysis-reintegration-dialog.component.html',
   styleUrl: './analysis-reintegration-dialog.component.css', changeDetection: ChangeDetectionStrategy.OnPush })
 export class AnalysisReintegrationDialogComponent {
   readonly store = inject(AnalysisReintegrationStore);

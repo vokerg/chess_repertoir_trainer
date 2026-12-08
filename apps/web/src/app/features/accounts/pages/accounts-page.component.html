@@ -9,7 +9,7 @@
     <form class="account-form" (ngSubmit)="store.createAccount()">
       <label class="account-field">
         <span>Provider</span>
-        <select
+        <select appSelect
           [ngModel]="store.form().provider"
           (ngModelChange)="store.updateForm('provider', $event)"
           name="provider"
@@ -264,7 +264,7 @@
                 <div class="account-lifecycle-form">
                   <label>
                     Action
-                    <select
+                    <select appSelect
                       [ngModel]="store.lifecycleAction()"
                       (ngModelChange)="store.setLifecycleAction($event)"
                     >

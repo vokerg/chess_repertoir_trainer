@@ -9,8 +9,10 @@ import type {
   PlayerChessProfileView,
 } from '../state/player-chess-profile.models';
 import { playerChessProfileDimensionLabel } from '../helpers/player-chess-profile-view-model';
+import { SelectComponent } from '../../../shared/ui/select/select.component';
 
 @Component({
+  imports: [SelectComponent],
   selector: 'app-player-chess-profile-breakdown',
   standalone: true,
   templateUrl: './player-chess-profile-breakdown.component.html',

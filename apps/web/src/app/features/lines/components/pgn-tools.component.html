@@ -9,7 +9,7 @@
 
   <div class="stack" style="gap:0.55rem;">
     <label class="metric-label">Export line</label>
-    <select [(ngModel)]="exportLineId">
+    <select appSelect [(ngModel)]="exportLineId">
       <option [ngValue]="null">Choose a line...</option>
       @for (line of lines(); track line.id) {
         <option [ngValue]="line.id">{{ line.name }}</option>
@@ -27,7 +27,7 @@
   <div class="stack" style="gap:0.55rem;">
     <label class="metric-label">Import PGN as new line</label>
     <input [(ngModel)]="importName" placeholder="Imported line name" />
-    <select [(ngModel)]="importSide">
+    <select appSelect [(ngModel)]="importSide">
       <option value="WHITE">Train White</option>
       <option value="BLACK">Train Black</option>
     </select>

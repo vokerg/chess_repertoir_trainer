@@ -15,11 +15,13 @@ import {
   type UiFactItem,
 } from '../../../shared/ui/fact-grid/fact-grid.component';
 import { PanelComponent } from '../../../shared/ui/panel/panel.component';
+import { SelectComponent } from '../../../shared/ui/select/select.component';
 
 @Component({
   selector: 'app-admin-diagnostics-page',
   standalone: true,
   imports: [
+    SelectComponent,
     AdminUserDiagnosticsComponent,
     AdminUserListComponent,
     DataLifecycleSafetyComponent,

@@ -15,10 +15,11 @@ import { PanelComponent } from '../../../shared/ui/panel/panel.component';
 import { LichessPuzzleTrainerComponent } from '../components/lichess-puzzle-trainer.component';
 import { LichessPuzzlesApiService } from '../data-access/lichess-puzzles-api.service';
 import { LichessPuzzlesStore } from '../state/lichess-puzzles.store';
+import { SelectComponent } from '../../../shared/ui/select/select.component';
 
 @Component({
   standalone: true,
-  imports: [RouterLink, PageHeaderComponent, PanelComponent, LichessPuzzleTrainerComponent],
+  imports: [SelectComponent, RouterLink, PageHeaderComponent, PanelComponent, LichessPuzzleTrainerComponent],
   providers: [LichessPuzzlesApiService, LichessPuzzlesStore],
   templateUrl: './lichess-puzzles-page.component.html',
   styleUrl: './lichess-puzzles-page.component.css',

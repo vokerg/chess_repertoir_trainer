@@ -6,6 +6,7 @@ import {
 } from '../../../shared/chess/services/chess-sound.service';
 import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
 import { PanelComponent } from '../../../shared/ui/panel/panel.component';
+import { SelectComponent } from '../../../shared/ui/select/select.component';
 
 type SoundPackOption = {
   id: ChessSoundPack;
@@ -16,7 +17,7 @@ type SoundPackOption = {
 @Component({
   selector: 'app-appearance-settings-page',
   standalone: true,
-  imports: [PageHeaderComponent, PanelComponent],
+  imports: [SelectComponent, PageHeaderComponent, PanelComponent],
   templateUrl: './appearance-settings-page.component.html',
   styleUrl: './appearance-settings-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

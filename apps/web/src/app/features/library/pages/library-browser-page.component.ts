@@ -10,11 +10,13 @@ import {
 import { TrainingBasketPanelComponent } from '../components/training-basket-panel/training-basket-panel.component';
 import { LibraryApiService } from '../data-access/library-api.service';
 import { LibraryBrowserStore } from '../state/library-browser.store';
+import { SelectComponent } from '../../../shared/ui/select/select.component';
 
 @Component({
   selector: 'app-library-browser-page',
   standalone: true,
   imports: [
+    SelectComponent,
     FormsModule,
     PageHeaderComponent,
     PanelComponent,

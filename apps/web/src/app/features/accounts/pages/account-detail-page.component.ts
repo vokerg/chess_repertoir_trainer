@@ -35,11 +35,13 @@ import {
 } from '../data-access/accounts.models';
 import { providerLabel } from '../helpers/account-labels';
 import { getRatingHistoryRangeQuery } from '../helpers/rating-history-ranges';
+import { SelectComponent } from '../../../shared/ui/select/select.component';
 
 @Component({
   selector: 'app-account-detail-page',
   standalone: true,
   imports: [
+    SelectComponent,
     RouterLink,
     PanelComponent,
     StateMessageComponent,

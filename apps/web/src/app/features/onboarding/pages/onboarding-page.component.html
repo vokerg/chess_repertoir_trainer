@@ -57,7 +57,7 @@
             } @else if (store.hasConnectedAccount()) {
               <label class="account-field">
                 <span>Account to prepare</span>
-                <select
+                <select appSelect
                   [value]="store.selectedAccountId() ?? ''"
                   (change)="store.selectAccount(+$any($event.target).value)"
                 >
@@ -80,7 +80,7 @@
               <div class="account-handoff-fields">
                 <label class="account-field">
                   <span>Provider</span>
-                  <select
+                  <select appSelect
                     [value]="store.accountProvider()"
                     (change)="store.setAccountProvider($any($event.target).value)"
                   >
@@ -220,7 +220,7 @@
             @if (store.expansionAccounts().length > 0) {
               <label class="account-field">
                 <span>Additional account</span>
-                <select
+                <select appSelect
                   [value]="store.expansionAccountId() ?? ''"
                   (change)="store.selectExpansionAccount(+$any($event.target).value)"
                 >
@@ -245,7 +245,7 @@
               <div class="account-handoff-fields">
                 <label class="account-field">
                   <span>Provider</span>
-                  <select
+                  <select appSelect
                     [value]="store.accountProvider()"
                     (change)="store.setAccountProvider($any($event.target).value)"
                   >

@@ -69,9 +69,8 @@
                 </div>
               } @else {
                 <div class="profile-switcher-select-wrap">
-                  <select
+                  <select appSelect
                     id="profile-account-select"
-                    class="profile-switcher-select"
                     [value]="accountId() ?? ''"
                     (change)="onAccountSelectionChange($any($event.target).value)"
                     [disabled]="accountsLoading()"

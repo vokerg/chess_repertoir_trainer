@@ -228,53 +228,8 @@
 }
 
 .tags-picker-toggle {
-  display: flex;
-  width: 100%;
-  min-height: 42px;
-  align-items: center;
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-control);
-  padding: 0.65rem 0.75rem;
-  background: var(--ui-surface);
-  color: var(--ui-text);
-  cursor: pointer;
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 650;
-  line-height: normal;
-  text-align: left;
-  transition:
-    border-color 140ms ease,
-    box-shadow 140ms ease,
-    background 140ms ease;
-}
-
-.tags-picker-toggle:hover:not(:disabled) {
-  border-color: var(--ui-border-strong);
-  background: var(--ui-surface-muted);
-}
-
-.tags-picker-toggle:focus-visible {
-  border-color: var(--ui-action-strong);
-  outline: none;
-  background: var(--ui-surface);
-  box-shadow: 0 0 0 4px var(--ui-focus-ring);
-}
-
-.tags-picker-toggle::after {
-  width: 0.4rem;
-  height: 0.4rem;
-  margin: -0.2rem 0.15rem 0 auto;
-  border-right: 1.5px solid var(--ui-text-subtle);
-  border-bottom: 1.5px solid var(--ui-text-subtle);
-  content: '';
-  transform: rotate(45deg);
-  transition: transform 140ms ease;
-}
-
-.tags-picker-toggle[aria-expanded='true']::after {
-  margin-top: 0.2rem;
-  transform: rotate(225deg);
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 .tags-options {
@@ -289,8 +244,8 @@
   overflow: auto;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-panel);
-  padding: 0.55rem;
-  background: var(--ui-surface-overlay);
+  padding: 0.3rem;
+  background: var(--ui-surface);
   box-shadow: var(--ui-shadow-overlay);
 }
 
@@ -299,8 +254,9 @@
   grid-template-columns: auto 1fr;
   gap: 0.45rem;
   align-items: center;
-  border-radius: 8px;
-  padding: 0.38rem 0.42rem;
+  min-height: 44px;
+  border-radius: var(--ui-radius-control);
+  padding: 0.38rem 0.55rem;
   color: var(--ui-text);
   cursor: pointer;
   font-size: 0.82rem;
@@ -547,7 +503,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tags-picker-toggle,
-  .tags-picker-toggle::after,
   .more-filters-sheet {
     transition: none;
     animation: none;

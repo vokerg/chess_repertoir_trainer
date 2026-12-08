@@ -38,7 +38,7 @@
       <div class="peers-selects">
         <label>
           Time controls
-          <select [value]="filters().speedPreset" (change)="setSpeedPreset($event)">
+          <select appSelect [value]="filters().speedPreset" (change)="setSpeedPreset($event)">
             @for (option of speedOptions; track option.value) {
               <option [value]="option.value">{{ option.label }}</option>
             }
@@ -47,7 +47,7 @@
 
         <label>
           Player level
-          <select [value]="currentRatingSelection()" (change)="setRatingSelection($event)">
+          <select appSelect [value]="currentRatingSelection()" (change)="setRatingSelection($event)">
             @for (option of ratingOptions; track option.value) {
               <option [value]="option.value">{{ option.label }}</option>
             }

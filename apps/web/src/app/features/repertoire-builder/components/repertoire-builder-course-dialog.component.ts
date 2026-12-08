@@ -26,13 +26,14 @@ import type {
   RepertoireBuilderChapterOption,
   RepertoireBuilderCourseOption,
 } from '../data-access/repertoire-builder-api.service';
+import { SelectComponent } from '../../../shared/ui/select/select.component';
 
 type BuilderCourseMergeCandidate = BuilderCourseReintegrationPreviewResponse['candidates'][number];
 
 @Component({
   selector: 'app-repertoire-builder-course-dialog',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [SelectComponent, ReactiveFormsModule],
   templateUrl: './repertoire-builder-course-dialog.component.html',
   styleUrls: [
     './repertoire-builder-course-dialog.component.css',

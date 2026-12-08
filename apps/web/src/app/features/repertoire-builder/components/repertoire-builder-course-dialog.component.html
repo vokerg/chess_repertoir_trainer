@@ -28,7 +28,7 @@
     <form class="destination-form" [formGroup]="form" (ngSubmit)="requestPreview()">
       <label class="field">
         <span>Course</span>
-        <select formControlName="courseId">
+        <select appSelect formControlName="courseId">
           <option [ngValue]="null">Choose a course</option>
           @for (course of courses(); track course.id) {
             <option [ngValue]="course.id">{{ course.name }}</option>
@@ -38,7 +38,7 @@
 
       <label class="field">
         <span>Chapter</span>
-        <select formControlName="chapterId">
+        <select appSelect formControlName="chapterId">
           <option [ngValue]="null">Choose a chapter</option>
           @for (chapter of chapters(); track chapter.id) {
             <option [ngValue]="chapter.id">{{ chapter.name }}</option>

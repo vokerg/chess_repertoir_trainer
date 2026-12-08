@@ -93,7 +93,6 @@
   font-weight: 700;
 }
 
-.field select,
 .field input {
   width: 100%;
   min-height: 2.65rem;
@@ -287,7 +286,6 @@ button:disabled {
 }
 
 button:focus-visible,
-select:focus-visible,
 input:focus-visible {
   outline: 3px solid var(--ui-focus-outline);
   outline-offset: 2px;

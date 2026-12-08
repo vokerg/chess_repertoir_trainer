@@ -11,7 +11,7 @@
     <div class="sound-settings">
       <div class="setting-field">
         <label class="setting-label" for="board-sound-pack">Sound pack</label>
-        <select
+        <select appSelect
           id="board-sound-pack"
           [value]="sounds.pack()"
           (change)="changePack($event)"

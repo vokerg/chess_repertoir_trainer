@@ -52,10 +52,6 @@
   line-height: 1.45;
 }
 
-select {
-  width: 100%;
-  min-height: 42px;
-}
 
 input[type='range'] {
   width: 100%;

@@ -2,7 +2,7 @@
   <div class="session-controls-mobile">
     <label>
       <span>Train</span>
-      <select [ngModel]="scope()" (ngModelChange)="selectScope($event)">
+      <select appSelect [ngModel]="scope()" (ngModelChange)="selectScope($event)">
         @for (option of scopeOptions(); track option.id) {
           <option [ngValue]="option.id" [disabled]="option.disabled">{{ option.label }}</option>
         }
@@ -10,7 +10,7 @@
     </label>
     <label>
       <span>Focus</span>
-      <select [ngModel]="mode()" (ngModelChange)="selectMode($event)">
+      <select appSelect [ngModel]="mode()" (ngModelChange)="selectMode($event)">
         @for (option of modeOptions(); track option.id) {
           <option [ngValue]="option.id" [disabled]="option.disabled">{{ option.label }}</option>
         }

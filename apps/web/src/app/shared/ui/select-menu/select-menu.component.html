@@ -1,8 +1,8 @@
-<div class="select-menu" [class.select-menu-open]="open()">
+<div class="select-menu">
   <button
     #trigger
     type="button"
-    class="select-menu-trigger"
+    class="ui-select-trigger select-menu-trigger"
     role="combobox"
     aria-haspopup="listbox"
     [id]="controlId"
@@ -20,13 +20,13 @@
       ></span>
     }
     <span class="select-menu-value">{{ selectedOption()?.label || placeholder() }}</span>
-    <span class="select-menu-chevron" aria-hidden="true"></span>
   </button>
 
   @if (open()) {
     <div
+      #menuPanel
       class="select-menu-panel"
-      [class.select-menu-panel-end]="panelAlign() === 'end'"
+      popover="manual"
       [id]="panelId"
       role="listbox"
       [attr.aria-label]="ariaLabel()"
@@ -47,19 +47,19 @@
           (click)="select(option)"
           (keydown)="onOptionKeydown($event, index)"
         >
+          <span class="select-menu-option-content">
+            @if (option.marker; as marker) {
+              <span [class]="markerClasses(marker)" aria-hidden="true"></span>
+            }
+            <span class="select-menu-option-copy">
+              <span class="select-menu-option-label">{{ option.label }}</span>
+              @if (option.caption) {
+                <span class="select-menu-option-caption">{{ option.caption }}</span>
+              }
+            </span>
+          </span>
           <span class="select-menu-check" aria-hidden="true">
             @if (option.value === value()) { ✓ }
-          </span>
-          <span class="select-menu-option-marker-slot" aria-hidden="true">
-            @if (option.marker; as marker) {
-              <span [class]="markerClasses(marker)"></span>
-            }
-          </span>
-          <span class="select-menu-option-copy">
-            <span class="select-menu-option-label">{{ option.label }}</span>
-            @if (option.caption) {
-              <span class="select-menu-option-caption">{{ option.caption }}</span>
-            }
           </span>
         </button>
       }

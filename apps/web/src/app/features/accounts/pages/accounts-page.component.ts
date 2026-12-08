@@ -23,11 +23,13 @@ import type {
 } from '../data-access/accounts.models';
 import { dateLabel, providerClass, providerLabel } from '../helpers/account-labels';
 import { AccountsStore } from '../state/accounts.store';
+import { SelectComponent } from '../../../shared/ui/select/select.component';
 
 @Component({
   selector: 'app-accounts-page',
   standalone: true,
   imports: [
+    SelectComponent,
     NgClass,
     FormsModule,
     RouterLink,

@@ -31,6 +31,7 @@ import {
   type RepertoireBuilderPreviewRow,
   type RepertoireBuilderSourceItem,
 } from '../state/repertoire-builder.models';
+import { SelectComponent } from '../../../shared/ui/select/select.component';
 
 export interface RepertoireBuilderQueueMove {
   branchId: string;
@@ -40,7 +41,7 @@ export interface RepertoireBuilderQueueMove {
 @Component({
   selector: 'app-repertoire-builder-workbench',
   standalone: true,
-  imports: [ChessgroundBoardComponent, EngineEvalBarComponent, PanelComponent],
+  imports: [SelectComponent, ChessgroundBoardComponent, EngineEvalBarComponent, PanelComponent],
   templateUrl: './repertoire-builder-workbench.component.html',
   styleUrls: [
     './repertoire-builder-workbench.component.css',

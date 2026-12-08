@@ -23,11 +23,12 @@ import {
   speedPresetLabel,
   type LichessGamesExplorerFilters,
 } from './lichess-games-explorer.models';
+import { SelectComponent } from '../ui/select/select.component';
 
 @Component({
   selector: 'app-lichess-games-explorer-widget',
   standalone: true,
-  imports: [OpeningExplorerResultsComponent],
+  imports: [SelectComponent, OpeningExplorerResultsComponent],
   templateUrl: './lichess-games-explorer-widget.component.html',
   styleUrl: './lichess-games-explorer-widget.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

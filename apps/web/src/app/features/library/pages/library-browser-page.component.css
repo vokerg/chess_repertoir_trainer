@@ -99,12 +99,6 @@
     font-weight: 720;
   }
 
-  .study-field select {
-    width: 100%;
-    min-height: 44px;
-    font-size: 1rem;
-  }
-
   .study-lines-toggle {
     display: flex;
     align-items: center;

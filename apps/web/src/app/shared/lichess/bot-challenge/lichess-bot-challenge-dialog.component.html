@@ -21,7 +21,7 @@
         <div class="challenge-grid">
           <label>
             Bot
-            <select
+            <select appSelect
               [ngModel]="store.username()"
               (ngModelChange)="store.setUsername($event)"
             >
@@ -33,7 +33,7 @@
 
           <label>
             Color
-            <select
+            <select appSelect
               [ngModel]="store.color()"
               (ngModelChange)="store.setColor($event)"
             >

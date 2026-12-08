@@ -9,6 +9,7 @@ import type {
 import { AccountsApiService } from '../../accounts/data-access/accounts-api.service';
 import { OnboardingApiService } from '../data-access/onboarding-api.service';
 import { OnboardingStore } from '../state/onboarding.store';
+import { SelectComponent } from '../../../shared/ui/select/select.component';
 
 const MUTATING_ACTIONS = new Set<OnboardingActionCode>([
   'RESUME_PREPARATION',
@@ -56,7 +57,7 @@ const ATTENTION_LABELS: Record<OnboardingAttentionCode, string> = {
 @Component({
   selector: 'app-onboarding-page',
   standalone: true,
-  imports: [RouterLink],
+  imports: [SelectComponent, RouterLink],
   providers: [AccountsApiService, OnboardingApiService, OnboardingStore],
   templateUrl: './onboarding-page.component.html',
   styleUrl: './onboarding-page.component.css',

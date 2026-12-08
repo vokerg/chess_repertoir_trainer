@@ -214,7 +214,7 @@
           <div class="line-transfer-form">
             <div class="stack form-field">
               <label for="target-course" class="metric-label">Target course</label>
-              <select
+              <select appSelect
                 id="target-course"
                 [ngModel]="store.targetCourseId()"
                 (ngModelChange)="store.setTargetCourseId($event)"
@@ -230,7 +230,7 @@
             </div>
             <div class="stack form-field">
               <label for="target-chapter" class="metric-label">Target chapter</label>
-              <select
+              <select appSelect
                 id="target-chapter"
                 [ngModel]="store.targetChapterId()"
                 (ngModelChange)="store.setTargetChapterId($event)"
@@ -299,7 +299,7 @@
         </div>
         <div class="stack form-field">
           <label for="line-side" class="metric-label">Side to train</label>
-          <select
+          <select appSelect
             id="line-side"
             [ngModel]="store.newLineSide()"
             (ngModelChange)="store.setNewLineSide($event)"
@@ -333,7 +333,7 @@
       <div class="pgn-tools disclosure-body">
         <div class="stack form-field pgn-tool-card">
           <label class="metric-label" for="export-line-id">Export line</label>
-          <select
+          <select appSelect
             id="export-line-id"
             [ngModel]="store.exportLineId()"
             (ngModelChange)="store.setExportLineId($event)"
@@ -371,7 +371,7 @@
             name="importName"
             placeholder="Imported line name"
           />
-          <select
+          <select appSelect
             [ngModel]="store.importSide()"
             (ngModelChange)="store.setImportSide($event)"
             name="importSide"

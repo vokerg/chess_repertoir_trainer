@@ -27,7 +27,7 @@
       <div class="puzzle-settings">
         <label>
           <span>Difficulty</span>
-          <select
+          <select appSelect
             [value]="store.difficulty()"
             [disabled]="settingsLocked()"
             (change)="setDifficultyFromEvent($event)"

@@ -85,7 +85,7 @@
           <div class="admin-lifecycle-form">
             <label
               >Action
-              <select
+              <select appSelect
                 [ngModel]="store.lifecycleAction()"
                 (ngModelChange)="store.setLifecycleAction($event)"
               >
@@ -96,7 +96,7 @@
               </select>
             </label>
             <label>Account
-              <select
+              <select appSelect
                 [ngModel]="store.lifecycleAccountId()"
                 (ngModelChange)="store.setLifecycleAccountId($event)"
               >

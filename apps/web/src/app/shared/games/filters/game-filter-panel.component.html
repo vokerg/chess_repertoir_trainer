@@ -172,15 +172,14 @@
             <div class="tags-picker">
               <button
                 type="button"
-                class="tags-picker-toggle"
-                aria-haspopup="true"
+                class="ui-select-trigger tags-picker-toggle"
                 [attr.aria-expanded]="tagsOpen()"
                 (click)="toggleTagsPicker($event)"
               >
                 {{ tagSelectionLabel() }}
               </button>
               @if (tagsOpen()) {
-                <div class="tags-options">
+                <div class="tags-options" role="group" aria-label="Tags">
                   <label class="tag-option">
                     <input
                       type="checkbox"

@@ -100,11 +100,6 @@
   font-weight: 800;
 }
 
-.peers-selects select {
-  width: 100%;
-  min-height: 2.45rem;
-}
-
 .peers-filter-note {
   margin: 0;
   color: var(--ui-text-muted);

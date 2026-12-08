@@ -63,10 +63,6 @@
   letter-spacing: 0.03em;
 }
 
-.puzzle-settings select {
-  min-height: 42px;
-}
-
 .rated-setting {
   display: flex;
   gap: 0.7rem;
