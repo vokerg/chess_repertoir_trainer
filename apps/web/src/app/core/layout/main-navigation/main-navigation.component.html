@@ -281,7 +281,7 @@
       [attr.aria-current]="isMobileMoreActive() ? 'page' : null"
       [attr.aria-expanded]="mobileMenuOpen()"
       aria-controls="mobile-main-menu"
-      aria-label="Open all destinations"
+      aria-haspopup="dialog"
       (click)="toggleMobileMenu()"
     >
       <span class="mobile-primary-nav-icon"><app-nav-icon name="more" /></span>
@@ -302,58 +302,49 @@
     #mobileMenuDialog
     id="mobile-main-menu"
     class="mobile-menu-sheet"
-    aria-label="All application destinations"
+    aria-labelledby="mobile-menu-title"
     (cancel)="handleMobileMenuCancel($event)"
     (close)="handleMobileMenuClosed()"
     (pointerdown)="handleMobileMenuBackdropPointerDown($event)"
   >
     <div class="mobile-menu-header">
-      <div>
-        <p class="mobile-menu-kicker">All destinations</p>
-        <app-brand-lockup markVariant="grid" [markSize]="36" />
-      </div>
+      <h2 id="mobile-menu-title">More</h2>
       <button
         #mobileMenuCloseButton
         type="button"
         class="mobile-menu-close"
-        aria-label="Close all destinations"
+        aria-label="Close menu"
         (click)="closeMobileMenu(true)"
-      >
-        <span></span>
-      </button>
+      ></button>
     </div>
-    <nav class="mobile-nav-groups" aria-label="All application destinations">
-      @for (group of mainNavItems; track group.id) {
-        <section class="mobile-nav-group">
-          <h3 class="mobile-nav-group-title">{{ group.label }}</h3>
-          <div class="mobile-nav">
+    <div class="mobile-menu-body" #mobileMenuBody>
+      <nav class="mobile-nav-groups" aria-label="More destinations">
+        @for (group of mobileMenuGroups; track group.id) {
+          <div class="mobile-nav-group">
+            @if (group.children) {
+              <h3 class="mobile-nav-group-title">{{ group.label }}</h3>
+            }
             @for (item of navChildren(group); track item.id) {
               <a
                 [routerLink]="item.link"
                 class="mobile-nav-item"
                 [class.mobile-nav-item-active]="isNavActive(item)"
-                [class.mobile-nav-item-quiet]="item.quiet"
                 [attr.aria-current]="isNavActive(item) ? 'page' : null"
-                (click)="closeMobileMenu()"
+                (click)="closeMobileMenu(true)"
               >
                 <span class="mobile-nav-icon"><app-nav-icon [name]="item.icon" /></span>
-                <span class="mobile-nav-copy">
-                  <span class="mobile-nav-label">{{ item.label }}</span>
-                  @if (item.description) {
-                    <span class="mobile-nav-description">{{ item.description }}</span>
-                  }
-                </span>
+                <span class="mobile-nav-label">{{ item.label }}</span>
               </a>
             }
           </div>
-        </section>
-      }
-    </nav>
-    <div class="mobile-auth-status">
-      <span class="auth-name">{{ auth.displayName() }}</span>
-      @if (!auth.isDevAuth()) {
-        <app-clerk-user-button />
-      }
+        }
+      </nav>
+      <div class="mobile-auth-status">
+        <span class="auth-name">{{ auth.displayName() }}</span>
+        @if (!auth.isDevAuth()) {
+          <app-clerk-user-button />
+        }
+      </div>
     </div>
   </dialog>
 } @else {

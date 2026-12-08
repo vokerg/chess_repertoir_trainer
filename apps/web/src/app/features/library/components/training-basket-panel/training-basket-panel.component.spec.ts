@@ -81,6 +81,28 @@ describe('TrainingBasketPanelComponent', () => {
     expect(starts).toEqual([{ mode: 'WEAK_SUBLINES', scope: 'SELECTED_LINES' }]);
   });
 
+  it('keeps the compact scope and focus controls wired to the same session options', async () => {
+    await fixture.whenStable();
+    const [scope, focus] = Array.from(fixture.nativeElement.querySelectorAll(
+      '.session-controls-mobile select',
+    ) as NodeListOf<HTMLSelectElement>);
+    const changes: string[] = [];
+    fixture.componentInstance.scopeChange.subscribe((value) => changes.push(value));
+    fixture.componentInstance.modeChange.subscribe((value) => changes.push(value));
+
+    expect(scope.selectedOptions[0].textContent).toBe('Selected lines');
+    expect(focus.selectedOptions[0].textContent).toBe('Weak');
+    expect(Array.from(focus.options).find((option) => option.text === 'Untrained')?.disabled)
+      .toBeTrue();
+
+    scope.selectedIndex = 1;
+    scope.dispatchEvent(new Event('change'));
+    focus.selectedIndex = 0;
+    focus.dispatchEvent(new Event('change'));
+
+    expect(changes).toEqual(['CHAPTER', 'DAILY_REVIEW']);
+  });
+
   it('presents Daily Review as a descriptive choice with a truthful recap', () => {
     fixture.componentRef.setInput('mode', 'DAILY_REVIEW');
     fixture.detectChanges();

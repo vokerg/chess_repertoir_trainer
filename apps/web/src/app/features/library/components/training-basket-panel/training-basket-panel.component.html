@@ -1,4 +1,28 @@
 <app-panel title="Set your focus" [subtitle]="sourceLabel()">
+  <div class="session-controls-mobile">
+    <label>
+      <span>Train</span>
+      <select [ngModel]="scope()" (ngModelChange)="selectScope($event)">
+        @for (option of scopeOptions(); track option.id) {
+          <option [ngValue]="option.id" [disabled]="option.disabled">{{ option.label }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      <span>Focus</span>
+      <select [ngModel]="mode()" (ngModelChange)="selectMode($event)">
+        @for (option of modeOptions(); track option.id) {
+          <option [ngValue]="option.id" [disabled]="option.disabled">{{ option.label }}</option>
+        }
+      </select>
+    </label>
+    @if (!canStartMode()) {
+      <p class="session-status" role="status">
+        {{ canStart() ? 'No sublines for this focus.' : 'Choose material to start training.' }}
+      </p>
+    }
+  </div>
+
   <div class="session-controls">
     <section class="session-control-group" aria-labelledby="training-scope-title">
       <h4 id="training-scope-title">Train</h4>
@@ -70,13 +94,16 @@
     </div>
   </dl>
 
-  <button
-    type="button"
-    class="start-session"
-    [disabled]="!canStartMode()"
-    (click)="startTraining()"
-  >
-    <span aria-hidden="true">▶</span>
-    {{ startLabel() }}
-  </button>
+  <div class="session-action">
+    <span class="session-action-source">{{ sourceLabel() }} · {{ selectedModeLabel() }}</span>
+    <button
+      type="button"
+      class="start-session"
+      [disabled]="!canStartMode()"
+      (click)="startTraining()"
+    >
+      <span aria-hidden="true">▶</span>
+      {{ startLabel() }}
+    </button>
+  </div>
 </app-panel>

@@ -1,11 +1,58 @@
 <section class="study-page stack">
   <app-page-header
+    class="study-desktop-header"
     title="Study"
     subtitle="Choose the material, set the focus, and start one clear training session."
   />
+  <h2 class="study-mobile-title">Study</h2>
 
   <section class="study-workspace" aria-label="Study session builder">
     <aside class="study-material-column">
+      <app-panel class="study-material-mobile" title="Choose material">
+        @if (store.courseLoading()) {
+          <p role="status">Loading repertoires…</p>
+        } @else if (store.courseError(); as error) {
+          <p role="alert">{{ error }}</p>
+        } @else if (!courseItems().length) {
+          <p>No repertoires are available.</p>
+        } @else {
+          <label class="study-field">
+            <span>Repertoire</span>
+            <select [ngModel]="store.selectedCourseId()" (ngModelChange)="store.selectCourse($event)">
+              @for (course of courseItems(); track course.id) {
+                <option [ngValue]="course.id">{{ course.title }}</option>
+              }
+            </select>
+          </label>
+          @if (store.chapterLoading()) {
+            <p role="status">Loading sections…</p>
+          } @else if (store.chapterError(); as error) {
+            <p role="alert">{{ error }}</p>
+          } @else if (chapterItems().length) {
+            <label class="study-field">
+              <span>Section</span>
+              <select [ngModel]="store.selectedChapterId()" (ngModelChange)="store.selectChapter($event)">
+                @for (chapter of chapterItems(); track chapter.id) {
+                  <option [ngValue]="chapter.id">{{ chapter.title }}</option>
+                }
+              </select>
+            </label>
+          }
+          @if (store.selectedChapter()) {
+            <button
+              type="button"
+              class="study-lines-toggle"
+              aria-controls="study-lines"
+              [attr.aria-expanded]="linesOpen()"
+              (click)="linesOpen.set(!linesOpen())"
+            >
+              {{ linePickerLabel() }}
+              <span aria-hidden="true">{{ linesOpen() ? '−' : '+' }}</span>
+            </button>
+          }
+        }
+      </app-panel>
+
       <app-panel
         class="study-material-panel"
         title="Choose material"
@@ -35,7 +82,12 @@
       </app-panel>
     </aside>
 
-    <main class="study-lines-column">
+    <section
+      id="study-lines"
+      class="study-lines-column"
+      [class.study-lines-open]="linesOpen()"
+      [class.study-lines-available]="!!store.selectedChapter()"
+    >
       <app-study-line-list
         [title]="selectedChapterTitle()"
         [subtitle]="selectedChapterSubtitle()"
@@ -49,7 +101,7 @@
         (selectAllVisible)="store.selectAllVisibleLines()"
         (clearSelection)="store.clearLineSelection()"
       />
-    </main>
+    </section>
 
     <app-training-basket-panel
       class="study-session-column"

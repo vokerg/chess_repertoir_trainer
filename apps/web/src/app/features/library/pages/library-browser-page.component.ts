@@ -1,4 +1,5 @@
-﻿import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
 import { PanelComponent } from '../../../shared/ui/panel/panel.component';
 import { StudyLineListComponent } from '../components/study-line-list/study-line-list.component';
@@ -14,6 +15,7 @@ import { LibraryBrowserStore } from '../state/library-browser.store';
   selector: 'app-library-browser-page',
   standalone: true,
   imports: [
+    FormsModule,
     PageHeaderComponent,
     PanelComponent,
     StudyScopeListComponent,
@@ -27,6 +29,11 @@ import { LibraryBrowserStore } from '../state/library-browser.store';
 })
 export class LibraryBrowserPageComponent implements OnInit {
   protected readonly store = inject(LibraryBrowserStore);
+  protected readonly linesOpen = signal(false);
+  protected readonly linePickerLabel = computed(() => {
+    const count = this.store.selectedLineIds().length;
+    return count ? `${count} ${count === 1 ? 'line' : 'lines'} selected` : 'Choose individual lines';
+  });
 
   protected readonly courseItems = computed<StudyScopeItem[]>(() =>
     this.store.courses().map((course) => ({

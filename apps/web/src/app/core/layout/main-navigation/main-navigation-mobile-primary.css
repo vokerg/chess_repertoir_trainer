@@ -15,10 +15,6 @@
     box-shadow: var(--ui-shadow-soft);
   }
 
-  .mobile-menu-button {
-    display: none;
-  }
-
   .mobile-primary-nav {
     position: fixed;
     right: 8px;
@@ -103,75 +99,149 @@
     cursor: pointer;
   }
 
-  dialog.mobile-menu-sheet {
-    width: auto;
-    max-width: none;
-    margin: 0;
-    color: var(--ui-text);
-  }
-
-  dialog.mobile-menu-sheet[open] {
+  .mobile-menu-sheet[open] {
+    position: fixed;
+    inset: auto 8px max(8px, env(safe-area-inset-bottom));
     display: grid;
-    max-height: calc(100vh - 28px);
-    max-height: calc(100dvh - 28px);
-    border-color: var(--ui-border-strong);
-    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
-    background: var(--ui-surface-overlay);
+    grid-template-rows: auto minmax(0, 1fr);
+    width: min(460px, calc(100% - 16px));
+    max-width: none;
+    max-height: calc(100vh - 24px);
+    max-height: min(
+      80dvh,
+      calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px)
+    );
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--ui-border-strong);
+    border-radius: var(--ui-radius-large);
+    padding: 0;
+    background: var(--ui-surface);
+    color: var(--ui-text);
     box-shadow: var(--ui-shadow-overlay);
   }
 
-  dialog.mobile-menu-sheet::backdrop {
+  .mobile-menu-sheet::backdrop {
     background: color-mix(in srgb, var(--ui-chrome) 42%, transparent);
-    backdrop-filter: blur(2px);
   }
 
   .mobile-menu-header,
   .mobile-auth-status {
-    border-color: var(--ui-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
   }
 
-  .mobile-menu-kicker,
-  .mobile-nav-group-title,
-  .mobile-nav-description {
-    color: var(--ui-text-muted);
+  .mobile-menu-header {
+    border-bottom: 1px solid var(--ui-border);
+  }
+
+  .mobile-menu-header h2 {
+    margin: 0;
+    font-size: 1.15rem;
   }
 
   .mobile-menu-close {
-    border-color: var(--ui-border);
+    position: relative;
+    display: inline-grid;
+    flex: 0 0 44px;
+    height: 44px;
+    place-items: center;
+    border: 0;
+    border-radius: var(--ui-radius-control);
+    padding: 0;
     background: var(--ui-surface-muted);
-    color: var(--ui-text);
+    box-shadow: none;
+  }
+
+  .mobile-menu-close:hover {
+    transform: none;
   }
 
   .mobile-menu-close::before,
   .mobile-menu-close::after {
+    position: absolute;
+    width: 16px;
+    height: 2px;
+    border-radius: 999px;
     background: var(--ui-text-muted);
+    content: '';
+  }
+
+  .mobile-menu-close::before {
+    transform: rotate(45deg);
+  }
+
+  .mobile-menu-close::after {
+    transform: rotate(-45deg);
+  }
+
+  .mobile-menu-body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .mobile-nav-groups {
+    padding: 0.25rem 0.625rem;
+  }
+
+  .mobile-nav-group + .mobile-nav-group {
+    border-top: 1px solid var(--ui-border);
+    margin-top: 0.25rem;
+    padding-top: 0.25rem;
+  }
+
+  .mobile-nav-group-title {
+    margin: 0.45rem 0.5rem 0.15rem;
+    color: var(--ui-text-muted);
+    font-size: 0.75rem;
+    font-weight: 750;
   }
 
   .mobile-nav-item {
-    border-color: var(--ui-border);
-    background: var(--ui-surface-muted);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 44px;
+    border-radius: var(--ui-radius-control);
+    padding: 0.4rem 0.5rem;
     color: var(--ui-text);
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-decoration: none;
   }
 
   .mobile-nav-item:hover {
-    border-color: var(--ui-border-strong);
-    background: var(--ui-surface);
+    background: var(--ui-surface-muted);
   }
 
   .mobile-nav-item-active,
   .mobile-nav-item-active:hover {
-    border-color: color-mix(in srgb, var(--ui-action) 62%, var(--ui-border));
     background: var(--ui-action-soft);
     color: var(--ui-action-strong);
   }
 
   .mobile-nav-icon {
-    background: var(--ui-surface);
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    color: var(--ui-action-strong);
+    --nav-icon-signal: var(--ui-action);
   }
 
-  .mobile-nav-item-quiet:not(.mobile-nav-item-active),
-  .auth-name {
+  .mobile-nav-label,
+  .mobile-auth-status .auth-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-auth-status {
+    border-top: 1px solid var(--ui-border);
     color: var(--ui-text-muted);
+    font-size: 0.82rem;
   }
 }
 

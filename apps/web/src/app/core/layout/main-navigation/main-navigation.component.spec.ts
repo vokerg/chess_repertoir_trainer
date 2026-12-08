@@ -304,7 +304,7 @@ describe('MainNavigationComponent', () => {
     expect(activeLink.getAttribute('aria-current')).toBe('page');
   });
 
-  it('opens the complete destination dialog from More and closes it after route navigation', async () => {
+  it('shows secondary destinations in More and closes it after route navigation', async () => {
     const moreButton = fixture.nativeElement.querySelector(
       '.mobile-more-button',
     ) as HTMLButtonElement;
@@ -319,6 +319,12 @@ describe('MainNavigationComponent', () => {
     expect(dialog.open).toBeTrue();
     expect(moreButton.getAttribute('aria-expanded')).toBe('true');
     expect(dialog.querySelectorAll('.mobile-nav-item').length).toBeGreaterThan(9);
+    for (const primaryLink of ['/home', '/library', '/games', '/opening-analysis']) {
+      expect(dialog.querySelector(`[href="${primaryLink}"]`)).toBeNull();
+    }
+    expect(dialog.querySelector('[href="/puzzles"]')).not.toBeNull();
+    expect(dialog.querySelector('[href="/games/libraries"]')).not.toBeNull();
+    expect(dialog.querySelector('[href="/opening-struggles"]')).not.toBeNull();
     expect(dialog.querySelector('[href="/settings/accounts"]')).not.toBeNull();
     expect(
       dialog.querySelector('[href="/progress/performance-by-rating"]'),
@@ -332,7 +338,7 @@ describe('MainNavigationComponent', () => {
     expect(moreButton.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('closes the complete destination dialog from the backdrop', async () => {
+  it('closes More from the backdrop', async () => {
     const moreButton = fixture.nativeElement.querySelector(
       '.mobile-more-button',
     ) as HTMLButtonElement;
