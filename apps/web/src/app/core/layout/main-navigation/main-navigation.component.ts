@@ -150,8 +150,8 @@ export class MainNavigationComponent implements OnInit, AfterViewInit, OnDestroy
       activePrefixes: ['/games'],
       children: [
         { id: 'all-games', label: 'Games', description: 'Explore imported games', link: '/games', icon: 'games', activePrefixes: ['/games'] },
-        { id: 'liked-games', label: 'Liked games', description: 'Games you have given a heart', link: '/games/liked', icon: 'games', activePrefixes: ['/games/liked'] },
-        { id: 'game-libraries', label: 'Game libraries', description: 'Organize games for study', link: '/games/libraries', icon: 'library', activePrefixes: ['/games/libraries'] },
+        { id: 'liked-games', label: 'Liked games', description: 'Games you have given a heart', link: '/games/liked', icon: 'liked', activePrefixes: ['/games/liked'] },
+        { id: 'game-libraries', label: 'Game libraries', description: 'Organize games for study', link: '/games/libraries', icon: 'game-library', activePrefixes: ['/games/libraries'] },
       ],
     },
     {
@@ -217,7 +217,7 @@ export class MainNavigationComponent implements OnInit, AfterViewInit, OnDestroy
           label: 'Performance by rating',
           description: 'Compare results by opponent strength, provider, and speed',
           link: '/progress/performance-by-rating',
-          icon: 'performance',
+          icon: 'rating',
           activePrefixes: ['/progress/performance-by-rating'],
         },
       ],
@@ -227,7 +227,7 @@ export class MainNavigationComponent implements OnInit, AfterViewInit, OnDestroy
       label: 'Tools',
       description: 'Analysis and experiments',
       link: '/analysis',
-      icon: 'analysis',
+      icon: 'tools',
       activePrefixes: ['/analysis', '/lab'],
       section: 'workspace',
       children: [
