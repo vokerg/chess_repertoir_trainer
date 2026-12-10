@@ -252,7 +252,7 @@
 }
 
 .desktop-rail-collapsed .rail-nav {
-  padding-inline: 0.5rem;
+  padding-inline: 4px;
 }
 
 .desktop-rail-collapsed .rail-nav-node {
@@ -263,11 +263,11 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.desktop-rail-collapsed .rail-nav-link {
-  grid-template-columns: 1fr;
+.desktop-rail-collapsed .rail-nav-node .rail-nav-link {
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 0;
-  padding: 0.43rem 0.18rem;
+  padding: 0.43rem 0;
 }
 
 .desktop-rail-collapsed .rail-nav-copy,
