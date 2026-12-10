@@ -65,7 +65,7 @@
               [attr.aria-controls]="navFlyoutId(item)"
               (click)="toggleNavFlyout(item)"
             >
-              <span class="rail-nav-disclosure-icon" aria-hidden="true"></span>
+              <app-nav-icon name="chevron" class="rail-nav-disclosure-icon" />
             </button>
           }
 
@@ -172,7 +172,7 @@
               [attr.aria-controls]="navFlyoutId(item)"
               (click)="toggleNavFlyout(item)"
             >
-              <span class="rail-nav-disclosure-icon" aria-hidden="true"></span>
+              <app-nav-icon name="chevron" class="rail-nav-disclosure-icon" />
             </button>
           }
 
@@ -315,7 +315,9 @@
         class="mobile-menu-close"
         aria-label="Close menu"
         (click)="closeMobileMenu(true)"
-      ></button>
+      >
+        <app-nav-icon name="close" />
+      </button>
     </div>
     <div class="mobile-menu-body" #mobileMenuBody>
       <nav class="mobile-nav-groups" aria-label="More destinations">

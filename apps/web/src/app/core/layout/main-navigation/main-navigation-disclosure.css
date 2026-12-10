@@ -50,17 +50,13 @@
 
 .rail-nav-disclosure-icon {
   display: block;
-  width: 8px;
-  height: 8px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg);
-  transform-origin: center;
+  width: 16px;
+  height: 16px;
   transition: transform 140ms ease;
 }
 
 .rail-nav-disclosure[aria-expanded='true'] .rail-nav-disclosure-icon {
-  transform: rotate(225deg);
+  transform: rotate(180deg);
 }
 
 .rail-inline-accordion {
@@ -150,7 +146,6 @@
   border-radius: 7px;
   background: rgba(255, 255, 255, 0.035);
   color: #82a39a;
-  --nav-icon-signal: var(--ui-action);
 }
 
 .rail-inline-icon app-nav-icon {
@@ -199,11 +194,6 @@
   min-height: 36px;
   margin: 4px 2px 4px 0;
   border-radius: 8px;
-}
-
-.desktop-rail-collapsed .rail-nav-disclosure-icon {
-  width: 7px;
-  height: 7px;
 }
 
 @media (prefers-reduced-motion: reduce) {

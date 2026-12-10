@@ -185,14 +185,12 @@
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.035);
   color: #8ba098;
-  --nav-icon-signal: var(--ui-action);
 }
 
 .rail-nav-node-active .rail-nav-icon {
   border-color: var(--ui-action);
   background: var(--ui-action);
   color: var(--ui-action-ink);
-  --nav-icon-signal: currentColor;
 }
 
 .rail-nav-copy {
@@ -357,7 +355,6 @@
   border-radius: 9px;
   background: var(--ui-surface-muted);
   color: var(--ui-action-strong);
-  --nav-icon-signal: var(--ui-action-strong);
 }
 
 .rail-flyout-copy {
@@ -418,7 +415,6 @@
   border-radius: 10px;
   background: var(--ui-chrome-raised);
   color: var(--ui-action);
-  --nav-icon-signal: currentColor;
 }
 
 .rail-account-copy {
