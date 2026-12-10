@@ -129,6 +129,41 @@ describe('MainNavigationComponent', () => {
     expect(toggle.getAttribute('aria-label')).toBe('Collapse navigation rail');
   });
 
+  it('aligns collapsed destination tiles and keeps each submenu control beside its link', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    const rail = root.querySelector<HTMLElement>('.desktop-rail')!;
+    const collapse = rail.querySelector<HTMLButtonElement>('.rail-collapse-button')!;
+
+    // Measure the desktop layout regardless of the Karma browser's window size.
+    rail.style.display = 'flex';
+    rail.style.transition = 'none';
+    collapse.click();
+    fixture.detectChanges();
+
+    const elements = Array.from(rail.querySelectorAll<HTMLElement>('.rail-nav-node'));
+    const firstTile = elements[0].querySelector<HTMLElement>('.rail-nav-icon')!;
+    const columnStart = firstTile.getBoundingClientRect().left;
+    expect(firstTile.getBoundingClientRect().width).toBeGreaterThan(0);
+    expect(elements.length).toBe(9);
+
+    for (const row of elements) {
+      const tile = row.querySelector<HTMLElement>('.rail-nav-icon')!.getBoundingClientRect();
+      const link = row.querySelector<HTMLElement>('.rail-nav-link')!.getBoundingClientRect();
+      const submenu = row.querySelector<HTMLButtonElement>('.rail-nav-disclosure');
+
+      expect(tile.left).toBeCloseTo(columnStart, 1);
+      expect(tile.right).toBeLessThanOrEqual(link.right);
+      if (submenu) {
+        const button = submenu.getBoundingClientRect();
+        expect(button.left).toBeGreaterThan(tile.right);
+        expect(button.width).toBeGreaterThanOrEqual(24);
+        expect(button.height).toBeGreaterThanOrEqual(44);
+      } else {
+        expect(link.right).toBeCloseTo(row.getBoundingClientRect().right, 1);
+      }
+    }
+  });
+
   it('keeps the parent route and exposes child destinations as an expanded-rail disclosure group', () => {
     const studyLink = Array.from(
       fixture.nativeElement.querySelectorAll('.rail-nav-link') as NodeListOf<HTMLAnchorElement>,
