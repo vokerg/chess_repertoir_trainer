@@ -196,6 +196,16 @@
   border-radius: 8px;
 }
 
+.desktop-rail-collapsed .rail-nav-disclosure:not(:hover, [aria-expanded='true']) {
+  border-color: transparent;
+  background: transparent;
+}
+
+.desktop-rail-collapsed .rail-nav-disclosure-icon {
+  width: 14px;
+  height: 14px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rail-nav-disclosure-icon,
   .rail-inline-accordion,

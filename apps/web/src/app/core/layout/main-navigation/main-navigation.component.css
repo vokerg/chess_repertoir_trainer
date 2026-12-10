@@ -265,9 +265,10 @@
 
 .desktop-rail-collapsed .rail-nav-node .rail-nav-link {
   grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
+  justify-items: start;
   gap: 0;
   padding: 0.43rem 0;
+  padding-inline-start: 2px;
 }
 
 .desktop-rail-collapsed .rail-nav-copy,
