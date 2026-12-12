@@ -20,11 +20,13 @@
 }
 
 .engine-line-modern {
+  --engine-line-text-height: calc(0.82rem * 1.45);
   display: grid;
   grid-template-columns: 4.75rem minmax(0, 1fr);
   align-items: start;
   gap: 0.65rem;
-  min-height: 0;
+  box-sizing: border-box;
+  block-size: calc(2 * var(--engine-line-text-height) + 1.16rem + 2px);
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-control);
   padding: 0.58rem 0.65rem;
@@ -37,7 +39,7 @@ button.engine-line-modern {
   margin: 0;
   appearance: none;
   color: inherit;
-  font: inherit;
+  font-family: inherit;
   text-align: left;
 }
 
@@ -53,13 +55,25 @@ button.engine-line-modern:hover {
   font-variant-numeric: tabular-nums;
 }
 
-.engine-line-modern code {
+.engine-line-modern code,
+.stockfish-status p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   overflow-wrap: anywhere;
+}
+
+.engine-line-modern code {
   color: var(--ui-text);
   font-family: var(--ui-font-family-mono);
   font-size: 0.82rem;
-  line-height: 1.45;
+  line-height: var(--engine-line-text-height);
   white-space: normal;
+}
+
+.stockfish-line-placeholder {
+  background: var(--ui-surface-quiet);
 }
 
 .engine-warning-modern {
@@ -86,6 +100,17 @@ button.engine-line-modern:hover {
 .stockfish-status.status-error {
   background: var(--ui-danger-soft);
   color: var(--ui-danger);
+}
+
+.engine-line-modern.stockfish-status {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  padding: 0.58rem 0.65rem;
+}
+
+.stockfish-status p {
+  margin: 0;
+  line-height: var(--engine-line-text-height);
 }
 
 /* Keep in sync with VIEWPORT_BREAKPOINTS.compactMaxPx. */

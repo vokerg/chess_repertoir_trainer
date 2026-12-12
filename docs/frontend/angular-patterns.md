@@ -117,6 +117,8 @@ Keep the launcher HTTP-free and router-free. If the launcher needs derived stats
 
 The shared analysis workbench receives board, move-tree, engine, navigation, and delete state as inputs and emits user intents as outputs. Feature wrappers and pages provide feature-specific copy, projected UI such as line notes, and confirmation dialogs. Feature stores decide whether an emitted move or delete command calls an API or updates a local-only tree. Shared analysis components must not import feature internals.
 
+The shared Stockfish panel reserves one row for each of the three variation ranks whenever the engine is visible. Loading and empty status use the first row, and unavailable ranks remain empty so later results can fill the same space.
+
 The move list has one shared tree model and three permanent renderings: `score` (complete nested score), `focused` (the selected root-to-leaf repertoire path with full-line choices at forks), and `tree` (the earlier nested move tree). Callers select a typed `moveListDisplay`/`display` policy, which controls which renderings the user can choose:
 
 | Surface | Display policy | Available renderings |

@@ -4,7 +4,6 @@ import { firstEngineUciMove } from './engine-best-move.helper';
 import { EngineAnalysis, EngineLine } from './stockfish-analysis.service';
 
 interface EngineLineViewModel {
-  id: number;
   score: string;
   moves: string;
   moveUci: string | null;
@@ -23,18 +22,21 @@ export class StockfishPanelComponent {
   readonly warning = input<string | null>(null);
   readonly selectable = input(false);
   readonly moveSelected = output<string>();
-  protected readonly lineViewModels = computed<readonly EngineLineViewModel[]>(() => {
-    if (!this.isCurrentFen()) return [];
-    return this.analysis().lines.slice(0, 3).map((line) => ({
-      id: line.multipv,
-      score: this.lineScoreLabel(line),
-      moves: this.sanLine(line.pv.slice(0, 8)),
-      moveUci: firstEngineUciMove(line.pv[0]),
-    }));
+  protected readonly lineSlots = computed<readonly (EngineLineViewModel | null)[]>(() => {
+    const lines = this.isCurrentFen() ? this.analysis().lines : [];
+    return [1, 2, 3].map((rank) => {
+      const line = lines.find(({ multipv }) => multipv === rank);
+      return line ? {
+        score: this.lineScoreLabel(line),
+        moves: this.sanLine(line.pv.slice(0, 8)),
+        moveUci: firstEngineUciMove(line.pv[0]),
+      } : null;
+    });
   });
+  protected readonly hasEngineLines = computed(() => this.lineSlots().some((line) => line !== null));
   protected readonly statusText = computed(() => {
     if (this.isCurrentFen() && this.analysis().error) return this.analysis().error;
-    if (this.lineViewModels().length) return null;
+    if (this.hasEngineLines()) return null;
     if (!this.isCurrentFen()) return 'Waiting for this position...';
     if (this.analysis().running) return 'Analysing position...';
     return 'No engine lines.';
