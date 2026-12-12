@@ -94,12 +94,6 @@
   font-size: 0.95rem;
 }
 
-.masters-game-meta {
-  display: grid;
-  gap: 0.15rem;
-  min-width: 0;
-}
-
 .masters-game-row small,
 .masters-game-players span {
   color: var(--ui-text-muted);
@@ -107,32 +101,12 @@
 }
 
 .masters-game-row {
-  border-radius: var(--ui-radius-control);
-  color: var(--ui-text);
-}
-
-.masters-game-row:hover {
-  background: var(--ui-surface-muted);
-}
-
-.masters-game-row:focus-visible {
-  outline: 3px solid var(--ui-focus-outline);
-  outline-offset: 2px;
-  background: var(--ui-surface-muted);
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 
 .masters-top-games {
   border-top: 1px solid var(--ui-border);
   padding-top: 1rem;
-}
-
-.masters-game-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.75rem 0.8rem;
-  text-decoration: none;
 }
 
 .masters-game-players {

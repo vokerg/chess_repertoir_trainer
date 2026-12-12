@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ListCellComponent } from '../../../shared/ui/list/list-cell.component';
+import { ListGroupComponent } from '../../../shared/ui/list/list-group.component';
+import { ListRowComponent } from '../../../shared/ui/list/list-row.component';
 import {
   AccountPerformanceGameHighlight,
   AccountPerformanceRecentGame,
@@ -11,7 +14,7 @@ type EvidenceTab = 'recent' | 'victories' | 'defeats';
 @Component({
   selector: 'app-account-profile-evidence',
   standalone: true,
-  imports: [RouterLink],
+  imports: [ListCellComponent, ListGroupComponent, ListRowComponent, RouterLink],
   templateUrl: './account-profile-evidence.component.html',
   styleUrl: './account-profile-evidence.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

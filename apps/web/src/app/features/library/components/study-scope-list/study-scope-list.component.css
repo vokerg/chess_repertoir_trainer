@@ -25,37 +25,9 @@
   font-size: 0.75rem;
 }
 
-.study-list {
-  display: grid;
-  gap: 0.42rem;
-}
-
 .study-row {
-  display: grid;
   grid-template-columns: 0.5rem minmax(0, 1fr);
-  gap: 0.6rem;
-  width: 100%;
-  min-width: 0;
-  border: 1px solid transparent;
-  border-radius: var(--ui-radius-control);
-  padding: 0.65rem;
-  background: transparent;
-  color: var(--ui-text);
-  box-shadow: none;
-  text-align: left;
-  transition: border-color 120ms ease, background 120ms ease;
-}
-
-.study-row:hover:not(:disabled) {
-  border-color: var(--ui-border);
-  background: var(--ui-surface-muted);
-  transform: none;
-}
-
-.study-row-active,
-.study-row-active:hover:not(:disabled) {
-  border-color: var(--ui-action);
-  background: var(--ui-action-soft);
+  align-items: start;
 }
 
 .scope-marker {
@@ -70,7 +42,6 @@
   background: var(--ui-action-strong);
 }
 
-.scope-copy,
 .scope-copy strong,
 .scope-copy small,
 .scope-copy span {
@@ -85,14 +56,12 @@
 }
 
 .scope-copy small {
-  margin-top: 0.18rem;
   color: var(--ui-text-muted);
   font-size: 0.78rem;
   line-height: 1.35;
 }
 
 .scope-copy span {
-  margin-top: 0.3rem;
   color: var(--ui-text-subtle);
   font-size: 0.74rem;
   font-weight: 700;
@@ -118,10 +87,4 @@
   border-color: color-mix(in srgb, var(--ui-danger) 30%, var(--ui-border));
   background: var(--ui-danger-soft);
   color: var(--ui-danger);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .study-row {
-    transition: none;
-  }
 }

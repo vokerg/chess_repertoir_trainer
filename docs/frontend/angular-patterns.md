@@ -119,6 +119,8 @@ The shared analysis workbench receives board, move-tree, engine, navigation, and
 
 The shared Stockfish panel reserves one row for each of the three variation ranks whenever the engine is visible. Loading and empty status use the first row, and unavailable ranks remain empty so later results can fill the same space.
 
+Use `appListGroup` for the shared list frame and separators, `appListRow` on native buttons, links, or static rows for shared spacing and interaction styles, and `appListCell` for stacked text within a row. Use `app-progressive-list` when results need expansion. Content components own their columns and labels, so move lists can stay compact while game rows retain names, dates, and results.
+
 The move list has one shared tree model and three permanent renderings: `score` (complete nested score), `focused` (the selected root-to-leaf repertoire path with full-line choices at forks), and `tree` (the earlier nested move tree). Callers select a typed `moveListDisplay`/`display` policy, which controls which renderings the user can choose:
 
 | Surface | Display policy | Available renderings |

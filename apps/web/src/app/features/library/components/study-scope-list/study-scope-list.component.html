@@ -13,17 +13,18 @@
   } @else if (items().length === 0) {
     <div class="study-state study-state-empty">{{ emptyText() }}</div>
   } @else {
-    <div class="study-list">
+    <div appListGroup class="study-list">
       @for (item of items(); track item.id) {
         <button
           type="button"
+          appListRow
           class="study-row"
           [class.study-row-active]="item.id === selectedId()"
           [attr.aria-pressed]="item.id === selectedId()"
           (click)="selectItem.emit(item.id)"
         >
           <span class="scope-marker" aria-hidden="true"></span>
-          <span class="scope-copy">
+          <span appListCell class="scope-copy">
             <strong>{{ item.title }}</strong>
             <small>{{ item.description }}</small>
             <span>{{ item.meta }}</span>

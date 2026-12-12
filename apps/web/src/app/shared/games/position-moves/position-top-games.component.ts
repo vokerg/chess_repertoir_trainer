@@ -1,3 +1,5 @@
+import { ListCellComponent } from '../../ui/list/list-cell.component';
+import { ListRowComponent } from '../../ui/list/list-row.component';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ProgressiveListComponent } from '../../ui/progressive-list/progressive-list.component';
@@ -15,7 +17,7 @@ import { OpeningAnalysisGame } from './position-game-moves.models';
 @Component({
   selector: 'app-position-top-games',
   standalone: true,
-  imports: [RouterLink, ProgressiveListComponent],
+  imports: [ListCellComponent, ListRowComponent, RouterLink, ProgressiveListComponent],
   templateUrl: './position-top-games.component.html',
   styleUrl: './position-top-games.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

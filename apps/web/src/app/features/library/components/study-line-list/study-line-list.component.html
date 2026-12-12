@@ -57,9 +57,9 @@
       </p>
     </section>
 
-    <div class="study-list">
+    <div appListGroup class="study-list">
       @for (line of lines(); track line.id) {
-        <article class="study-line-row" [class.selected]="isChecked(line.id)">
+        <article appListRow class="study-line-row" [class.selected]="isChecked(line.id)">
           <label class="line-check">
             <input
               type="checkbox"
@@ -75,7 +75,7 @@
             [attr.aria-pressed]="isChecked(line.id)"
             (click)="toggleLine.emit(line.id)"
           >
-            <span class="line-main">
+            <span appListCell class="line-main">
               <span class="line-title-row">
                 <strong>{{ line.name }}</strong>
                 <span
@@ -95,7 +95,7 @@
               </span>
             </span>
 
-            <span class="mastery-cell">
+            <span appListCell class="mastery-cell">
               <span>Mastery</span>
               <strong>{{ lineMasteryLabel(line) }}</strong>
             </span>

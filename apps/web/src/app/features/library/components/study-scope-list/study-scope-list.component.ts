@@ -1,4 +1,7 @@
 ﻿import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ListCellComponent } from '../../../../shared/ui/list/list-cell.component';
+import { ListGroupComponent } from '../../../../shared/ui/list/list-group.component';
+import { ListRowComponent } from '../../../../shared/ui/list/list-row.component';
 
 export interface StudyScopeItem {
   id: number;
@@ -10,6 +13,7 @@ export interface StudyScopeItem {
 @Component({
   selector: 'app-study-scope-list',
   standalone: true,
+  imports: [ListCellComponent, ListGroupComponent, ListRowComponent],
   templateUrl: './study-scope-list.component.html',
   styleUrl: './study-scope-list.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

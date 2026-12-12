@@ -1,3 +1,5 @@
+import { ListCellComponent } from '../ui/list/list-cell.component';
+import { ListRowComponent } from '../ui/list/list-row.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -19,7 +21,7 @@ import { gameDateLabel, gameResultLabel, playerLabel } from './masters-explorer.
 @Component({
   selector: 'app-masters-explorer-widget',
   standalone: true,
-  imports: [OpeningExplorerResultsComponent, ProgressiveListComponent],
+  imports: [ListCellComponent, ListRowComponent, OpeningExplorerResultsComponent, ProgressiveListComponent],
   templateUrl: './masters-explorer-widget.component.html',
   styleUrl: './masters-explorer-widget.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

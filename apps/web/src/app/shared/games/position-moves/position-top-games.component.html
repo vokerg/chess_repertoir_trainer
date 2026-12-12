@@ -15,9 +15,9 @@
     />
 
     <ng-template #gameRow let-game>
-      <a class="position-games-game-row" [routerLink]="['/games', game.id]" [class.position-games-game-row-loading]="loading()">
+      <a appListRow class="position-games-game-row" [routerLink]="['/games', game.id]" [class.position-games-game-row-loading]="loading()">
         <span class="provider-pill" [class]="providerClass(game.provider)">{{ providerLabel(game.provider) }}</span>
-        <span class="position-games-game-main">
+        <span appListCell class="position-games-game-main">
           <strong>{{ gameDateLabel(game) }} - {{ playerPairLabel(game) }}</strong>
           <small>{{ gameMetaLabel(game) }}</small>
         </span>
