@@ -336,6 +336,8 @@ Worker terminal:
 npm run dev:worker
 ```
 
+The API and worker startup scripts regenerate Prisma Client when its generated schema is missing or outdated. After switching branches or editing the Prisma schema, stop both processes and start them one at a time so Prisma can replace its engine on Windows. Database migrations remain an explicit setup step.
+
 To execute analysis-backed jobs locally, enable batch Stockfish and ensure the selected engine is available in the worker terminal environment. Durable account imports require the existing worker deployment to be running with the provider executors registered.
 
 Mobile also runs separately:
