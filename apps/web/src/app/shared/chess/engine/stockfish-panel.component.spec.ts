@@ -47,6 +47,37 @@ describe('StockfishPanelComponent', () => {
     expect(fixture.nativeElement.querySelector('button.stockfish-line-slot')).toBeNull();
     expect(fixture.nativeElement.querySelector('div.stockfish-line-slot')).not.toBeNull();
   });
+
+  it('reserves the same three rows for loading, partial results and a finished position without lines', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    host.style.width = '280px';
+    fixture.componentRef.setInput('selectable', true);
+    const analysis = analysisFor(fen, ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1b5', 'a7a6', 'b5a4', 'g8f6']);
+    const rows = () => Array.from(host.querySelectorAll<HTMLElement>('.stockfish-line-slot'));
+
+    fixture.componentRef.setInput('analysis', { ...analysis, running: true, lines: [] });
+    fixture.detectChanges();
+    const loadingHeights = rows().map((row) => row.getBoundingClientRect().height);
+    expect(loadingHeights.length).toBe(3);
+    expect(loadingHeights[0]).toBeGreaterThan(0);
+    const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    expect(loadingHeights[0]).toBeLessThan(3 * rootFontSize);
+    expect(rows()[0].textContent).toContain('Analysing position...');
+
+    fixture.componentRef.setInput('analysis', {
+      ...analysis,
+      lines: [analysis.lines[0], { ...analysis.lines[0], multipv: 3 }],
+    });
+    fixture.detectChanges();
+    expect(rows().map((row) => row.tagName)).toEqual(['BUTTON', 'DIV', 'BUTTON']);
+    expect(rows()[1].getAttribute('aria-hidden')).toBe('true');
+    expect(rows().map((row) => row.getBoundingClientRect().height)).toEqual(loadingHeights);
+
+    fixture.componentRef.setInput('analysis', { ...analysis, lines: [] });
+    fixture.detectChanges();
+    expect(rows()[0].textContent).toContain('No engine lines.');
+    expect(rows().map((row) => row.getBoundingClientRect().height)).toEqual(loadingHeights);
+  });
 });
 
 function analysisFor(fen: string, pv: string[]) {

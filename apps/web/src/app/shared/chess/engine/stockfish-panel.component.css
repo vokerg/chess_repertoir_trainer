@@ -20,11 +20,13 @@
 }
 
 .engine-line-modern {
+  --engine-line-text-height: 1.2rem;
   display: grid;
   grid-template-columns: 4.75rem minmax(0, 1fr);
   align-items: start;
   gap: 0.65rem;
-  min-height: 0;
+  box-sizing: border-box;
+  block-size: calc(var(--engine-line-text-height) + 1.16rem + 2px);
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-control);
   padding: 0.58rem 0.65rem;
@@ -51,15 +53,21 @@ button.engine-line-modern:hover {
   font-family: var(--ui-font-family-mono);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
+  line-height: var(--engine-line-text-height);
+}
+
+.engine-line-modern code,
+.stockfish-status p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: var(--engine-line-text-height);
 }
 
 .engine-line-modern code {
-  overflow-wrap: anywhere;
   color: var(--ui-text);
   font-family: var(--ui-font-family-mono);
   font-size: 0.82rem;
-  line-height: 1.45;
-  white-space: normal;
 }
 
 .engine-warning-modern {
@@ -86,6 +94,16 @@ button.engine-line-modern:hover {
 .stockfish-status.status-error {
   background: var(--ui-danger-soft);
   color: var(--ui-danger);
+}
+
+.engine-line-modern.stockfish-status {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  padding: 0.58rem 0.65rem;
+}
+
+.stockfish-status p {
+  margin: 0;
 }
 
 /* Keep in sync with VIEWPORT_BREAKPOINTS.compactMaxPx. */
