@@ -1,14 +1,13 @@
 :host {
   display: block;
   min-width: 0;
-  --panel-gap: 0.65rem;
-  --panel-padding: 0.9rem 1rem;
 }
 
 .game-stats-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  align-items: start;
+  gap: var(--space-3);
 }
 
 .stats-column,
@@ -21,24 +20,23 @@
 }
 
 .stats-column {
-  gap: 0.65rem;
+  gap: var(--space-2);
   min-width: 0;
 }
 
 .stats-section {
-  gap: 0.25rem;
+  gap: var(--space-1);
   min-width: 0;
 }
 
 .stats-facts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.25rem 1rem;
+  gap: var(--space-1) var(--space-3);
 }
 
 .stats-fact {
-  gap: 0.14rem;
-  padding: 0;
+  gap: var(--space-1);
 }
 
 .stats-fact-label {
@@ -55,13 +53,13 @@
 }
 
 .outcome-block {
-  gap: 0.35rem;
+  gap: var(--space-1);
 }
 
 .outcome-heading {
   display: flex;
   align-items: baseline;
-  gap: 0.45rem;
+  gap: var(--space-2);
 }
 
 .result-value {
@@ -96,8 +94,8 @@
   outline-offset: 2px;
 }
 
+.metric-label,
 .opening-value,
-.tag-section,
 .game-muted,
 .analysis-status-line,
 .analysis-message,
@@ -121,7 +119,7 @@
 }
 
 .accuracy-rows {
-  gap: 0.35rem;
+  gap: var(--space-1);
 }
 
 .accuracy-row,
@@ -135,7 +133,7 @@
 .accuracy-row {
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: var(--space-2);
   max-width: 18rem;
 }
 
@@ -149,7 +147,7 @@
 .analysis-status-line {
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: var(--space-2);
 }
 
 .analysis-message {
@@ -161,13 +159,13 @@
 }
 
 .side-analysis-list {
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 
 .side-analysis-row {
   align-items: flex-start;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-3);
   padding-block: 0.2rem;
   border-top: 1px solid var(--ui-border);
 }
@@ -179,7 +177,7 @@
 .side-analysis-metrics {
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 0.35rem 0.65rem;
+  gap: var(--space-1) var(--space-2);
   font-family: var(--ui-font-family-mono);
   font-size: 0.8rem;
   white-space: nowrap;
@@ -187,7 +185,7 @@
 
 .tag-chip-list {
   flex-wrap: wrap;
-  gap: 0.3rem;
+  gap: var(--space-1);
 }
 
 .tag-chip {

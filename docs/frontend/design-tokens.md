@@ -60,6 +60,7 @@ Use the UI stack for product copy and controls. Use the mono stack only for anal
 | `--ui-border-strong` | `#AEBFB7` | hover, selected, or stronger separation |
 | `--ui-radius-control` | `10px` | buttons, inputs, compact controls |
 | `--ui-radius-panel` | `16px` | panels and page headers |
+| `--ui-panel-padding` | `var(--space-2) var(--space-3)` | standard vertical and horizontal insets for bordered panels and page headers |
 | `--ui-radius-large` | `20px` | major compositions and overlays |
 | `--ui-shadow-soft` | low graphite shadow | normal important surface |
 | `--ui-shadow-raised` | medium graphite shadow | hover or raised surface |

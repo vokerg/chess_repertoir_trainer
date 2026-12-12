@@ -1,11 +1,5 @@
 :host {
-  display: block;
-  min-width: 0;
-}
-
-.game-insights-panel {
-  --panel-padding: 0.85rem 1rem;
-  --panel-gap: 0.7rem;
+  display: contents;
 }
 
 .insight-tabs {

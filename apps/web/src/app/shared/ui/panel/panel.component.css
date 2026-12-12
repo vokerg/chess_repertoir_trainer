@@ -5,10 +5,10 @@
 
 .app-panel {
   display: grid;
-  gap: var(--panel-gap, 1rem);
+  gap: var(--panel-gap, var(--space-3));
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-panel);
-  padding: var(--panel-padding, 1.35rem);
+  padding: var(--panel-padding, var(--ui-panel-padding));
   background: var(--ui-surface);
   box-shadow: var(--ui-shadow-soft);
 }
@@ -17,7 +17,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 
@@ -42,7 +42,7 @@
 
 .app-panel-body {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-3);
   min-width: 0;
 }
 
