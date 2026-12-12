@@ -59,6 +59,9 @@ describe('StockfishPanelComponent', () => {
     fixture.detectChanges();
     const loadingHeights = rows().map((row) => row.getBoundingClientRect().height);
     expect(loadingHeights.length).toBe(3);
+    expect(loadingHeights[0]).toBeGreaterThan(0);
+    const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    expect(loadingHeights[0]).toBeLessThan(3 * rootFontSize);
     expect(rows()[0].textContent).toContain('Analysing position...');
 
     fixture.componentRef.setInput('analysis', {
