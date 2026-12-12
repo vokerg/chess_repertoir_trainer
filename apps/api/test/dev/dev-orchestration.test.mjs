@@ -17,13 +17,18 @@ assert.equal(
 
 assert.equal(
   apiPackage.scripts.predev,
-  'npm --prefix ../.. run build:domain && npm --prefix ../.. run build:contracts',
-  'standalone API dev must retain shared-package preparation',
+  'npm --prefix ../.. run build:domain && npm --prefix ../.. run build:contracts && npm run db:generate:if-needed',
+  'standalone API dev must prepare shared packages and refresh a stale Prisma client',
 );
 assert.equal(
   apiPackage.scripts.dev,
   'ts-node-dev --respawn --transpile-only src/main.ts',
   'standalone API dev must retain its existing respawn behavior',
+);
+assert.equal(
+  apiPackage.scripts['predev:prepared'],
+  'npm run db:generate:if-needed',
+  'combined API dev must refresh a stale Prisma client after shared-package preparation',
 );
 assert.equal(
   apiPackage.scripts['dev:prepared'],

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ThemePreference, ThemePreferenceService } from '../../../core/theme/theme-preference.service';
 import {
   ChessSoundKind,
   ChessSoundPack,
@@ -23,6 +24,13 @@ type SoundPackOption = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppearanceSettingsPageComponent {
+  protected readonly theme = inject(ThemePreferenceService);
+  protected readonly themeOptions: readonly { value: ThemePreference; label: string }[] = [
+    { value: 'system', label: 'System' },
+    { value: 'light', label: 'Light' },
+    { value: 'dark', label: 'Dark' },
+  ];
+
   protected readonly sounds = inject(ChessSoundService);
   protected readonly soundPacks: readonly SoundPackOption[] = [
     {

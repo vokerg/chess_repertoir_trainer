@@ -6,8 +6,15 @@ import { AppearanceSettingsPageComponent } from './appearance-settings-page.comp
 describe('AppearanceSettingsPageComponent', () => {
   let fixture: ComponentFixture<AppearanceSettingsPageComponent>;
   let sounds: jasmine.SpyObj<ChessSoundService>;
+  const themeKey = 'chess-trainer.theme';
+  const rootElement = document.documentElement;
+  let originalTheme: string | null;
+  let savedTheme: string | null;
 
   beforeEach(async () => {
+    originalTheme = rootElement.getAttribute('data-theme');
+    savedTheme = localStorage.getItem(themeKey);
+    rootElement.removeAttribute('data-theme');
     sounds = jasmine.createSpyObj<ChessSoundService>(
       'ChessSoundService',
       ['setPack', 'setVolume', 'play'],
@@ -28,6 +35,36 @@ describe('AppearanceSettingsPageComponent', () => {
 
   afterEach(() => {
     fixture.destroy();
+    if (originalTheme === null) rootElement.removeAttribute('data-theme');
+    else rootElement.setAttribute('data-theme', originalTheme);
+    if (savedTheme === null) localStorage.removeItem(themeKey);
+    else localStorage.setItem(themeKey, savedTheme);
+  });
+
+  it('switches the document theme immediately and stores the selected preference', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    const theme = root.querySelector<HTMLButtonElement>('#appearance-theme')!;
+    expect(theme.textContent).toContain('System');
+    expect(theme.getAttribute('aria-describedby')).toBe('appearance-theme-help');
+
+    for (const [label, preference, scheme] of [
+      ['Dark', 'dark', 'dark'],
+      ['Light', 'light', 'light'],
+      ['System', 'system', 'light dark'],
+    ]) {
+      theme.click();
+      fixture.detectChanges();
+      const option = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="option"]'))
+        .find((item) => item.textContent?.trim() === label);
+      expect(option).toBeDefined();
+      option?.click();
+      fixture.detectChanges();
+
+      expect(theme.textContent).toContain(label);
+      expect(rootElement.dataset['theme']).toBe(preference);
+      expect(getComputedStyle(rootElement).colorScheme).toBe(scheme);
+      expect(localStorage.getItem(themeKey)).toBe(preference);
+    }
   });
 
   it('associates each control with explicit labels and local-preference help', () => {

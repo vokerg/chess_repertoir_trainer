@@ -141,7 +141,7 @@
   border-radius: 999px;
   padding-inline: 0.28rem;
   background: var(--ui-action-strong);
-  color: var(--ui-text-inverse);
+  color: light-dark(var(--ui-text-inverse), var(--ui-action-ink));
   font-family: var(--ui-font-family-mono);
   font-size: 0.64rem;
   font-weight: 800;

@@ -10,7 +10,7 @@
   overflow: hidden;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.96);
+  background: light-dark(rgba(255, 255, 255, 0.96), var(--ui-surface-overlay));
   box-shadow: var(--shadow-lifted);
   backdrop-filter: blur(18px);
 }

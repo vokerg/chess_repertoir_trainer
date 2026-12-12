@@ -125,39 +125,41 @@ for (const fileUrl of sourceFiles(webSourceRoot)) {
 }
 
 const designSystem = readFileSync(designSystemUrl, 'utf8');
-const focusOutline = readHexToken(designSystem, '--ui-focus-outline');
 assert.match(
   designSystem,
   /outline:\s*3px\s+solid\s+var\(--ui-focus-outline\);/,
   'The shared signed-in-shell focus rule must use the opaque focus-outline token',
 );
 
-for (const surfaceToken of ['--ui-surface', '--ui-canvas', '--ui-chrome']) {
-  const surface = readHexToken(designSystem, surfaceToken);
-  assert.ok(
-    contrastRatio(focusOutline, surface) >= 3,
-    `${surfaceToken} must have at least 3:1 contrast with --ui-focus-outline`,
-  );
-}
+for (const scheme of ['light', 'dark']) {
+  const focusOutline = readHexToken(designSystem, '--ui-focus-outline', scheme);
+  for (const surfaceToken of ['--ui-surface', '--ui-canvas', '--ui-chrome']) {
+    const surface = readHexToken(designSystem, surfaceToken, scheme);
+    assert.ok(
+      contrastRatio(focusOutline, surface) >= 3,
+      `${surfaceToken} must have at least 3:1 contrast with --ui-focus-outline in ${scheme} mode`,
+    );
+  }
 
-const navigationFocusOutline = mixHex(
-  readHexToken(designSystem, '--ui-action-strong'),
-  readHexToken(designSystem, '--ui-action'),
-  0.55,
-);
-for (const surfaceToken of [
-  '--ui-surface',
-  '--ui-canvas',
-  '--ui-canvas-soft',
-  '--ui-chrome',
-  '--ui-chrome-raised',
-  '--ui-chrome-soft',
-]) {
-  const surface = readHexToken(designSystem, surfaceToken);
-  assert.ok(
-    contrastRatio(navigationFocusOutline, surface) >= 3,
-    `${surfaceToken} must have at least 3:1 contrast with the navigation focus color`,
+  const navigationFocusOutline = mixHex(
+    readHexToken(designSystem, '--ui-action-strong', scheme),
+    readHexToken(designSystem, '--ui-action', scheme),
+    0.55,
   );
+  for (const surfaceToken of [
+    '--ui-surface',
+    '--ui-canvas',
+    '--ui-canvas-soft',
+    '--ui-chrome',
+    '--ui-chrome-raised',
+    '--ui-chrome-soft',
+  ]) {
+    const surface = readHexToken(designSystem, surfaceToken, scheme);
+    assert.ok(
+      contrastRatio(navigationFocusOutline, surface) >= 3,
+      `${surfaceToken} must have at least 3:1 contrast with the navigation focus color in ${scheme} mode`,
+    );
+  }
 }
 
 const navigationComponentTs = readFileSync(navigationComponentTsUrl, 'utf8');
@@ -334,10 +336,16 @@ assert.doesNotMatch(
   'Course Review async error/loading states must not regress to non-announcing local status paragraphs',
 );
 
-function readHexToken(css, token) {
-  const match = css.match(new RegExp(`${escapeRegExp(token)}:\\s*(#[0-9a-f]{6});`, 'i'));
-  assert.ok(match, `${token} must be defined as an opaque six-digit hex color`);
-  return match[1];
+function readHexToken(css, token, scheme) {
+  const hex = '(#[0-9a-f]{6})';
+  const value = new RegExp(
+    `${escapeRegExp(token)}:\\s*(?:${hex}|light-dark\\(\\s*${hex},\\s*${hex}\\s*\\));`,
+    'i',
+  );
+  const match = css.match(value);
+  assert.ok(match, `${token} must use opaque six-digit hex colors`);
+  const [, shared, light, dark] = match;
+  return shared ?? (scheme === 'dark' ? dark : light);
 }
 
 function mixHex(first, second, firstWeight) {
