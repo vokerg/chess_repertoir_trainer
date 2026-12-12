@@ -14,6 +14,12 @@ Global styling remains intentionally split while compatibility debt exists:
 
 Do not repurpose legacy short token names to mean the new system. Migrate a complete consumer boundary deliberately, then remove obsolete roles only when all consumers are known and covered.
 
+## Color themes
+
+The web app defaults to System. In Settings → Appearance, users can select Light or Dark to override the device or browser preference. The selection is stored in this browser. The document applies a saved override before Angular starts, and the root `color-scheme` lets the browser update the System theme as its preference changes.
+
+Production and compatibility colors declare light and dark values with `light-dark()` where their roles need to adapt. The token tables below show the light values. Graphite chrome and its inverse text are shared across both schemes. Board palettes, chess piece colors, and imagery are independent of the app theme.
+
 ## Typography
 
 Production does not download a remote font and does not bundle or distribute font files.
@@ -47,7 +53,7 @@ Use the UI stack for product copy and controls. Use the mono stack only for anal
 | `--ui-chrome` | `#172321` | primary dark product chrome |
 | `--ui-chrome-raised` | `#22312E` | secondary dark surfaces |
 | `--ui-chrome-soft` | `#2A3D38` | raised or softer graphite emphasis |
-| `--ui-text` | `#172321` | primary light-surface text |
+| `--ui-text` | `#172321` | primary content text |
 | `--ui-text-muted` | `#63716D` | supporting copy and labels |
 | `--ui-text-subtle` | `#73807C` | tertiary metadata |
 | `--ui-text-inverse` | `#F4F8F6` | text on graphite chrome |

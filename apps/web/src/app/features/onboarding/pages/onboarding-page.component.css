@@ -47,7 +47,7 @@ h1 { max-width: 780px; }
 }
 
 .message { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.message.error { border-color: #e3baba; background: #fff4f4; }
+.message.error { border-color: light-dark(#e3baba, var(--ui-danger)); background: light-dark(#fff4f4, var(--ui-danger-soft)); }
 .message span { flex: 1 1 320px; color: var(--ui-text-muted); }
 
 .state-badge {
@@ -128,7 +128,7 @@ button:disabled { cursor: default; opacity: 0.55; }
   align-items: end;
 }
 .compact-handoff { margin-top: 4px; }
-.inline-error { color: #9b2f2f !important; }
+.inline-error { color: light-dark(#9b2f2f, var(--ui-danger)) !important; }
 
 .progress-grid,
 .readiness-grid,

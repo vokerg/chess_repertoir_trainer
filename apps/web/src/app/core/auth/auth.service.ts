@@ -293,11 +293,15 @@ export class AuthService {
     await this.clerk.load({
       appearance: {
         variables: {
-          colorPrimary: '#1f7865',
-          colorForeground: '#172321',
-          colorBackground: '#ffffff',
-          colorInputBackground: '#f7f9f8',
-          colorInputText: '#172321',
+          colorPrimary: 'var(--ui-action-strong)',
+          colorPrimaryForeground: 'light-dark(#ffffff, #071713)',
+          colorNeutral: 'light-dark(#000000, #ffffff)',
+          colorForeground: 'var(--ui-text)',
+          colorMutedForeground: 'var(--ui-text-muted)',
+          colorBackground: 'var(--ui-surface)',
+          colorInput: 'light-dark(#f7f9f8, var(--ui-surface-muted))',
+          colorInputForeground: 'var(--ui-text)',
+          colorDanger: 'var(--ui-danger)',
           borderRadius: '10px',
           fontFamily: 'IBM Plex Sans, Inter, system-ui, sans-serif',
         },

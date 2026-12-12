@@ -5,6 +5,17 @@
   <title>Chess Repertoire Trainer</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // Apply the stored theme before the app renders. Keep the key in sync with ThemePreferenceService.
+    try {
+      const theme = localStorage.getItem('chess-trainer.theme');
+      if (theme === 'light' || theme === 'dark') {
+        document.documentElement.dataset.theme = theme;
+      }
+    } catch {
+      // Use the system theme when storage is unavailable.
+    }
+  </script>
   <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
   <link rel="icon" href="favicon.ico" sizes="any">
 </head>

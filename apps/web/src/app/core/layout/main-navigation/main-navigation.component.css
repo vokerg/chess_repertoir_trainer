@@ -267,11 +267,11 @@
   display: grid;
   width: min(290px, calc(100vw - 110px));
   gap: 0.22rem;
-  border: 1px solid rgba(23, 35, 33, 0.14);
+  border: 1px solid light-dark(rgba(23, 35, 33, 0.14), var(--ui-border));
   border-radius: 14px;
   padding: 0.42rem;
-  background: rgba(255, 255, 255, 0.985);
-  color: #172321;
+  background: light-dark(rgba(255, 255, 255, 0.985), var(--ui-surface-overlay));
+  color: var(--ui-text);
   box-shadow: 0 22px 54px rgba(23, 35, 33, 0.2);
 }
 
@@ -282,7 +282,7 @@
 
 .rail-flyout-heading {
   padding: 0.48rem 0.55rem 0.32rem;
-  color: #63716d;
+  color: var(--ui-text-muted);
   font-size: 0.64rem;
   font-weight: 900;
   letter-spacing: 0.12em;
@@ -296,18 +296,18 @@
   align-items: center;
   border-radius: 10px;
   padding: 0.62rem;
-  color: #344742;
+  color: light-dark(#344742, var(--ui-text));
   text-decoration: none;
 }
 
 .rail-flyout-item:hover,
 .rail-flyout-item-active {
-  background: #eef7f4;
-  color: #1f7865;
+  background: light-dark(#eef7f4, var(--ui-action-soft));
+  color: var(--ui-action-strong);
 }
 
 .rail-flyout-item-quiet:not(.rail-flyout-item-active) {
-  color: #63716d;
+  color: var(--ui-text-muted);
 }
 
 .rail-flyout-icon {
@@ -331,7 +331,7 @@
 
 .rail-flyout-copy small {
   overflow-wrap: anywhere;
-  color: #63716d;
+  color: var(--ui-text-muted);
   font-size: 0.69rem;
   font-weight: 650;
   line-height: 1.3;

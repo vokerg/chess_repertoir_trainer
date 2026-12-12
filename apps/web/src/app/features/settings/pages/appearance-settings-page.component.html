@@ -1,8 +1,25 @@
 <section class="appearance-settings-page stack">
   <app-page-header
     title="Appearance"
-    subtitle="Adjust board sound feedback for this browser."
+    subtitle="Customize the theme and board sounds for this browser."
   />
+
+  <app-panel title="Theme">
+    <div class="setting-field theme-setting">
+      <label class="setting-label" for="appearance-theme">Color theme</label>
+      <app-select-menu
+        ariaLabel="Color theme"
+        [options]="themeOptions"
+        controlId="appearance-theme"
+        [value]="theme.preference()"
+        (valueChange)="theme.setPreference($event)"
+        describedBy="appearance-theme-help"
+      />
+      <p id="appearance-theme-help" class="setting-help">
+        System follows your device or browser’s light or dark preference.
+      </p>
+    </div>
+  </app-panel>
 
   <app-panel
     title="Board sounds"

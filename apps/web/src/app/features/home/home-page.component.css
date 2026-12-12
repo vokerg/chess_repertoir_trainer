@@ -117,16 +117,16 @@
   justify-content: space-between;
   gap: 1rem;
   margin-bottom: 1.2rem;
-  border: 1px solid #d8c7a7;
+  border: 1px solid light-dark(#d8c7a7, var(--ui-warning));
   border-radius: 12px;
   padding: 0.85rem 1rem;
-  background: #fff9ed;
+  background: light-dark(#fff9ed, var(--ui-warning-soft));
   box-shadow: var(--ui-shadow-soft);
 }
 
 .status-banner-error {
-  border-color: #e3baba;
-  background: #fff4f4;
+  border-color: light-dark(#e3baba, var(--ui-danger));
+  background: light-dark(#fff4f4, var(--ui-danger-soft));
 }
 
 .status-banner div { display: grid; gap: 0.2rem; }
@@ -266,7 +266,7 @@
   box-shadow: var(--ui-shadow-raised);
 }
 
-.setup-card { background: linear-gradient(145deg, var(--ui-surface), #edf7f2); }
+.setup-card { background: linear-gradient(145deg, var(--ui-surface), light-dark(#edf7f2, var(--ui-surface-muted))); }
 
 .recommendation-card h3 {
   margin: 0.65rem 0 0;
@@ -329,7 +329,7 @@
 
 .shortcut-card:hover {
   border-color: var(--ui-border-strong);
-  background: #fbfdfc;
+  background: light-dark(#fbfdfc, var(--ui-surface-muted));
   transform: translateY(-1px);
 }
 

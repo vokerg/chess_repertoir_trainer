@@ -70,7 +70,7 @@
 .ui-shell-action.danger:hover:not(.disabled) {
   border-color: var(--ui-danger);
   background: var(--ui-danger);
-  color: #ffffff;
+  color: var(--ui-danger-ink);
 }
 
 .ui-shell-action:focus-visible {

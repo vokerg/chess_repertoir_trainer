@@ -6,13 +6,13 @@
 
 .switch-auth {
   margin: 0.9rem 0 0;
-  color: #63716d;
+  color: var(--ui-text-muted);
   font-size: 0.84rem;
   text-align: center;
 }
 
 .switch-auth a {
-  color: #1f7865;
+  color: var(--ui-action-strong);
   font-weight: 750;
   text-decoration: none;
 }
@@ -21,14 +21,14 @@
 .switch-auth a:focus-visible { text-decoration: underline; }
 
 .dev-auth-state {
-  border: 1px solid #cbd7d2;
+  border: 1px solid light-dark(#cbd7d2, var(--ui-border));
   border-radius: 14px;
   padding: 1rem;
-  background: #f7f9f8;
+  background: light-dark(#f7f9f8, var(--ui-surface-muted));
 }
 
-.dev-auth-state strong { color: #172321; }
-.dev-auth-state p { margin: 0.45rem 0 1rem; color: #63716d; line-height: 1.5; }
+.dev-auth-state strong { color: var(--ui-text); }
+.dev-auth-state p { margin: 0.45rem 0 1rem; color: var(--ui-text-muted); line-height: 1.5; }
 
 .auth-action {
   display: inline-flex;
@@ -47,8 +47,8 @@
   margin: 1rem 0 0;
   border-radius: 10px;
   padding: 0.75rem;
-  background: #fff1f2;
-  color: #9f1239;
+  background: light-dark(#fff1f2, var(--ui-danger-soft));
+  color: light-dark(#9f1239, var(--ui-danger));
   font-size: 0.84rem;
   font-weight: 700;
 }
