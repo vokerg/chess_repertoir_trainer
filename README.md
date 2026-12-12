@@ -202,7 +202,7 @@ npm run dev:worker
 npm run dev:web
 ```
 
-After changing `apps/api/prisma/schema.prisma`, stop API/worker processes and run the workspace Prisma-generation command before restarting them.
+API and worker startup refresh the generated Prisma Client when the local schema changes. Stop both processes before restarting after a schema change so Windows can replace the Prisma engine. Start the API or worker first, then start the other once the client is ready.
 
 ## Run mobile
 
