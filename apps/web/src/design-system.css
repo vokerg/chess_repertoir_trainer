@@ -32,6 +32,9 @@
   --ui-shadow-raised: 0 14px 32px light-dark(rgba(23, 35, 33, 0.09), rgba(0, 0, 0, 0.3));
   --ui-shadow-overlay: 0 22px 54px light-dark(rgba(23, 35, 33, 0.18), rgba(0, 0, 0, 0.55));
 
+  /* Standard panel spacing across themes. */
+  --ui-panel-padding: var(--space-2) var(--space-3);
+
   /* Mint interaction and focus roles. */
   --ui-action: #47b89c;
   --ui-action-hover: #3ca98e;
@@ -228,6 +231,7 @@ textarea:focus {
 }
 
 .page-header {
+  padding: var(--ui-panel-padding);
   border-color: var(--ui-border);
   border-radius: var(--ui-radius-panel);
   background: var(--ui-surface);
@@ -243,6 +247,10 @@ textarea:focus {
 .page-header-subtitle,
 .page-subtitle {
   color: var(--ui-text-muted);
+}
+
+.section-card {
+  padding: var(--ui-panel-padding);
 }
 
 .glass-card,
