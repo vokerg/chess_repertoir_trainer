@@ -1,1 +1,1 @@
-.game-detail-page { gap: 1rem; }
+.game-detail-page { gap: var(--space-3); }

@@ -23,13 +23,6 @@
 }
 
 .study-material-mobile,
-.study-material-panel,
-.study-session-column {
-  --panel-padding: clamp(0.9rem, 1.3vw, 1.1rem);
-  --panel-gap: 1rem;
-}
-
-.study-material-mobile,
 .study-mobile-title {
   display: none;
 }

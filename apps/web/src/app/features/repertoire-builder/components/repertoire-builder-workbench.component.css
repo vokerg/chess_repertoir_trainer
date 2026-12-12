@@ -68,11 +68,6 @@
   align-self: start;
 }
 
-.workbench-grid app-panel {
-  --panel-gap: 0.75rem;
-  --panel-padding: 0.95rem;
-}
-
 .manual-entry-note {
   margin: 0;
   padding: 0.65rem 0.75rem;

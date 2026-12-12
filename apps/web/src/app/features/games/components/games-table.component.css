@@ -1,8 +1,6 @@
 :host {
   display: block;
   min-width: 0;
-  --panel-gap: 0.9rem;
-  --panel-padding: clamp(0.85rem, 1.5vw, 1.15rem);
 }
 
 .games-muted {
@@ -409,10 +407,6 @@
 
 /* Keep in sync with VIEWPORT_BREAKPOINTS.compactMaxPx. */
 @media (max-width: 640px) {
-  :host {
-    --panel-padding: 0.75rem;
-  }
-
   .games-mobile-list {
     grid-template-columns: 1fr;
   }

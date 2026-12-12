@@ -28,6 +28,7 @@
   --ui-radius-control: 10px;
   --ui-radius-panel: 16px;
   --ui-radius-large: 20px;
+  --ui-panel-padding: var(--space-2) var(--space-3);
   --ui-shadow-soft: 0 6px 18px rgba(23, 35, 33, 0.055);
   --ui-shadow-raised: 0 14px 32px rgba(23, 35, 33, 0.09);
   --ui-shadow-overlay: 0 22px 54px rgba(23, 35, 33, 0.18);
@@ -219,6 +220,7 @@ textarea:focus {
 }
 
 .page-header {
+  padding: var(--ui-panel-padding);
   border-color: var(--ui-border);
   border-radius: var(--ui-radius-panel);
   background: var(--ui-surface);
@@ -234,6 +236,10 @@ textarea:focus {
 .page-header-subtitle,
 .page-subtitle {
   color: var(--ui-text-muted);
+}
+
+.section-card {
+  padding: var(--ui-panel-padding);
 }
 
 .glass-card,
