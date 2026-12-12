@@ -1,12 +1,10 @@
 <section class="workbench-panel course-suggestions-panel">
-  <div class="course-suggestions-header">
-    <div>
-      <h3 class="workbench-panel-title">{{ title() }}</h3>
-    </div>
-    @if (loading()) {
-      <span class="course-suggestions-loading">Loading</span>
-    }
-  </div>
+  <header class="course-suggestions-header">
+    <h3 class="workbench-panel-title">{{ title() }}</h3>
+    <span class="course-suggestions-loading" [class.course-suggestions-idle]="!loading()">
+      Loading
+    </span>
+  </header>
 
   @if (error(); as message) {
     <p class="status-error">{{ message }}</p>
@@ -26,7 +24,8 @@
     <ng-template #suggestionRow let-group>
       <button
         type="button"
-        appListRow        class="course-suggestion-row"
+        appListRow
+        class="course-suggestion-row"
         (click)="moveSelected.emit(group.suggestion)"
         [disabled]="loading()"
       >

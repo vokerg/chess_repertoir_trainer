@@ -16,10 +16,10 @@
 }
 
 .course-suggestions-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
 }
 
 .workbench-panel-title {
@@ -31,15 +31,19 @@
 }
 
 .course-suggestions-loading {
-  flex: 0 0 auto;
   border: 1px solid var(--ui-border);
   border-radius: 999px;
-  padding: 0.35rem 0.65rem;
+  padding: 0.1rem 0.45rem;
   background: var(--ui-surface-quiet);
   color: var(--ui-text-muted);
   font-size: 0.76rem;
   font-weight: 800;
+  line-height: 1.2;
   white-space: nowrap;
+}
+
+.course-suggestions-idle {
+  visibility: hidden;
 }
 
 .course-suggestions-list-loading {
@@ -69,13 +73,6 @@
 .suggestion-context {
   color: var(--ui-text-muted);
   font-weight: 750;
-}
-
-/* Keep in sync with VIEWPORT_BREAKPOINTS.mobilePrimaryMaxPx. */
-@media (max-width: 760px) {
-  .course-suggestions-header {
-    display: grid;
-  }
 }
 
 /* Keep in sync with VIEWPORT_BREAKPOINTS.compactMaxPx. */
