@@ -53,13 +53,13 @@
       aria-labelledby="profile-evidence-tab-recent"
     >
       @if (recentGames().length > 0) {
-        <div class="recent-list">
+        <div appListGroup class="recent-list">
           @for (game of recentGames(); track game.gameId) {
-            <a class="recent-row" [routerLink]="['/games', game.gameId]">
+            <a appListRow class="recent-row" [routerLink]="['/games', game.gameId]">
               <span class="result-badge" [class]="resultClass(game)">{{
                 game.resultForUser === 'WIN' ? 'W' : game.resultForUser === 'DRAW' ? 'D' : 'L'
               }}</span>
-              <span class="game-copy"
+              <span appListCell class="game-copy"
                 ><strong>{{ game.opponentUsername ?? 'Unknown opponent' }}</strong
                 ><small
                   >{{ game.speed }} · {{ game.timeControl }} · {{ formatDate(game.endedAt) }}</small
@@ -98,13 +98,13 @@
           <span class="highlight-count">{{ games.length }} games</span>
         </div>
         @if (games.length > 0) {
-          <div class="highlight-rows">
+          <div appListGroup class="highlight-rows">
             @for (game of games; track game.gameId) {
-              <a class="highlight-row" [routerLink]="['/games', game.gameId]">
+              <a appListRow class="highlight-row" [routerLink]="['/games', game.gameId]">
                 <span class="result-badge" [class]="tab() === 'victories' ? 'win' : 'loss'">{{
                   tab() === 'victories' ? 'W' : 'L'
                 }}</span>
-                <span class="game-copy"
+                <span appListCell class="game-copy"
                   ><strong>{{ opponentName(game) }}{{ ratingLabel(game.opponentRating) }}</strong
                   ><small>{{ game.speed }} · {{ formatDate(game.endedAt) }}</small></span
                 >

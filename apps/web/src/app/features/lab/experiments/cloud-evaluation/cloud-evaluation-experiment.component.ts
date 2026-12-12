@@ -1,3 +1,5 @@
+import { ListGroupComponent } from '../../../../shared/ui/list/list-group.component';
+import { ListRowComponent } from '../../../../shared/ui/list/list-row.component';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { PanelComponent } from '../../../../shared/ui/panel/panel.component';
 import { CloudEvaluationApiService } from './data-access/cloud-evaluation-api.service';
@@ -6,7 +8,7 @@ import { CloudEvaluationStore } from './state/cloud-evaluation.store';
 @Component({
   selector: 'app-lab-cloud-evaluation',
   standalone: true,
-  imports: [PanelComponent],
+  imports: [ListGroupComponent, ListRowComponent, PanelComponent],
   providers: [CloudEvaluationApiService, CloudEvaluationStore],
   templateUrl: './cloud-evaluation-experiment.component.html',
   styleUrl: './cloud-evaluation-experiment.component.css',

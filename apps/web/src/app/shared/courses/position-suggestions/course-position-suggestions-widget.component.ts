@@ -1,3 +1,5 @@
+import { ListCellComponent } from '../../ui/list/list-cell.component';
+import { ListRowComponent } from '../../ui/list/list-row.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -17,7 +19,7 @@ import { CoursePositionSuggestion } from './course-position-suggestions.models';
 @Component({
   selector: 'app-course-position-suggestions-widget',
   standalone: true,
-  imports: [ProgressiveListComponent],
+  imports: [ListCellComponent, ListRowComponent, ProgressiveListComponent],
   templateUrl: './course-position-suggestions-widget.component.html',
   styleUrl: './course-position-suggestions-widget.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

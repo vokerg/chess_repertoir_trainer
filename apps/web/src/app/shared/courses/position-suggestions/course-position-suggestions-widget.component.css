@@ -47,27 +47,7 @@
 }
 
 .course-suggestion-row {
-  display: grid;
-  grid-template-columns: minmax(72px, auto) minmax(0, 1fr);
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  border: 0;
-  border-radius: var(--ui-radius-control);
-  padding: 0.7rem 0.8rem;
-  background: transparent;
-  color: var(--ui-text);
-  text-align: left;
-  cursor: pointer;
-}
-
-.course-suggestion-row:hover:not(:disabled) {
-  background: var(--ui-surface-muted);
-}
-
-.course-suggestion-row:focus-visible {
-  outline: 3px solid var(--ui-focus-outline);
-  outline-offset: 2px;
+  grid-template-columns: minmax(4.5rem, auto) minmax(0, 1fr);
 }
 
 .course-suggestion-row:disabled {
@@ -82,8 +62,6 @@
 }
 
 .suggestion-move {
-  display: grid;
-  gap: 0.12rem;
   color: var(--ui-action-strong);
   font-family: var(--ui-font-family-mono);
 }

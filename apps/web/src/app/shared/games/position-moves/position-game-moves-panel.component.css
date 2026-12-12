@@ -33,11 +33,6 @@
 
 .position-games-filters,
 .position-games-moves-frame,
-.position-games-move-list {
-  display: grid;
-  gap: 0.65rem;
-}
-
 .position-games-filter-toggle {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -82,48 +77,13 @@
 }
 
 .position-games-loading app-progressive-list,
-.position-games-loading .position-games-move-list,
+.position-games-loading .position-games-placeholder,
 .position-games-loading .empty-state {
   opacity: 0.52;
 }
 
-.position-games-move-list {
-  position: relative;
-}
-
-.position-games-move-list::before {
-  content: '';
-  position: absolute;
-  left: 12px;
-  top: 10px;
-  bottom: 10px;
-  width: 2px;
-  background: var(--ui-border);
-}
-
 .position-games-move-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.8rem;
-  width: 100%;
-  border: 0;
-  border-radius: var(--ui-radius-control);
-  padding: 0.7rem 0.8rem;
-  background: transparent;
-  color: var(--ui-text);
-  text-align: left;
-  cursor: pointer;
-}
-
-.position-games-move-row:hover {
-  background: var(--ui-surface-muted);
-}
-
-.position-games-move-row:focus-visible {
-  outline: 3px solid var(--ui-focus-outline);
-  outline-offset: 2px;
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 
 .position-games-placeholder .move-main,
@@ -136,21 +96,6 @@
     var(--ui-surface),
     var(--ui-surface-quiet)
   );
-}
-
-.move-node-dot {
-  width: 14px;
-  height: 14px;
-  z-index: 1;
-  border-radius: 50%;
-  background: var(--ui-action);
-  box-shadow: 0 0 0 5px var(--ui-action-soft);
-}
-
-.move-main,
-.move-wdl {
-  display: grid;
-  gap: 0.18rem;
 }
 
 .move-main strong {
@@ -191,10 +136,6 @@
 
 .position-games-compact .position-games-moves-frame {
   min-height: 0;
-}
-
-.position-games-compact .position-games-move-row {
-  padding: 0.6rem 0.65rem;
 }
 
 @media (max-width: 680px) {

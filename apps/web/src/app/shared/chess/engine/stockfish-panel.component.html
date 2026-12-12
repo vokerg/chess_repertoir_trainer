@@ -4,11 +4,12 @@
     <div class="engine-warning-modern">{{ warning() }}</div>
   }
 
-  <div class="stockfish-lines">
+  <div appListGroup>
     @for (line of lineSlots(); track $index) {
       @if (line && selectable() && line.moveUci) {
         <button
           type="button"
+          appListRow
           class="engine-line-modern stockfish-line-slot stockfish-line-selectable"
           [attr.aria-label]="'Play engine line: ' + line.moves"
           (click)="selectMove(line.moveUci)"
@@ -17,22 +18,24 @@
           <code [title]="line.moves">{{ line.moves }}</code>
         </button>
       } @else if (line) {
-        <div class="engine-line-modern stockfish-line-slot">
+        <div appListRow class="engine-line-modern stockfish-line-slot">
           <span class="engine-score-modern">{{ line.score }}</span>
           <code [title]="line.moves">{{ line.moves }}</code>
         </div>
       } @else if ($first && !hasEngineLines() && status) {
-        <div class="engine-line-modern stockfish-line-slot stockfish-status"
-          [class.status-error]="analysis().error">
+        <div
+          appListRow
+          class="engine-line-modern stockfish-line-slot stockfish-status"
+          [class.status-error]="analysis().error"
+        >
           <p role="status" [title]="status">{{ status }}</p>
         </div>
       } @else {
-        <div class="engine-line-modern stockfish-line-slot" aria-hidden="true"></div>
+        <div appListRow class="engine-line-modern stockfish-line-slot" aria-hidden="true"></div>
       }
     }
-
-    @if (hasEngineLines() && status) {
-      <p class="stockfish-status status-error" role="status">{{ status }}</p>
-    }
   </div>
+  @if (hasEngineLines() && status) {
+    <p class="stockfish-status status-error" role="status">{{ status }}</p>
+  }
 </section>

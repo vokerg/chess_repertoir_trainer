@@ -63,12 +63,11 @@
         />
 
         <ng-template #moveRow let-row>
-          <button type="button" class="position-games-move-row" (click)="moveSelected.emit(row.move)" [disabled]="loading()">
-            <span class="move-node-dot"></span>
-            <span class="move-main">
+          <button type="button" appListRow class="position-games-move-row" (click)="moveSelected.emit(row.move)" [disabled]="loading()">
+            <span appListCell class="move-main">
               <strong>{{ row.san }}</strong>
             </span>
-            <span class="move-wdl">
+            <span appListCell class="move-wdl">
               <span>{{ wdlLabel(row.move.games) }}</span>
               <small>{{ scoreLabel(row.move.games) }}</small>
             </span>
@@ -76,12 +75,11 @@
         </ng-template>
       }
     } @else if (loading()) {
-      <div class="position-games-move-list position-games-placeholder" aria-hidden="true">
+      <div appListGroup class="position-games-placeholder" aria-hidden="true">
         @for (row of loadingMoveRows; track row) {
-          <div class="position-games-move-row">
-            <span class="move-node-dot"></span>
-            <span class="move-main"><strong>&nbsp;</strong><small>&nbsp;</small></span>
-            <span class="move-wdl"><span>&nbsp;</span><small>&nbsp;</small></span>
+          <div appListRow class="position-games-move-row">
+            <span appListCell class="move-main"><strong>&nbsp;</strong><small>&nbsp;</small></span>
+            <span appListCell class="move-wdl"><span>&nbsp;</span><small>&nbsp;</small></span>
           </div>
         }
       </div>

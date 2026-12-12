@@ -9,6 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { ListGroupComponent } from '../list/list-group.component';
 
 interface ProgressiveListItemContext<T> {
   $implicit: T;
@@ -17,7 +18,7 @@ interface ProgressiveListItemContext<T> {
 @Component({
   selector: 'app-progressive-list',
   standalone: true,
-  imports: [NgTemplateOutlet],
+  imports: [ListGroupComponent, NgTemplateOutlet],
   templateUrl: './progressive-list.component.html',
   styleUrl: './progressive-list.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

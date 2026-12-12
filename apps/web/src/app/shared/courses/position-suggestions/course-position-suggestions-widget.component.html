@@ -26,11 +26,11 @@
     <ng-template #suggestionRow let-group>
       <button
         type="button"
-        class="course-suggestion-row"
+        appListRow        class="course-suggestion-row"
         (click)="moveSelected.emit(group.suggestion)"
         [disabled]="loading()"
       >
-        <span class="suggestion-move">
+        <span appListCell class="suggestion-move">
           <strong>{{ group.moveLabel }}</strong>
         </span>
         <span class="suggestion-context">

@@ -60,7 +60,7 @@
 
           <ng-template #gameRow let-game>
             <a
-              class="masters-game-row"
+              appListRow              class="masters-game-row"
               [href]="'https://lichess.org/' + game.id"
               target="_blank"
               rel="noopener noreferrer"
@@ -70,7 +70,7 @@
                 <span>vs</span>
                 <strong>{{ playerLabel(game.black) }}</strong>
               </span>
-              <span class="masters-game-meta">
+              <span appListCell class="masters-game-meta">
                 <strong>{{ gameResultLabel(game.winner) }}</strong>
                 <small>{{ gameDateLabel(game.year, game.month) }}</small>
               </span>

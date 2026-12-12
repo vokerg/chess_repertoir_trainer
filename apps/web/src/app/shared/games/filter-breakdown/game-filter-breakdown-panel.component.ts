@@ -1,3 +1,6 @@
+import { ListCellComponent } from '../../ui/list/list-cell.component';
+import { ListGroupComponent } from '../../ui/list/list-group.component';
+import { ListRowComponent } from '../../ui/list/list-row.component';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { ProgressiveListComponent } from '../../ui/progressive-list/progressive-list.component';
 import { compactGameCount, exactGameCount } from '../game-count.helpers';
@@ -17,7 +20,7 @@ export interface GameFilterBreakdownItem {
 @Component({
   selector: 'app-game-filter-breakdown-panel',
   standalone: true,
-  imports: [ProgressiveListComponent],
+  imports: [ListCellComponent, ListGroupComponent, ListRowComponent, ProgressiveListComponent],
   templateUrl: './game-filter-breakdown-panel.component.html',
   styleUrl: './game-filter-breakdown-panel.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

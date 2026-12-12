@@ -27,49 +27,8 @@
   font-weight: 800;
 }
 
-.game-filter-breakdown-list {
-  display: grid;
-  gap: 0.45rem;
-}
-
 .game-filter-breakdown-row {
-  display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(10rem, 0.42fr);
-  align-items: center;
-  gap: 1rem;
-  width: 100%;
-  border: 1px solid transparent;
-  border-radius: var(--ui-radius-control);
-  padding: 0.7rem 0.8rem;
-  background: transparent;
-  color: var(--ui-text);
-  text-align: left;
-  cursor: pointer;
-  transition:
-    background 120ms ease,
-    border-color 120ms ease;
-}
-
-.game-filter-breakdown-row:hover {
-  border-color: var(--ui-border);
-  background: var(--ui-surface-muted);
-}
-
-.game-filter-breakdown-row:focus-visible {
-  outline: 3px solid var(--ui-focus-outline);
-  outline-offset: 2px;
-}
-
-.game-filter-breakdown-row.selected {
-  border-color: var(--ui-action-strong);
-  background: var(--ui-action-soft);
-  box-shadow: inset 3px 0 0 var(--ui-action-strong);
-}
-
-.game-filter-breakdown-label {
-  display: grid;
-  gap: 0.15rem;
-  min-width: 0;
 }
 
 .game-filter-breakdown-label strong,
@@ -85,9 +44,7 @@
 }
 
 .game-filter-breakdown-stats {
-  display: grid;
   justify-items: end;
-  gap: 0.15rem;
   color: var(--ui-text-muted);
   font-family: var(--ui-font-family-mono);
   font-size: 0.8rem;
@@ -107,11 +64,6 @@
 .loading-row {
   cursor: default;
   opacity: 0.55;
-}
-
-.loading-row:hover {
-  border-color: var(--ui-border);
-  background: var(--ui-surface-quiet);
 }
 
 @media (max-width: 560px) {

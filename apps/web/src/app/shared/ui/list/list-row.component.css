@@ -1,0 +1,39 @@
+:host {
+  --list-row-padding-block: 0.58rem;
+  display: grid;
+  align-items: center;
+  gap: 0.65rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: var(--list-row-padding-block) 0.65rem;
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+:host(a),
+:host(button:not(:disabled)) {
+  cursor: pointer;
+}
+
+:host(a:hover),
+:host(button:not(:disabled):hover) {
+  background: var(--ui-surface-muted);
+}
+
+:host([aria-pressed='true']) {
+  background: var(--ui-action-soft);
+  box-shadow: inset 3px 0 0 var(--ui-action-strong);
+}
+
+:host(:is(a, button)[appListRow]:focus-visible) {
+  outline: 2px solid var(--ui-focus-outline);
+  outline-offset: -2px;
+}

@@ -53,23 +53,23 @@
   <ng-template #moveRow let-move>
     <button
       type="button"
-      class="opening-explorer-move-row"
+      appListRow      class="opening-explorer-move-row"
       [attr.aria-label]="'Play ' + move.san"
       (click)="moveSelected.emit(move.uci)"
     >
-      <span class="opening-explorer-move-primary">
+      <span appListCell class="opening-explorer-move-primary">
         <strong>{{ move.san }}</strong>
         @if (!sameOpening(move.opening, data().opening) && move.opening; as opening) {
           <small>{{ opening.eco }} {{ opening.name }}</small>
         }
       </span>
-      <span class="opening-explorer-move-games">
+      <span appListCell class="opening-explorer-move-games">
         <strong [title]="exactGameCount(move.games.total) + ' games'">
           {{ compactGameCount(move.games.total) }}
         </strong>
         <small>{{ percentage(move.games.total, data().games.total) }}% of games</small>
       </span>
-      <span class="opening-explorer-move-results">
+      <span appListCell class="opening-explorer-move-results">
         <strong class="opening-explorer-move-result-values">
           <span>W {{ percentage(move.games.whiteWins, move.games.total) }}%</span>
           <span>D {{ percentage(move.games.draws, move.games.total) }}%</span>

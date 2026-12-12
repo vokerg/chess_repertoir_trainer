@@ -54,9 +54,9 @@
             </div>
           </div>
           <h3>Engine lines</h3>
-          <ol class="principal-variations">
+          <ol appListGroup class="principal-variations" role="list">
             @for (line of analysis.lines; track line.multipv) {
-              <li>
+              <li appListRow>
                 <div class="variation-heading">
                   <strong>PV {{ line.multipv }}</strong>
                   <span>{{ evaluationLabel(line.scoreCpWhite, line.mateWhite) }}</span>

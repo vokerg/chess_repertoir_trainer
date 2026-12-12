@@ -1,18 +1,21 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ListRowComponent } from '../list/list-row.component';
 import { ProgressiveListComponent } from './progressive-list.component';
 
 @Component({
   standalone: true,
-  imports: [ProgressiveListComponent],
+  imports: [ListRowComponent, ProgressiveListComponent],
   template: `
-    <app-progressive-list
-      [items]="items()"
-      [itemTemplate]="itemRow"
-      [initialCount]="2"
-      [resetKey]="resetKey()"
-    />
-    <ng-template #itemRow let-item><span class="test-row">{{ item }}</span></ng-template>
+    <div class="app-shell">
+      <app-progressive-list
+        [items]="items()"
+        [itemTemplate]="itemRow"
+        [initialCount]="2"
+        [resetKey]="resetKey()"
+      />
+      <ng-template #itemRow let-item><button appListRow type="button" class="test-row">{{ item }}</button></ng-template>
+    </div>
   `,
 })
 class ProgressiveListTestHostComponent {
@@ -43,5 +46,15 @@ describe('ProgressiveListComponent', () => {
     fixture.componentInstance.resetKey.set('second');
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('.test-row').length).toBe(2);
+  });
+
+  it('uses a single divider and keeps keyboard focus inside the shared frame', () => {
+    const [first, second] = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.test-row'),
+    );
+    expect(second.getBoundingClientRect().top - first.getBoundingClientRect().bottom).toBe(1);
+    first.focus();
+    expect(document.activeElement).toBe(first);
+    expect(getComputedStyle(first).outlineOffset).toBe('-2px');
   });
 });

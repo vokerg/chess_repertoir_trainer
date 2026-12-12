@@ -1,3 +1,6 @@
+import { ListCellComponent } from '../../ui/list/list-cell.component';
+import { ListGroupComponent } from '../../ui/list/list-group.component';
+import { ListRowComponent } from '../../ui/list/list-row.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -27,7 +30,7 @@ interface PositionMoveViewModel {
 @Component({
   selector: 'app-position-game-moves-panel',
   standalone: true,
-  imports: [GameFilterPanelComponent, PositionTopGamesComponent, ProgressiveListComponent],
+  imports: [ListCellComponent, ListGroupComponent, ListRowComponent, GameFilterPanelComponent, PositionTopGamesComponent, ProgressiveListComponent],
   templateUrl: './position-game-moves-panel.component.html',
   styleUrl: './position-game-moves-panel.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

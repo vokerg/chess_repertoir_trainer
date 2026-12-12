@@ -1,3 +1,5 @@
+import { ListGroupComponent } from '../../ui/list/list-group.component';
+import { ListRowComponent } from '../../ui/list/list-row.component';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { uciMovesToSan } from '../notation/uci-to-san.helper';
 import { firstEngineUciMove } from './engine-best-move.helper';
@@ -12,6 +14,7 @@ interface EngineLineViewModel {
 @Component({
   selector: 'app-stockfish-panel',
   standalone: true,
+  imports: [ListGroupComponent, ListRowComponent],
   templateUrl: './stockfish-panel.component.html',
   styleUrl: './stockfish-panel.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ListCellComponent } from '../../../../shared/ui/list/list-cell.component';
+import { ListGroupComponent } from '../../../../shared/ui/list/list-group.component';
+import { ListRowComponent } from '../../../../shared/ui/list/list-row.component';
 import { PanelComponent } from '../../../../shared/ui/panel/panel.component';
 import type { LibraryLine } from '../../data-access/library.models';
 import {
@@ -11,7 +14,7 @@ import {
 @Component({
   selector: 'app-study-line-list',
   standalone: true,
-  imports: [PanelComponent],
+  imports: [ListCellComponent, ListGroupComponent, ListRowComponent, PanelComponent],
   templateUrl: './study-line-list.component.html',
   styleUrl: './study-line-list.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
