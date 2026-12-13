@@ -41,7 +41,7 @@
             [class.rail-nav-link-quiet]="item.quiet"
             [attr.aria-current]="isNavActive(item) ? 'page' : null"
             [attr.title]="railCollapsed() ? item.label : null"
-            (click)="closeNavFlyout()"
+            (click)="handleRailLinkClick($event, item)"
           >
             <span class="rail-nav-icon"><app-nav-icon [name]="item.icon" /></span>
             <span class="rail-nav-copy">
@@ -148,7 +148,7 @@
             [class.rail-nav-link-quiet]="item.quiet"
             [attr.aria-current]="isNavActive(item) ? 'page' : null"
             [attr.title]="railCollapsed() ? item.label : null"
-            (click)="closeNavFlyout()"
+            (click)="handleRailLinkClick($event, item)"
           >
             <span class="rail-nav-icon"><app-nav-icon [name]="item.icon" /></span>
             <span class="rail-nav-copy">

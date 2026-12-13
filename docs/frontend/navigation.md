@@ -25,7 +25,7 @@ The signed-in desktop experience uses the existing expandable/collapsible rail:
 - rail collapse remains local and session-only;
 - account placement remains at the bottom of the rail.
 
-VT-205 does not change this contract.
+Selecting a parent link opens its submenu and navigates to its default destination. The current child is highlighted from the resulting URL. An open submenu closes when navigation leaves its group.
 
 ## Final Mobile-Primary Model
 
