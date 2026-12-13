@@ -83,6 +83,39 @@ describe('MainNavigationComponent', () => {
     expect(auth.initialize).toHaveBeenCalled();
   });
 
+  it('opens the parent submenu and highlights the default child after clicking its link', async () => {
+    await router.navigateByUrl('/progress/performance-by-rating');
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    root.querySelector<HTMLAnchorElement>('.rail-nav-link[href="/progress"]')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(router.url).toBe('/progress');
+    const activeChildren = root.querySelectorAll(
+      '#rail-nav-children-progress.rail-inline-accordion-open .rail-inline-item-active',
+    );
+    expect(activeChildren.length).toBe(1);
+    expect(activeChildren[0]?.getAttribute('href')).toBe('/progress');
+    expect(activeChildren[0]?.getAttribute('aria-current')).toBe('page');
+  });
+
+  it('opens the flyout with the default child highlighted when the rail is collapsed', async () => {
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.rail-collapse-button')!.click();
+    fixture.detectChanges();
+
+    root.querySelector<HTMLAnchorElement>('.rail-nav-link[href="/library"]')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(router.url).toBe('/library');
+    const currentChild = root.querySelector('#rail-nav-children-study .rail-flyout-item-active');
+    expect(currentChild?.getAttribute('href')).toBe('/library');
+    expect(currentChild?.getAttribute('aria-current')).toBe('page');
+  });
+
   it('derives the mobile primary destinations from the shared navigation model', () => {
     const items = Array.from(
       fixture.nativeElement.querySelectorAll(

@@ -342,7 +342,9 @@ export class MainNavigationComponent implements OnInit, AfterViewInit, OnDestroy
       )
       .subscribe((event) => {
         this.currentUrl.set(event.urlAfterRedirects);
-        this.closeTransientNavigation();
+        const openGroup = this.mainNavItems.find((item) => item.id === this.openNavId());
+        if (openGroup && !this.isNavActive(openGroup)) this.closeNavFlyout();
+        this.closeMobileMenu();
       });
   }
 
@@ -377,6 +379,11 @@ export class MainNavigationComponent implements OnInit, AfterViewInit, OnDestroy
   protected toggleNavFlyout(item: AppNavNode): void {
     if (!item.children?.length) return;
     this.openNavId.update((openId) => (openId === item.id ? null : item.id));
+  }
+
+  protected handleRailLinkClick(event: MouseEvent, item: AppNavNode): void {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    this.openNavId.set(item.children?.length ? item.id : null);
   }
 
   protected closeNavFlyout(): void {
@@ -426,15 +433,13 @@ export class MainNavigationComponent implements OnInit, AfterViewInit, OnDestroy
     setTimeout(() => this.mobileMoreButtonRef?.nativeElement.focus());
   }
 
-  protected closeTransientNavigation(): void {
-    this.closeNavFlyout();
-    this.closeMobileMenu(false);
-  }
-
   protected isNavActive(item: AppNavItem): boolean {
     const url = this.currentPath();
     if (item.id === 'all-games') return url === '/games' || /^\/games\/\d+/.test(url);
-    return item.activePrefixes.some((prefix) => url === prefix || url.startsWith(`${prefix}/`));
+    return (
+      url === item.link ||
+      item.activePrefixes.some((prefix) => url === prefix || url.startsWith(`${prefix}/`))
+    );
   }
 
   protected isMobileMoreActive(): boolean {
