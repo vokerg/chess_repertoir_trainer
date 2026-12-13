@@ -3,11 +3,6 @@
   min-width: 0;
 }
 
-.position-evidence-shell {
-  --panel-gap: 0.9rem;
-  --panel-padding: 1rem;
-}
-
 .position-evidence-tabs {
   display: grid;
   grid-template-columns: repeat(4, minmax(max-content, 1fr));
@@ -57,11 +52,4 @@
 
 .position-evidence-tab-panel {
   min-width: 0;
-}
-
-/* Keep in sync with VIEWPORT_BREAKPOINTS.compactMaxPx. */
-@media (max-width: 640px) {
-  .position-evidence-shell {
-    --panel-padding: 0.85rem;
-  }
 }

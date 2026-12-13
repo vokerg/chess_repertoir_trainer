@@ -1,8 +1,6 @@
 :host {
   display: block;
   min-width: 0;
-  --panel-padding: clamp(0.9rem, 1.3vw, 1.1rem);
-  --panel-gap: 0.85rem;
 }
 
 .line-toolbar {
