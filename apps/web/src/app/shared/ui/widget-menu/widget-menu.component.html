@@ -1,5 +1,8 @@
 <details #menu class="widget-menu" (keydown)="closeOnEscape($event)">
-  <summary>Widgets <span aria-hidden="true">⌄</span></summary>
+  <summary class="widget-menu-trigger">
+    <span>Widgets</span>
+    <span class="widget-menu-chevron" aria-hidden="true"></span>
+  </summary>
   <fieldset class="widget-options">
     <legend>Show widgets</legend>
     @for (widget of widgets(); track widget.id) {

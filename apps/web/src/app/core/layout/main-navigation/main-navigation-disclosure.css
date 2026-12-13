@@ -20,10 +20,10 @@
   min-height: 40px;
   margin: 5px 5px 5px 0;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  border-radius: 9px;
+  border: 0;
+  border-radius: 0;
   padding: 0;
-  background: rgba(255, 255, 255, 0.045);
+  background: transparent;
   color: #a8bbb5;
   box-shadow: none;
   line-height: 1;
@@ -31,8 +31,6 @@
 
 .rail-nav-disclosure:hover,
 .rail-nav-disclosure[aria-expanded='true'] {
-  border-color: rgba(71, 184, 156, 0.42);
-  background: rgba(71, 184, 156, 0.13);
   color: #7bd4bd;
   transform: none;
 }
@@ -47,7 +45,6 @@
 }
 
 .rail-nav-node-active .rail-nav-disclosure {
-  border-color: rgba(71, 184, 156, 0.22);
   color: #47b89c;
 }
 
@@ -192,7 +189,6 @@
   width: 100%;
   min-height: 44px;
   margin: 2px 0;
-  border-radius: 8px;
 }
 
 .desktop-rail-collapsed .rail-nav-disclosure:focus-visible {
@@ -200,7 +196,6 @@
 }
 
 .desktop-rail-collapsed .rail-nav-disclosure:not(:hover, [aria-expanded='true']) {
-  border-color: transparent;
   background: transparent;
 }
 
