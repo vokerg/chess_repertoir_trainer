@@ -262,6 +262,7 @@ textarea:focus {
 }
 
 .compact-action {
+  border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-control);
   background: var(--ui-action);
   color: var(--ui-action-ink);
