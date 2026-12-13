@@ -5,29 +5,44 @@
   position: relative;
   color: var(--ui-text);
 }
-summary {
-  display: flex;
+.widget-menu-trigger {
+  display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
+  justify-content: center;
+  gap: 0.5rem;
   cursor: pointer;
   list-style: none;
-  padding: 0.5rem 0.75rem;
+  min-height: 36px;
+  box-sizing: border-box;
+  padding: 0.5rem 0.8rem;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-control);
   background: var(--ui-surface);
   font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
 }
-summary::-webkit-details-marker {
+.widget-menu-trigger::-webkit-details-marker {
   display: none;
 }
-summary:hover,
+.widget-menu-trigger:hover,
 .widget-menu[open] summary {
   background: var(--ui-surface-muted);
 }
-summary:focus-visible,
+.widget-menu-trigger:focus-visible,
 input:focus-visible {
   outline: 3px solid var(--ui-focus-outline);
   outline-offset: 3px;
+}
+.widget-menu-chevron {
+  width: 0.35rem;
+  height: 0.35rem;
+  margin-top: -0.18rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  opacity: 0.7;
 }
 .widget-options {
   position: absolute;
