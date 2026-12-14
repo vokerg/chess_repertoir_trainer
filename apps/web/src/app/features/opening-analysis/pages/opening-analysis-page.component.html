@@ -55,7 +55,7 @@
       @if (gamesVisible()) {
         <app-position-game-moves-panel
           title="Next moves from your games"
-          subtitle="Continue from this exact position using your indexed evidence."
+          subtitle=""
           [analysis]="store.analysis()"
           [loading]="store.loading()"
           [error]="store.error()"
@@ -70,7 +70,20 @@
           (resetFilters)="store.resetFilters()"
           (refresh)="store.refresh()"
           (moveSelected)="store.playNextMove($event)"
-        />
+        >
+          <div positionGameCoverage aria-live="polite">
+            @if (!store.loading() && !store.error()) {
+              @if (store.analysis()?.coverage; as coverage) {
+                <p class="opening-game-coverage">
+                  {{ coverage.gamesInPosition }} of {{ coverage.matchingGames }} matching games reach this position.
+                  @if (coverage.gamesWithoutIndexedMoves) {
+                    {{ coverage.gamesWithoutIndexedMoves }} have no indexed moves yet.
+                  }
+                </p>
+              }
+            }
+          </div>
+        </app-position-game-moves-panel>
       }
     </div>
 

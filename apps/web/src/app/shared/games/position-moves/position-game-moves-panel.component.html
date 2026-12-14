@@ -2,7 +2,9 @@
   <div class="position-games-header">
     <div>
       <h3 class="workbench-panel-title">{{ title() }}</h3>
-      <p class="workbench-panel-subtitle">{{ subtitle() }}</p>
+      @if (subtitle()) {
+        <p class="workbench-panel-subtitle">{{ subtitle() }}</p>
+      }
     </div>
     <button type="button" class="compact-action secondary" (click)="refresh.emit()" [disabled]="loading()">Refresh</button>
   </div>
@@ -39,6 +41,8 @@
       />
     }
   </section>
+
+  <ng-content select="[positionGameCoverage]" />
 
   @if (error(); as message) {
     <p class="status-error">{{ message }}</p>

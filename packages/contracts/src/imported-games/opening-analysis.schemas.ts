@@ -37,7 +37,8 @@ export const openingAnalysisAppliedFiltersSchema = importedGameAppliedFiltersSch
   fen: z.string().min(1),
   normalizedFen: z.string().min(1),
   openingNameExact: z.string().min(1).optional(),
-  rated: z.boolean(),
+  rated: z.boolean().optional(),
+  includeUnrated: z.boolean().optional(),
   from: z.iso.datetime({ offset: true }).optional(),
   to: z.iso.datetime({ offset: true }).optional(),
 });
@@ -70,6 +71,11 @@ export const openingAnalysisCoreResponseSchema = z.object({
   ratedOnly: z.boolean(),
   occurrences: z.number().int().nonnegative(),
   games: openingAnalysisWdlSchema,
+  coverage: z.object({
+    matchingGames: z.number().int().nonnegative(),
+    gamesWithoutIndexedMoves: z.number().int().nonnegative(),
+    gamesInPosition: z.number().int().nonnegative(),
+  }).optional(),
   nextMoves: z.array(openingAnalysisNextMoveSchema),
   appliedFilters: openingAnalysisAppliedFiltersSchema,
 });

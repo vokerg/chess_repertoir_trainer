@@ -48,7 +48,6 @@ function toOpeningAnalysisAppliedFilters(
   const { from, to, ...rest } = filters;
   return {
     ...rest,
-    rated: filters.rated ?? true,
     ...(from ? { from: from.toISOString() } : {}),
     ...(to ? { to: to.toISOString() } : {}),
   };
