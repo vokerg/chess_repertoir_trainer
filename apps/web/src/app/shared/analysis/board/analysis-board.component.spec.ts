@@ -49,6 +49,21 @@ describe('AnalysisBoardComponent', () => {
     ]);
   });
 
+  it('keeps the eval bar white and black in either color scheme', () => {
+    fixture.detectChanges();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const track = root.querySelector<HTMLElement>('.eval-bar-modern')!;
+    const blackFill = root.querySelector<HTMLElement>('.eval-black-modern')!;
+
+    for (const scheme of ['light', 'dark']) {
+      root.style.colorScheme = scheme;
+      const whiteColor = getComputedStyle(track).backgroundColor;
+      expect(whiteColor).withContext(scheme).toBe('rgb(255, 255, 255)');
+      expect(getComputedStyle(blackFill).backgroundColor).withContext(scheme).toBe('rgb(23, 35, 33)');
+    }
+  });
+
   it('hides all engine UI while preserving caller-provided arrows', () => {
     const callerArrow = { from: 'a2', to: 'a4', brush: 'blue' };
     fixture.componentRef.setInput('arrows', [callerArrow]);

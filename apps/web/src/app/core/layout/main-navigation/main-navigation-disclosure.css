@@ -13,6 +13,17 @@
   scrollbar-gutter: stable;
 }
 
+.desktop-rail:not(.desktop-rail-collapsed) .rail-nav-node-open {
+  background: var(--ui-chrome-raised);
+  box-shadow: none;
+}
+
+.desktop-rail:not(.desktop-rail-collapsed) .rail-nav-node-active.rail-nav-node-open .rail-nav-icon {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ui-action);
+}
+
 .rail-nav-disclosure {
   appearance: none;
   display: grid;
@@ -97,8 +108,7 @@
   display: grid;
   gap: 0.14rem;
   margin: 0 0.38rem 0.28rem 1.52rem;
-  border-left: 1px solid rgba(123, 212, 189, 0.22);
-  padding: 0.08rem 0 0.08rem 0.72rem;
+  padding-block: 0.08rem;
 }
 
 .rail-inline-item {
@@ -142,9 +152,6 @@
   width: 26px;
   height: 26px;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.035);
   color: #82a39a;
 }
 

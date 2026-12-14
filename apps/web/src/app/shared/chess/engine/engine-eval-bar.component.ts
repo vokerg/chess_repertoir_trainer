@@ -36,7 +36,8 @@ type DisplayedEval =
         overflow: hidden;
         border: 1px solid var(--ui-border-strong);
         border-radius: 999px;
-        background: var(--ui-surface);
+        /* The track represents White in either app theme. */
+        background: #fff;
         box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
       }
 
@@ -65,7 +66,7 @@ type DisplayedEval =
         padding: 0.35rem 0.12rem;
         border: 1px solid rgba(255, 255, 255, 0.22);
         border-radius: 999px;
-        background: color-mix(in srgb, var(--ui-chrome) 82%, transparent);
+        background: var(--ui-chrome);
         color: var(--ui-text-inverse);
         box-shadow: var(--ui-shadow-soft);
         font-family: var(--ui-font-family-mono);
