@@ -104,6 +104,27 @@ describe('OpeningAnalysisStore', () => {
     expect(api.getPerformance).toHaveBeenCalledTimes(2);
   });
 
+  it('requests all ratings consistently and asks for coverage only on the core request', async () => {
+    await store.refresh();
+
+    const coreQuery = new URLSearchParams(api.getAnalysis.calls.mostRecent().args[0]);
+    expect(coreQuery.get('userColor')).toBe('WHITE');
+    expect(coreQuery.get('speedCategory')).toBe('blitz,rapid');
+    expect(coreQuery.get('includeUnrated')).toBe('true');
+    expect(coreQuery.has('rated')).toBeFalse();
+    expect(coreQuery.get('includeCoverage')).toBe('true');
+
+    const performanceQuery = new URLSearchParams(api.getPerformance.calls.mostRecent().args[0]);
+    expect(performanceQuery.get('includeUnrated')).toBe('true');
+    expect(performanceQuery.has('includeCoverage')).toBeFalse();
+
+    store.setFilters({ ...store.filters(), rated: 'false' });
+    await store.refresh();
+    const casualQuery = new URLSearchParams(api.getAnalysis.calls.mostRecent().args[0]);
+    expect(casualQuery.get('rated')).toBe('false');
+    expect(casualQuery.has('includeUnrated')).toBeFalse();
+  });
+
   it('does not start a duplicate performance request while one is already running', async () => {
     const pendingPerformance = deferred<OpeningAnalysisPerformanceResponse>();
     api.getPerformance.and.returnValue(pendingPerformance.observable);

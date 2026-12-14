@@ -86,7 +86,7 @@ export class OpeningAnalysisPageComponent implements OnInit {
     return opening.eco ? `${opening.eco} · ${opening.name}` : opening.name;
   });
   protected readonly headerStats = computed<readonly PageHeaderStat[]>(() => [
-    { id: 'games', label: 'Games', value: this.store.wdl().total },
+    { id: 'games', label: 'Games in position', value: this.store.analysis()?.coverage?.gamesInPosition ?? this.store.wdl().total },
     { id: 'score', label: 'Score', value: this.scoreLabel(this.store.wdl()) },
     { id: 'wdl', label: 'WDL', value: wdlLabel(this.store.wdl()) },
   ]);

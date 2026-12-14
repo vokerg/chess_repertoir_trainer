@@ -27,8 +27,10 @@
   gap: 1rem;
 }
 
-.opening-primary-evidence {
-  min-width: 0;
+.opening-game-coverage {
+  margin: 0;
+  color: var(--ui-text-muted);
+  font-size: 0.875rem;
 }
 
 /* Keep in sync with VIEWPORT_BREAKPOINTS.compactMaxPx. */

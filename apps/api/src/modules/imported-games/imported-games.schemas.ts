@@ -68,6 +68,8 @@ export type ImportedGameSummaryQuery = Omit<z.infer<typeof importedGameSearchQue
 export const openingAnalysisQuerySchema = importedGameSearchQuerySchema.extend({
   fen: z.string().min(1).default('startpos'),
   openingNameExact: z.string().min(1).optional(),
+  includeUnrated: boolParam,
+  includeCoverage: boolParam,
 });
 
 export const openingAnalysisTopGamesQuerySchema = openingAnalysisQuerySchema.extend({
@@ -76,6 +78,10 @@ export const openingAnalysisTopGamesQuerySchema = openingAnalysisQuerySchema.ext
 
 export type ImportedGameSearchQuery = z.infer<typeof importedGameSearchQuerySchema>;
 export type OpeningAnalysisQuery = z.infer<typeof openingAnalysisQuerySchema>;
+export function applyOpeningAnalysisRatedDefault(query: OpeningAnalysisQuery): OpeningAnalysisQuery {
+  return { ...query, rated: query.rated ?? (query.includeUnrated ? undefined : true) };
+}
+
 export type OpeningAnalysisTopGamesQuery = z.infer<typeof openingAnalysisTopGamesQuerySchema>;
 
 export function normalizeImportedGameSearchQuery(query: ImportedGameSearchWireQuery): ImportedGameSearchQuery {

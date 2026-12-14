@@ -1,8 +1,9 @@
 import { Chess } from 'chess.js';
 import { PositionAnalysisService } from '../analysis/position-analysis.service';
 import { OpeningLookupService, OpeningMatch } from '../../services/opening-book/openingLookupService';
-import { OpeningAnalysisQuery } from './imported-games.schemas';
+import { applyOpeningAnalysisRatedDefault, type OpeningAnalysisQuery } from './imported-games.schemas';
 import {
+  countOpeningGameCoverage,
   findOpeningCoreSummary,
   findOpeningNextMoves,
   findOpeningPerformanceGames,
@@ -64,6 +65,12 @@ export interface OpeningAnalysisGame {
   nextMoveSan: string | null;
 }
 
+interface OpeningAnalysisGameCoverage {
+  matchingGames: number;
+  gamesWithoutIndexedMoves: number;
+  gamesInPosition: number;
+}
+
 export interface OpeningAnalysisCoreResponse {
   fen: string;
   normalizedFen: string;
@@ -73,6 +80,7 @@ export interface OpeningAnalysisCoreResponse {
   ratedOnly: boolean;
   occurrences: number;
   games: OpeningAnalysisWdl;
+  coverage?: OpeningAnalysisGameCoverage;
   nextMoves: OpeningAnalysisNextMove[];
   appliedFilters: ReturnType<typeof toAppliedFilters>;
 }
@@ -178,15 +186,12 @@ function scoreDelta(score: number | null, baseline: number | null): number | nul
 }
 
 function toAppliedFilters(query: OpeningAnalysisQuery, normalizedFen: string) {
+  const { includeCoverage: _includeCoverage, ...filters } = query;
   return {
-    ...query,
+    ...filters,
     fen: query.fen,
     normalizedFen,
   };
-}
-
-function effectiveQuery(query: OpeningAnalysisQuery): OpeningAnalysisQuery {
-  return { ...query, rated: query.rated ?? true };
 }
 
 async function resolvePosition(query: OpeningAnalysisQuery, logger?: TimingLogger) {
@@ -260,16 +265,20 @@ export const OpeningAnalysisService = {
   getPosition: async (userId: number, query: OpeningAnalysisQuery, logger?: TimingLogger): Promise<OpeningAnalysisCoreResponse> => {
     const total = timingProbe(logger, 'opening-analysis.core.total');
     const resolved = await resolvePosition(query, logger);
-    const currentQuery = effectiveQuery(query);
+    const currentQuery = applyOpeningAnalysisRatedDefault(query);
+    const coverageRequest = query.includeCoverage ? countOpeningGameCoverage(userId, currentQuery) : undefined;
     if (!resolved.position) {
       const response = emptyCore(currentQuery, resolved.fen, resolved.normalizedFen, resolved.bookOpening);
+      const counts = await coverageRequest;
+      if (counts) response.coverage = { ...counts, gamesInPosition: 0 };
       total.finish({ responseBytes: responseSize(response) });
       return response;
     }
 
-    const [summary, moves] = await Promise.all([
+    const [summary, moves, counts] = await Promise.all([
       findOpeningCoreSummary(userId, currentQuery, resolved.position.id),
       findOpeningNextMoves(userId, currentQuery, resolved.position.id),
+      coverageRequest,
     ]);
     total.mark('core_summary_next_moves_queries');
 
@@ -341,6 +350,12 @@ export const OpeningAnalysisService = {
       ratedOnly: currentQuery.rated === true,
       occurrences: summary.occurrences,
       games: positionWdl,
+      ...(counts && {
+        coverage: {
+          ...counts,
+          gamesInPosition: summary.gameResults.reduce((total, result) => total + result._count._all, 0),
+        },
+      }),
       nextMoves,
       appliedFilters: toAppliedFilters(currentQuery, resolved.normalizedFen),
     };
@@ -351,7 +366,7 @@ export const OpeningAnalysisService = {
   getPerformance: async (userId: number, query: OpeningAnalysisQuery, logger?: TimingLogger): Promise<OpeningAnalysisPerformanceResponse> => {
     const total = timingProbe(logger, 'opening-analysis.performance.total');
     const resolved = await resolvePosition(query, logger);
-    const currentQuery = effectiveQuery(query);
+    const currentQuery = applyOpeningAnalysisRatedDefault(query);
     const rows = resolved.position
       ? await findOpeningPerformanceGames(userId, currentQuery, resolved.position.id)
       : [];
@@ -369,7 +384,7 @@ export const OpeningAnalysisService = {
   getTopGames: async (userId: number, query: OpeningAnalysisQuery, limit: number, logger?: TimingLogger): Promise<OpeningAnalysisTopGamesResponse> => {
     const total = timingProbe(logger, 'opening-analysis.top-games.total');
     const resolved = await resolvePosition(query, logger);
-    const currentQuery = effectiveQuery(query);
+    const currentQuery = applyOpeningAnalysisRatedDefault(query);
     const rows = resolved.position
       ? await findOpeningTopGames(userId, currentQuery, resolved.position.id, limit)
       : [];
@@ -386,7 +401,7 @@ export const OpeningAnalysisService = {
   },
 
   getPositionLegacy: async (userId: number, query: OpeningAnalysisQuery, logger?: TimingLogger): Promise<OpeningAnalysisLegacyResponse> => {
-    const currentQuery = effectiveQuery(query);
+    const currentQuery = applyOpeningAnalysisRatedDefault(query);
     const core = await OpeningAnalysisService.getPosition(userId, query, logger);
     const [performance, topGames, positionAnalysis] = await Promise.all([
       OpeningAnalysisService.getPerformance(userId, currentQuery, logger),

@@ -97,6 +97,15 @@ export async function findOpeningPositionByNormalizedFen(normalizedFen: string):
   return position ? { id: position.id, normalizedFen: normalizedFenFromPosition(position, normalizedFen) } : null;
 }
 
+export async function countOpeningGameCoverage(userId: number, query: OpeningAnalysisQuery) {
+  const where = filteredGameWhere(userId, query);
+  const [matchingGames, gamesWithoutIndexedMoves] = await Promise.all([
+    prisma.importedGame.count({ where }),
+    prisma.importedGame.count({ where: { ...where, plies: { none: {} } } }),
+  ]);
+  return { matchingGames, gamesWithoutIndexedMoves };
+}
+
 export async function findOpeningCoreSummary(userId: number, query: OpeningAnalysisQuery, positionId: number): Promise<OpeningCoreSummaryRow> {
   const [occurrences, gameResults] = await Promise.all([
     prisma.importedGamePly.count({

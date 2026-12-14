@@ -26,6 +26,10 @@ SQL/Prisma handles set reduction where it is the right layer:
 
 TypeScript still handles DTO shaping, SAN and `fenAfter` formatting, final next-move sorting, and the performance tag bucket taxonomy.
 
+When the browser requests `includeCoverage=true` on the core endpoint, the response also includes three distinct-game counts: `matchingGames` applies the game filters across imported games, `gamesWithoutIndexedMoves` counts matching games without stored plies, and `gamesInPosition` counts matching games with a stored ply at the selected position, including games without a known result. WDL still uses games with a known result. Games Explorer can submit indexing for imported games with no indexed moves.
+
+Opening Analysis defaults to White and includes rated and casual games. Its requests send `includeUnrated=true` while the rated filter is unset. An explicit `rated=true` or `rated=false` takes precedence. Existing callers that omit both parameters retain the rated-only default.
+
 ## Frontend Loading
 
 The opening explorer starts the core request first and uses it to render board context, WDL, and next moves. Core, performance, and top games remain separate requests because they serve independent panels and query shapes. Performance and top games load through separate store commands with separate loading/error state and request sequence guards. Stale responses from older positions are ignored.

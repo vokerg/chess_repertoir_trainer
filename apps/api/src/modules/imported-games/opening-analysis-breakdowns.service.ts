@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js';
-import { OpeningAnalysisQuery } from './imported-games.schemas';
+import { applyOpeningAnalysisRatedDefault, type OpeningAnalysisQuery } from './imported-games.schemas';
 import { findOpeningPositionByNormalizedFen } from './opening-analysis.repository.prisma';
 import { findOpeningAnalysisOpeningBreakdown } from './opening-analysis-breakdowns.repository.prisma';
 
@@ -28,16 +28,12 @@ function boardFen(fen: string): string {
   return fen === 'startpos' ? new Chess().fen() : new Chess(fen).fen();
 }
 
-function effectiveQuery(query: OpeningAnalysisQuery): OpeningAnalysisQuery {
-  return { ...query, rated: query.rated ?? true };
-}
-
 export const OpeningAnalysisBreakdownsService = {
   getBreakdowns: async (userId: number, query: OpeningAnalysisQuery, logger?: TimingLogger) => {
     const startedAt = performance.now();
     const fen = boardFen(query.fen);
     const normalizedFen = normalizeFenForExplorer(fen);
-    const currentQuery = effectiveQuery(query);
+    const currentQuery = applyOpeningAnalysisRatedDefault(query);
     const position = await findOpeningPositionByNormalizedFen(normalizedFen);
     const rows = position
       ? await findOpeningAnalysisOpeningBreakdown(userId, currentQuery, position.id)

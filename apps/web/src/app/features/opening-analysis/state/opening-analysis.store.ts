@@ -22,6 +22,16 @@ import {
 import { EngineAnalysis } from '../../../shared/chess/engine/stockfish-analysis.service';
 import type { OpeningEvidenceTab } from '../opening-analysis.models';
 
+function openingPageDefaultFilters(): GameFilters {
+  return { ...defaultOpeningFilters(), rated: '' };
+}
+
+function buildPageQuery(fen: string, filters: GameFilters): string {
+  const params = new URLSearchParams(buildOpeningAnalysisQuery(fen, filters));
+  if (!filters.rated) params.set('includeUnrated', 'true');
+  return `?${params.toString()}`;
+}
+
 const EMPTY_WDL: OpeningWdl = { total: 0, wins: 0, draws: 0, losses: 0, scorePct: null };
 const EMPTY_ENGINE: EngineAnalysis = {
   fen: '',
@@ -45,7 +55,7 @@ export class OpeningAnalysisStore implements OnDestroy {
   private readonly positionAnalysis = inject(PositionAnalysisCacheService);
 
   readonly facets = signal<ImportedGameFacetsResponse>(emptyImportedGameFacets());
-  readonly filters = signal<GameFilters>(defaultOpeningFilters());
+  readonly filters = signal<GameFilters>(openingPageDefaultFilters());
   readonly analysis = signal<OpeningAnalysisResponse | null>(null);
   readonly performance = signal<OpeningPositionPerformance | null>(null);
   readonly topGames = signal<OpeningAnalysisGame[]>([]);
@@ -105,7 +115,7 @@ export class OpeningAnalysisStore implements OnDestroy {
       this.topGamesLoading.set(false);
     }
 
-    const query = buildOpeningAnalysisQuery(this.currentFen(), this.filters());
+    const query = buildPageQuery(this.currentFen(), this.filters());
     if (tab === 'performance' && !this.performance() && !this.performanceLoading()) {
       void this.refreshPerformance(query);
     }
@@ -116,7 +126,7 @@ export class OpeningAnalysisStore implements OnDestroy {
 
   async refresh(): Promise<void> {
     const requestId = ++this.refreshRequestSeq;
-    const query = buildOpeningAnalysisQuery(this.currentFen(), this.filters());
+    const query = buildPageQuery(this.currentFen(), this.filters());
     this.performanceRequestSeq += 1;
     this.topGamesRequestSeq += 1;
     this.performanceLoading.set(false);
@@ -130,7 +140,7 @@ export class OpeningAnalysisStore implements OnDestroy {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const analysis = await firstValueFrom(this.api.getAnalysis(query));
+      const analysis = await firstValueFrom(this.api.getAnalysis(`${query}&includeCoverage=true`));
       if (requestId !== this.refreshRequestSeq) return;
       this.analysis.set(analysis);
       this.loading.set(false);
@@ -200,7 +210,7 @@ export class OpeningAnalysisStore implements OnDestroy {
   }
 
   resetFilters(): void {
-    this.filters.set(defaultOpeningFilters());
+    this.filters.set(openingPageDefaultFilters());
     this.resetBoard();
   }
 
