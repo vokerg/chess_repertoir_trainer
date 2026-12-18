@@ -33,6 +33,8 @@ export interface PrismaLifecycle {
 
 export interface BuildAppOptions {
   logger?: FastifyServerOptions['logger'];
+  pluginTimeout?: number;
+  serveSwaggerUi?: boolean;
   corsOrigin?: string;
   authConfig?: AuthConfig;
   adminAuthConfig?: AdminAuthConfig;
@@ -48,7 +50,10 @@ export async function buildApp(options: BuildAppOptions = {}) {
   const adminAuthConfig = options.adminAuthConfig ?? loadAdminAuthConfig(authConfig);
   validateAdminAuthConfig(authConfig, adminAuthConfig);
 
-  const app = Fastify({ logger: options.logger ?? false });
+  const app = Fastify({
+    logger: options.logger ?? false,
+    ...(options.pluginTimeout !== undefined ? { pluginTimeout: options.pluginTimeout } : {}),
+  });
 
   try {
     app.setValidatorCompiler(validatorCompiler);
@@ -102,13 +107,15 @@ export async function buildApp(options: BuildAppOptions = {}) {
       onboarding: { commandService: options.onboardingCommandService },
     });
 
-    await app.register(swaggerUi, {
-      routePrefix: '/api/docs',
-      uiConfig: {
-        docExpansion: 'list',
-        deepLinking: true,
-      },
-    });
+    if (options.serveSwaggerUi !== false) {
+      await app.register(swaggerUi, {
+        routePrefix: '/api/docs',
+        uiConfig: {
+          docExpansion: 'list',
+          deepLinking: true,
+        },
+      });
+    }
     app.get(
       '/api/docs/openapi.json',
       {

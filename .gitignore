@@ -51,3 +51,10 @@ apps/api/prisma/generated/
 
 # Keep data folder, but do not commit local DB files
 data/*.db
+
+# Cloudflare build output and local Worker environment
+.cloudflare/
+.dev.vars
+.dev.vars.*
+
+.wrangler/
