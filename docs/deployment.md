@@ -14,6 +14,8 @@ The native Expo client is built from `apps/mobile` and connects to the same depl
 
 The Render/Vercel path does not require Docker, Kubernetes, Helm, Terraform, or deployment from CI.
 
+The [Cloudflare HTTP API trial](../deploy/cloudflare-api/README.md) is a separately gated deployment for synthetic API validation.
+
 ## Prerequisites
 
 Use Node 22.13 and npm 10+ locally and in build environments that compile the complete workspace.
