@@ -12,7 +12,14 @@ if (startupEnv.CHESS_API_LOCAL_SYNTHETIC !== 'true' && startupEnv.AUTH_MODE !== 
   throw new Error('Public API trial requires Clerk');
 }
 const {buildApp} = await import('../../apps/api/src/app.ts');
-const app = await buildApp({logger: false, pluginTimeout: 0, serveSwaggerUi: false,
+// Retain only the redacted verification failure code for trial diagnosis.
+const logger = {level: 'warn', stream: {write(line) {
+  const entry = JSON.parse(line);
+  if (entry.msg === 'Request authentication failed during JWT verification' && typeof entry.reason === 'string') {
+    console.warn('Trial JWT verification failure', entry.reason);
+  }
+}}};
+const app = await buildApp({logger, pluginTimeout: 0, serveSwaggerUi: false,
   prisma: {$disconnect: async () => {}}});
 await app.ready();
 const handler = httpServerHandler(app.server);
