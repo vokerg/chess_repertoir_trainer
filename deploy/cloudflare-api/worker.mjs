@@ -3,13 +3,14 @@ import {timingSafeEqual} from 'node:crypto';
 import {z} from 'zod';
 import {env as startupEnv} from 'cloudflare:workers';
 import {withPrisma} from './prisma-bridge.mjs';
+import {handleOnEdge, isEdgeRead} from './production-routes.mjs';
 
 // Fastify builds its route lookup functions during Worker startup, where
 // Cloudflare permits static application initialization. Zod must use its
 // interpreter when parsing request data after that phase.
 z.config({jitless: true});
 if (startupEnv.CHESS_API_LOCAL_SYNTHETIC !== 'true' && startupEnv.AUTH_MODE !== 'clerk') {
-  throw new Error('Public API trial requires Clerk');
+  throw new Error('Public API requires Clerk');
 }
 const {buildApp} = await import('../../apps/api/src/app.ts');
 // Retain only the redacted verification failure code for trial diagnosis.
@@ -36,9 +37,32 @@ function response(status, error) {
   return Response.json({error}, {status, headers: {'cache-control': 'private, no-store'}});
 }
 
+// The existing Render origin is a fixed fallback. Forward each request once;
+// do not retry mutations after an uncertain result.
+async function renderFallback(request) {
+  const url = new URL(request.url);
+  const target = new URL('https://chess-repertoir-trainer.onrender.com');
+  target.pathname = url.pathname;
+  target.search = url.search;
+  const headers = new Headers(request.headers);
+  headers.delete('host');
+  headers.delete('x-chess-trial-token');
+  const response = await fetch(new Request(target, request), {headers, redirect: 'manual'});
+  const output = new Response(response.body, response);
+  output.headers.set('cache-control', 'private, no-store');
+  output.headers.set('x-chess-api-origin', 'render');
+  return output;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const production = env.CHESS_API_PRODUCTION === 'true';
+    if (production && env.AUTH_MODE !== 'clerk') return response(503, 'API configuration unavailable');
+    if (production && !handleOnEdge(request)) {
+      if (!url.pathname.startsWith('/api/')) return response(404, 'Not found');
+      return renderFallback(request);
+    }
     const local = env.CHESS_API_LOCAL_SYNTHETIC === 'true' &&
       ['localhost', '127.0.0.1'].includes(url.hostname);
     const cloudSynthetic = env.CHESS_API_CLOUD_SYNTHETIC === 'true' &&
@@ -51,14 +75,14 @@ export default {
         headers: {'cache-control': 'no-store'},
       });
     }
-    if (!authorized(request, env.CHESS_API_TRIAL_TOKEN)) return response(404, 'Not found');
+    if (!production && !authorized(request, env.CHESS_API_TRIAL_TOKEN)) return response(404, 'Not found');
     if (!local && env.AUTH_MODE !== 'clerk') return response(503, 'Trial configuration unavailable');
-    const baselineRoute = request.method === 'GET' && ['/health', '/api/courses'].includes(url.pathname);
+    const baselineRoute = isEdgeRead(request.method, url.pathname);
     const syntheticCourseRoute = cloudSynthetic && (
       (request.method === 'POST' && url.pathname === '/api/courses') ||
       (['GET', 'DELETE'].includes(request.method) && /^\/api\/courses\/\d+$/.test(url.pathname))
     );
-    if (!local && !baselineRoute && !syntheticCourseRoute) return response(404, 'Not found');
+    if (!production && !local && !baselineRoute && !syntheticCourseRoute) return response(404, 'Not found');
     try {
       const headers = new Headers(request.headers);
       headers.delete('x-chess-trial-token');
@@ -68,10 +92,11 @@ export default {
       });
       const output = new Response(result.body, result);
       output.headers.set('cache-control', 'private, no-store');
+      if (production) output.headers.set('x-chess-api-origin', 'cloudflare');
       return output;
     } catch (error) {
-      console.error('Chess API trial failed', local && error instanceof Error ? `${error.name}: ${error.message}` : error instanceof Error ? error.name : 'UnknownError');
-      return response(502, 'API trial failed');
+      console.error('Chess API request failed', local && error instanceof Error ? `${error.name}: ${error.message}` : error instanceof Error ? error.name : 'UnknownError');
+      return response(502, 'API request failed');
     }
   },
 };
