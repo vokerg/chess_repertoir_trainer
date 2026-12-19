@@ -1,7 +1,8 @@
 // Initially move the bounded Home, authentication and course reads. The existing
 // API continues to handle other operations until their Worker acceptance passes.
+// The production library catalog exceeded the hosted acceptance and stays on Render.
 const paths = new Set([
-  '/health', '/api/me', '/api/me/accounts', '/api/library/catalog',
+  '/health', '/api/me', '/api/me/accounts',
   '/api/imported-games', '/api/imported-games/facets', '/api/me/activity/today',
   '/api/me/activity/preferences', '/api/courses',
 ]);
