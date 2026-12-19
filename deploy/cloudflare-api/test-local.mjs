@@ -4,6 +4,17 @@ import {createServer} from 'node:http';
 import {once} from 'node:events';
 import {generateKeyPair, exportJWK, SignJWT} from 'jose';
 import assert from 'node:assert/strict';
+import {handleOnEdge} from './production-routes.mjs';
+
+const edgeRoute = (path, method, headers = {}) => handleOnEdge(new Request(`https://test.invalid${path}`, {method, headers}));
+assert.equal(edgeRoute('/api/me', 'GET'), true);
+assert.equal(edgeRoute('/api/me/accounts/42/performance-stats', 'GET'), true);
+assert.equal(edgeRoute('/api/me/activity/today', 'OPTIONS', {'access-control-request-method': 'GET'}), true);
+assert.equal(edgeRoute('/api/courses', 'POST'), false);
+assert.equal(edgeRoute('/api/courses/42', 'DELETE'), false);
+assert.equal(edgeRoute('/api/me/activity/preferences', 'OPTIONS', {'access-control-request-method': 'PATCH'}), false);
+assert.equal(edgeRoute('/api/admin', 'GET'), false);
+assert.equal(edgeRoute('/mcp', 'GET'), false);
 
 const databaseUrl = process.env.CHESS_TRIAL_DATABASE_URL;
 if (!databaseUrl) throw new Error('Set CHESS_TRIAL_DATABASE_URL to the disposable local PostgreSQL database');
@@ -71,6 +82,9 @@ try {
   assert.equal(own.id,course.id);
   assert.ok(foreign);
   await request('owner lists courses','/api/courses',200,firstToken);
+  for (const route of ['/api/me', '/api/me/accounts', '/api/library/catalog', '/api/imported-games?sort=endedAtDesc&limit=6', '/api/imported-games/facets', '/api/me/activity/today', '/api/me/activity/preferences']) {
+    await request(`home read ${route}`, route, 200, firstToken);
+  }
   await request('delete course',`/api/courses/${course.id}`,204,firstToken,{method:'DELETE'});
   await request('deleted course absent',`/api/courses/${course.id}`,404,firstToken);
 } finally { await mf.dispose(); await new Promise(resolve=>server.close(resolve)); }

@@ -7,7 +7,7 @@ export default defineConfig({
     name: 'chess-http-api-trial',
     entrypoint: './dist/worker.mjs',
     compatibilityDate: '2026-12-18',
-    compatibilityFlags: ['nodejs_compat'],
+    compatibilityFlags: ['nodejs_compat', 'global_fetch_strictly_public'],
     workersDev: true,
     previewUrls: false,
     observability: {enabled: false},

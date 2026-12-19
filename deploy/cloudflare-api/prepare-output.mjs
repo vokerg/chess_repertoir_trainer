@@ -5,8 +5,10 @@ import {loadAndParseConfig} from '@cloudflare/config';
 import {cleanBuildOutputDir, getWorkerBundleDir, readBuildOutput, writeRootConfig, writeWorkerConfig} from '@cloudflare/build-output-utils';
 
 const root = dirname(fileURLToPath(import.meta.url));
-const buildContext = {isPreview: false, mode: 'staging'};
-const {config} = await loadAndParseConfig(resolve(root,'cloudflare.config.ts'), buildContext);
+const production = process.argv[2] === 'production';
+const buildContext = {isPreview: false, mode: production ? 'production' : 'staging'};
+const configFile = production ? 'cloudflare.production.config.ts' : 'cloudflare.config.ts';
+const {config} = await loadAndParseConfig(resolve(root, configFile), buildContext);
 if (!config.worker) throw new Error('Worker config unavailable');
 await cleanBuildOutputDir(root);
 const bundle = getWorkerBundleDir(root);
