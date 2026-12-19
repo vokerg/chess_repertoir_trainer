@@ -77,7 +77,8 @@ export default {
     }
     if (!production && !authorized(request, env.CHESS_API_TRIAL_TOKEN)) return response(404, 'Not found');
     if (!local && env.AUTH_MODE !== 'clerk') return response(503, 'Trial configuration unavailable');
-    const baselineRoute = isEdgeRead(request.method, url.pathname);
+    const baselineRoute = isEdgeRead(request.method, url.pathname) ||
+      (cloudSynthetic && request.method === 'GET' && url.pathname === '/api/library/catalog');
     const syntheticCourseRoute = cloudSynthetic && (
       (request.method === 'POST' && url.pathname === '/api/courses') ||
       (['GET', 'DELETE'].includes(request.method) && /^\/api\/courses\/\d+$/.test(url.pathname))

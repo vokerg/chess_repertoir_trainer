@@ -14,6 +14,7 @@ assert.equal(edgeRoute('/api/courses', 'POST'), false);
 assert.equal(edgeRoute('/api/courses/42', 'DELETE'), false);
 assert.equal(edgeRoute('/api/me/activity/preferences', 'OPTIONS', {'access-control-request-method': 'PATCH'}), false);
 assert.equal(edgeRoute('/api/admin', 'GET'), false);
+assert.equal(edgeRoute('/api/library/catalog', 'GET'), false);
 assert.equal(edgeRoute('/mcp', 'GET'), false);
 
 const databaseUrl = process.env.CHESS_TRIAL_DATABASE_URL;
