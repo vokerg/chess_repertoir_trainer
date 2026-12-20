@@ -1,6 +1,6 @@
 import { Chess, type Square } from 'chess.js';
 import { z } from 'zod';
-import type { CloudEvaluationResponse } from '@chess-trainer/contracts/lab';
+import type { CloudEvaluationResponse } from '@chess-trainer/contracts/analysis';
 import {
   normalizeFenForPosition,
   UCI_MOVE_RE,
@@ -8,6 +8,7 @@ import {
 } from 'chess-domain';
 
 const lichessCloudPayloadSchema = z.object({
+  fen: z.string().min(1),
   depth: z.number().int().nonnegative(),
   knodes: z.number().int().nonnegative(),
   pvs: z.array(z.object({
@@ -147,6 +148,16 @@ export function createLichessCloudEvaluationClient(
             throw new LichessCloudEvaluationError('Lichess Cloud Eval returned an unexpected response.');
           }
 
+          let returnedPosition: string;
+          try {
+            returnedPosition = parseCloudEvaluationFen(parsed.data.fen).normalizedFen;
+          } catch {
+            throw new LichessCloudEvaluationError('Lichess Cloud Eval returned an invalid FEN.');
+          }
+          if (returnedPosition !== normalizedFen) {
+            throw new LichessCloudEvaluationError('Lichess Cloud Eval returned a different position.');
+          }
+
           const lines: StoredEngineLine[] = [];
           for (const pv of parsed.data.pvs) {
             if (lines.length >= MAX_LINES) break;
@@ -154,7 +165,7 @@ export function createLichessCloudEvaluationClient(
             if (pv.cp !== undefined && Math.abs(pv.cp) > 32767) continue;
             if (pv.mate !== undefined && Math.abs(pv.mate) > 32767) continue;
             const pvUci = legalStandardPv(fen, pv.moves);
-            if (!pvUci) continue;
+            if (!pvUci || lines.some((line) => line.moveUci === pvUci[0])) continue;
             lines.push({
               multipv: lines.length + 1,
               depth: parsed.data.depth,

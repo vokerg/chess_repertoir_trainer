@@ -22,6 +22,12 @@ export const storedPositionAnalysisSchema = z.object({
   fromCache: z.boolean(),
 });
 
+export const positionAnalysisLookupSchema = z.object({
+  fen: z.string().min(1),
+  useLichess: z.enum(['true', 'false']).optional(),
+});
+export type PositionAnalysisLookupQuery = z.infer<typeof positionAnalysisLookupSchema>;
+
 export const positionAnalysisLookupResponseSchema = z.object({
   positionAnalysis: storedPositionAnalysisSchema.nullable(),
 });

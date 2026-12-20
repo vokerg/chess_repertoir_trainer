@@ -270,7 +270,7 @@ async function getOrCreatePositionAnalysis(
   buffer: AnalysisWriteBuffer,
 ): Promise<StoredPositionAnalysis | null> {
   throwIfAborted(options.signal);
-  const cached = await PositionAnalysisService.getStoredPositionSearch({ fen });
+  const cached = await PositionAnalysisService.getPositionAnalysis(fen);
   if (cached) return cached;
   const transient = buffer.transientPosition(fen);
   if (transient) return transient;

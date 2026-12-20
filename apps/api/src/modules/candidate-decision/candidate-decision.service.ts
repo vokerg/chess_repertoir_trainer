@@ -147,7 +147,7 @@ export class IllegalIncludedCandidateMoveError extends Error {
 }
 
 const defaultEngineProvider = {
-  get: (fen: string) => PositionAnalysisService.getStoredPositionSearch({ fen }),
+  get: (fen: string) => PositionAnalysisService.getPositionAnalysis(fen),
 };
 
 const defaultMastersProvider = {

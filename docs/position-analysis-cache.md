@@ -35,9 +35,21 @@ Repertoire Builder keeps the authenticated candidate response and its stored eng
 
 Per-game ply score loss and classification are stored separately with the existing batched `PATCH /api/imported-games/:gameId/plies/analysis` request. The game analysis run is created only after pending position-analysis saves have been flushed.
 
+## Opt-in Lichess Cloud Evaluation
+
+`PositionAnalysisService.getPositionAnalysis(fen, useLichess = false)` is the single-position lookup boundary for API and backend callers. Opening Analysis requests `useLichess=true` through the same shared Angular cache service. The awaited rich lookup exposes the same option for a future opening tree. Other callers use the default local database lookup.
+
+With opt-in enabled, the server first checks the existing persisted analysis. A complete rich result at depth 20 or higher is sufficient, regardless of provenance. Completeness requires three distinct legal first moves (or every legal move when fewer are available), consecutive MultiPV ranks, one score or mate for each, and a depth of at least 20 for each line. Browser cache reuse applies the shared chess-domain completeness check with the existing interactive depth profile. An opening lookup first reuses a complete depth-20+ in-memory result with persisted row IDs. Overlapping HTTP lookups for the same normalized position share a single request. A lower-depth or unpersisted result remains eligible for a server lookup. Terminal positions skip the upstream lookup.
+
+For absent, compact, or insufficient rich analysis, the service requests up to three lines from the same Lichess cloud client used by the Lab. A qualifying result is stored using the existing rich analysis write path and returned after persistence. Under the position write lock, complete depth-20+ opening evidence takes precedence over a deeper but incomplete row. A concurrently persisted qualifying row is reused. The browser displays usable local lines while an upgrade is pending and reuses the saved result without starting Stockfish or writing the result again. The engine widget shows the actual depth of each available variation. Lower-depth or incomplete cloud results leave the existing analysis available. The usual depth-18 interactive Stockfish fallback remains available when the returned analysis is insufficient for the browser's regular cache requirement.
+
+Definitive misses and insufficient results are remembered by normalized FEN for 90 days in a process-local cache capped at 10,000 entries. The service coalesces overlapping lookups for the same position, allows up to four pending opening lookups, and uses the provider client's serialized requests and 60-second cooldown after HTTP 429. After a miss or temporary failure, the service reads the current cache so it can also reuse analysis saved while the upstream request was pending. Temporary failures remain retryable. Saturated requests return local analysis and remain eligible for a later lookup. Restarts and capacity eviction allow earlier rechecks.
+
+Only opening positions encountered through the opted-in caller are enriched. The same canonical position and rich JSON representation are reused, with no new database fields, provenance markers, lookup-history rows, background scans, or bulk dataset imports. Existing rich rows below the threshold become eligible as they are revisited. Depth and completeness determine whether another lookup is needed. The Lab is a separate read-only diagnostic consumer of the same upstream client. The opted-in response uses `Cache-Control: private, no-store`. The lookup can write and must be routed to a write-capable API deployment (currently the existing Render fallback). The future opening tree should request cloud upgrades for positions of interest. For bulk hydration, Lichess provides an exported evaluation dataset. [Lichess Cloud Eval API](https://lichess.org/api#tag/Analysis/operation/apiCloudEval).
+
 ## Backend Batch Flow
 
-Backend Stockfish batch analysis first checks the database cache through `PositionAnalysisService.getStoredPositionSearch`.
+Backend Stockfish batch analysis first checks the database cache through `PositionAnalysisService.getPositionAnalysis`.
 
 If no stored row exists, it analyzes the position with the configured backend engine and creates a transient in-memory analysis object. `STOCKFISH_ENGINE=local` uses the executable from `STOCKFISH_PATH` and remains the default rollback path. `STOCKFISH_ENGINE=wasm` uses the API workspace's npm `stockfish` package in a worker thread, so batch analysis does not require a system Stockfish binary. Classification can use transient full lines immediately; real database ids are not required for classification.
 
@@ -49,7 +61,7 @@ Before `completeRun`, pending position saves and pending ply updates are fully f
 
 ## Endpoints
 
-- `GET /api/position-analysis`: returns one cached analysis row for a FEN, or null. It never runs an engine.
+- `GET /api/position-analysis`: returns one cached analysis row for a FEN, or null. Optional `useLichess=true` enables the documented cloud upgrade policy. It never runs an engine.
 - `POST /api/position-analysis/bulk-lookup`: returns stored rows for a set of FENs. Missing positions are omitted.
 - `POST /api/position-analysis/store`: stores one client/backend-engine position analysis. Use `persistenceMode: "compact"` for imported-game analysis and `persistenceMode: "rich"` for free/interactive analysis.
 - `POST /api/position-analysis/bulk-store`: stores up to 500 client/backend-engine position analyses and returns `{ positionAnalyses }`.
@@ -59,8 +71,8 @@ Before `completeRun`, pending position saves and pending ply updates are fully f
 - Normalized FEN ignores halfmove and fullmove counters.
 - `Position.positionDataCompact` is the runtime lookup and deduplication identity; no other Position identity/FEN representation is persisted.
 - `PositionAnalysis.positionId` is unique, so there is one reusable analysis row per position.
-- Compact writes do not downgrade rich rows or erase existing rich lines.
-- Rich writes can upgrade compact rows and can replace older rich rows when the incoming analysis is at least as deep.
+- Compact writes do not downgrade rich rows or erase existing rich lines. Single and bulk writers serialize depth comparisons and writes per position with PostgreSQL transaction-scoped advisory locks.
+- Rich writes can upgrade compact rows and can replace older rich rows when the incoming analysis is at least as deep. An internal opening-quality write can replace incomplete rich analysis with complete depth-20+ evidence, including when its best-line depth is lower. The same lock preserves already-complete depth-20+ evidence when a cloud lookup is concurrently finishing.
 - Depth 12 rich rows do not satisfy depth 18 interactive requests; the browser reruns Stockfish and rich-saves upgraded depth 18 lines. Rich rows whose best line is depth 17 or depth 18 and whose required legal PV lines are present are reused.
 - `bestMoveUci` is always one legal UCI move such as `e2e4` or `e7e8q`.
 - Empty/null persisted lines must not break imported-game analysis; compact rows expose `lines: []`.

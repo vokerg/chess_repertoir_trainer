@@ -14,6 +14,7 @@ export interface EngineAnalysis {
   fen: string;
   running: boolean;
   ready: boolean;
+  lookupPending?: boolean;
   error?: string | null;
   bestMove?: string | null;
   lines: EngineLine[];

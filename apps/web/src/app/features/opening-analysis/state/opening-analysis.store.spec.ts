@@ -84,7 +84,7 @@ describe('OpeningAnalysisStore', () => {
     expect(store.analysis()?.nextMoves[0].moveUci).toBe('e2e4');
     expect(store.performance()?.sample.games).toBe(1);
     expect(store.openingBreakdowns()[0].name).toBe("King's Pawn Game");
-    expect(positionAnalysis.analyzeInteractiveRichPosition).toHaveBeenCalledWith(store.currentFen());
+    expect(positionAnalysis.analyzeInteractiveRichPosition).toHaveBeenCalledWith(store.currentFen(), { useLichess: true });
 
     store.selectEvidenceTab('last-games');
     await flushPromises();

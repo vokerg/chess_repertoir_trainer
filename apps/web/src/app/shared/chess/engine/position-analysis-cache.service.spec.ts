@@ -1,4 +1,4 @@
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 import {
   COMPACT_GAME_ANALYSIS_DEPTH,
   COMPACT_GAME_MULTIPV,
@@ -143,6 +143,111 @@ describe('PositionAnalysisCacheService', () => {
         multipv: DEFAULT_INTERACTIVE_MULTIPV,
       }),
     );
+  });
+
+  it('opts into Lichess despite usable depth-18 memory and reuses the saved upgrade without local analysis', async () => {
+    const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
+    api.get.and.returnValue(of({ positionAnalysis: richPosition(fen, 18) }));
+    service.analyzeInteractiveRichPosition(fen);
+    await flushAsync();
+    expect(api.get).toHaveBeenCalledWith(`/position-analysis?fen=${encodeURIComponent(fen)}`);
+    expect(stockfish.analyze).not.toHaveBeenCalled();
+
+    api.get.and.returnValue(of({ positionAnalysis: richPosition(fen, 25) }));
+    service.analyzeInteractiveRichPosition(fen, { useLichess: true });
+    await flushAsync();
+    expect(api.get).toHaveBeenCalledWith(`/position-analysis?fen=${encodeURIComponent(fen)}&useLichess=true`);
+    expect(stockfish.analyze).not.toHaveBeenCalled();
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it('keeps usable local lines visible while a cloud upgrade is pending', async () => {
+    const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
+    api.get.and.returnValue(of({ positionAnalysis: richPosition(fen, 18) }));
+    service.analyzeInteractiveRichPosition(fen);
+    await flushAsync();
+    const pending = new Subject<{ positionAnalysis: ReturnType<typeof richPosition> }>();
+    api.get.and.returnValue(pending);
+    const states: EngineAnalysis[] = [];
+    const subscription = service.state$.subscribe((state) => states.push(state));
+    service.analyzeInteractiveRichPosition(fen, { useLichess: true });
+    expect(states.at(-1)?.lookupPending).toBeTrue();
+    expect(states.at(-1)?.lines[0].depth).toBe(18);
+    pending.next({ positionAnalysis: richPosition(fen, 25) });
+    await flushAsync();
+    expect(states.at(-1)?.lookupPending).toBeUndefined();
+    expect(states.at(-1)?.lines[0].depth).toBe(25);
+    expect(stockfish.analyze).not.toHaveBeenCalled();
+    subscription.unsubscribe();
+  });
+
+  it('returns a persisted cloud upgrade from the awaited rich lookup used by opening workflows', async () => {
+    const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
+    api.get.and.returnValue(of({ positionAnalysis: richPosition(fen, 25) }));
+    const result = await service.getOrAnalyzeRichPosition(fen, {
+      seedPosition: richPosition(fen, 18),
+      useLichess: true,
+    });
+    expect(api.get).toHaveBeenCalledWith(`/position-analysis?fen=${encodeURIComponent(fen)}&useLichess=true`);
+    expect(result.lines[0].depth).toBe(25);
+    expect(stockfish.analyzeOnce).not.toHaveBeenCalled();
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it('reuses persisted opening-quality analysis on revisits without another HTTP request', async () => {
+    const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
+    const position = { ...richPosition(fen, 60), id: 1, positionId: 2, fromCache: false };
+    api.get.and.returnValue(of({ positionAnalysis: position }));
+    service.analyzeInteractiveRichPosition(fen, { useLichess: true });
+    await flushAsync();
+    const equivalentFen = fen.replace('0 1', '8 20');
+    service.analyzeInteractiveRichPosition(equivalentFen, { useLichess: true });
+    await flushAsync();
+    expect(api.get).toHaveBeenCalledTimes(1);
+    expect(stockfish.analyze).not.toHaveBeenCalled();
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it('reuses a persisted high-depth seed for awaited rich analysis without a lookup', async () => {
+    const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
+    const position = { ...richPosition(fen, 60), id: 1, positionId: 2 };
+    const found = await service.getOrAnalyzeRichPosition(fen, { seedPosition: position, useLichess: true });
+    expect(found.lines[0].depth).toBe(60);
+    expect(api.get).not.toHaveBeenCalled();
+    expect(stockfish.analyzeOnce).not.toHaveBeenCalled();
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it('coalesces overlapping cloud lookups for equivalent positions', async () => {
+    const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
+    const pending = new Subject<{ positionAnalysis: ReturnType<typeof richPosition> }>();
+    api.get.and.returnValue(pending);
+    service.analyzeInteractiveRichPosition(fen, { useLichess: true });
+    const equivalentFen = fen.replace('0 1', '8 20');
+    service.analyzeInteractiveRichPosition(equivalentFen, { useLichess: true });
+    expect(api.get).toHaveBeenCalledTimes(1);
+    pending.next({ positionAnalysis: richPosition(fen, 60) });
+    await flushAsync();
+    expect(stockfish.analyze).not.toHaveBeenCalled();
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it('uses the existing Stockfish fallback when the opted-in lookup has no usable analysis', async () => {
+    const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
+    service.analyzeInteractiveRichPosition(fen, { useLichess: true });
+    await flushAsync();
+    expect(api.get).toHaveBeenCalledWith(`/position-analysis?fen=${encodeURIComponent(fen)}&useLichess=true`);
+    expect(stockfish.analyze).toHaveBeenCalledWith(fen, jasmine.objectContaining({ depth: 18, multipv: 3 }));
+  });
+
+  it('falls back for a cached result with duplicate MultiPV ranks even after a cloud lookup', async () => {
+    const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
+    const cached = richPosition(fen, 25);
+    cached.lines = cached.lines.map((line) => ({ ...line, multipv: 1 }));
+    api.get.and.returnValue(of({ positionAnalysis: cached }));
+    service.analyzeInteractiveRichPosition(fen, { useLichess: true });
+    await flushAsync();
+    expect(stockfish.analyze).toHaveBeenCalled();
   });
 
   it('completed rich interactive analysis POSTs rich storage with 3 lines', async () => {

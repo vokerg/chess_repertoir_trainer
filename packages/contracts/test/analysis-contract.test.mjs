@@ -6,6 +6,7 @@ import {
   importedGamePlyAnalysisUpdateResponseSchema,
   positionAnalysisBulkResponseSchema,
   positionAnalysisLookupResponseSchema,
+  positionAnalysisLookupSchema,
   positionAnalysisStoreResponseSchema,
 } from '../dist/analysis/index.js';
 
@@ -25,6 +26,11 @@ const positionAnalysis = {
   }],
   fromCache: true,
 };
+
+assert.deepEqual(positionAnalysisLookupSchema.parse({ fen: positionAnalysis.fen }), { fen: positionAnalysis.fen });
+assert.equal(positionAnalysisLookupSchema.parse({ fen: positionAnalysis.fen, useLichess: 'true' }).useLichess, 'true');
+assert.equal(positionAnalysisLookupSchema.parse({ fen: positionAnalysis.fen, useLichess: 'false' }).useLichess, 'false');
+assert.equal(positionAnalysisLookupSchema.safeParse({ fen: positionAnalysis.fen, useLichess: 'yes' }).success, false);
 
 assert.deepEqual(
   positionAnalysisLookupResponseSchema.parse({ positionAnalysis }),

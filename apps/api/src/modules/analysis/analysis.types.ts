@@ -6,6 +6,8 @@ import type {
 
 export type { PositionAnalysisPersistenceMode, StorePositionAnalysisInput, StoredEngineLine };
 
+export type PositionAnalysisWritePolicy = 'depth' | 'opening-quality';
+
 export interface StoredPositionAnalysis {
   id: number;
   positionId: number;

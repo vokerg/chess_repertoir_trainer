@@ -406,7 +406,7 @@ export const OpeningAnalysisService = {
     const [performance, topGames, positionAnalysis] = await Promise.all([
       OpeningAnalysisService.getPerformance(userId, currentQuery, logger),
       OpeningAnalysisService.getTopGames(userId, currentQuery, 10, logger),
-      PositionAnalysisService.getStoredPositionSearch({ fen: core.fen }),
+      PositionAnalysisService.getPositionAnalysis(core.fen),
     ]);
     return {
       ...core,

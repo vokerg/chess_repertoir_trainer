@@ -144,7 +144,7 @@ export class OpeningAnalysisStore implements OnDestroy {
       if (requestId !== this.refreshRequestSeq) return;
       this.analysis.set(analysis);
       this.loading.set(false);
-      this.positionAnalysis.analyzeInteractiveRichPosition(this.currentFen());
+      this.positionAnalysis.analyzeInteractiveRichPosition(this.currentFen(), { useLichess: true });
     } catch (error) {
       if (requestId !== this.refreshRequestSeq) return;
       this.error.set(readError(error, 'Could not load opening analysis.'));
@@ -281,7 +281,7 @@ export class OpeningAnalysisStore implements OnDestroy {
   }
 
   rerunAnalysis(): void {
-    this.positionAnalysis.analyzeInteractiveRichPosition(this.currentFen());
+    this.positionAnalysis.analyzeInteractiveRichPosition(this.currentFen(), { useLichess: true });
   }
 
   private async loadFacets(): Promise<void> {

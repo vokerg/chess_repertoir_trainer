@@ -10,7 +10,7 @@ import {
   trainingLogResponseSchema,
 } from '@chess-trainer/contracts/lab';
 import { requireAuth } from '../../auth/request-auth';
-import { parseCloudEvaluationFen, lichessCloudEvaluationClient, LichessCloudEvaluationError } from './cloud-evaluation/lichess-cloud-evaluation.client';
+import { parseCloudEvaluationFen, lichessCloudEvaluationClient, LichessCloudEvaluationError } from '../analysis/lichess-cloud-evaluation.client';
 import { courseExtensionCandidatesQuerySchema } from './course-extension-candidates/course-extension-candidates.schema';
 import { getCourseExtensionCandidates } from './course-extension-candidates/course-extension-candidates.service';
 import { getMonthlyGames } from './monthly-games/monthly-games.service';

@@ -9,6 +9,7 @@ interface EngineLineViewModel {
   score: string;
   moves: string;
   moveUci: string | null;
+  depth: number | null;
 }
 
 @Component({
@@ -33,6 +34,7 @@ export class StockfishPanelComponent {
         score: this.lineScoreLabel(line),
         moves: this.sanLine(line.pv.slice(0, 8)),
         moveUci: firstEngineUciMove(line.pv[0]),
+        depth: line.depth > 0 ? line.depth : null,
       } : null;
     });
   });
@@ -41,6 +43,7 @@ export class StockfishPanelComponent {
     if (this.isCurrentFen() && this.analysis().error) return this.analysis().error;
     if (this.hasEngineLines()) return null;
     if (!this.isCurrentFen()) return 'Waiting for this position...';
+    if (this.analysis().lookupPending) return 'Looking up analysis...';
     if (this.analysis().running) return 'Analysing position...';
     return 'No engine lines.';
   });

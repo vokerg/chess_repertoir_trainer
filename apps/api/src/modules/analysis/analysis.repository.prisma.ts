@@ -9,7 +9,8 @@ import {
   normalizedFenFromPosition,
   positionIdentitySelect,
 } from '../positions/position-storage';
-import { PlyAnalysisUpdate, StorePositionAnalysisInput, StoredEngineLine, StoredPositionAnalysis } from './analysis.types';
+import { PlyAnalysisUpdate, PositionAnalysisWritePolicy, StorePositionAnalysisInput, StoredEngineLine, StoredPositionAnalysis } from './analysis.types';
+import { meetsOpeningAnalysisQuality, openingPositionLegalMoves } from './opening-position-analysis-quality';
 import {
   bestMateWhiteFrom,
   bestMoveUciFrom,
@@ -188,7 +189,17 @@ function linesJsonInput(lines: StoredEngineLine[] | null): Prisma.InputJsonValue
   return lines && lines.length ? lines as unknown as Prisma.InputJsonValue : Prisma.DbNull;
 }
 
-function positionAnalysisWriteData(existing: { lines: Prisma.JsonValue | null }, input: NormalizedPositionAnalysisInput) {
+function positionAnalysisWriteData(
+  existing: { lines: Prisma.JsonValue | null },
+  input: NormalizedPositionAnalysisInput,
+  openingLegalMoves?: ReadonlySet<string>,
+) {
+  if (openingLegalMoves && meetsOpeningAnalysisQuality(input.linesToPersist, openingLegalMoves)) {
+    // Complete opening evidence at the required depth is preferred over a deeper partial result.
+    if (meetsOpeningAnalysisQuality(existing.lines, openingLegalMoves)) return {};
+    return { ...scalarWriteData(input), lines: linesJsonInput(input.linesToPersist) };
+  }
+
   const existingHasLines = hasPersistedLines(existing.lines);
   const existingDepth = bestLineDepth(existing.lines);
   const incomingHasLines = !!input.linesToPersist?.length;
@@ -281,28 +292,51 @@ export async function getPositionAnalysisByPositionId(positionId: number) {
   return row ? compactPositionAnalysis(row) : null;
 }
 
-export async function upsertPositionAnalysis(positionId: number, data: StorePositionAnalysisInput) {
+const POSITION_ANALYSIS_WRITE_LOCK_NAMESPACE = 17_000_476;
+
+// The worker and interactive/cloud writers share these position-scoped transaction locks.
+// Sort bulk IDs to acquire locks in the same order without locking the Position table.
+async function lockPositionAnalysisWrites(tx: Prisma.TransactionClient, positionIds: number[]) {
+  const sortedIds = [...new Set(positionIds)].sort((left, right) => left - right);
+  await tx.$executeRaw(Prisma.sql`
+    SELECT pg_advisory_xact_lock(${POSITION_ANALYSIS_WRITE_LOCK_NAMESPACE}::integer, position_id)
+    FROM unnest(ARRAY[${Prisma.join(sortedIds)}]::integer[]) AS positions(position_id)
+    ORDER BY position_id
+  `);
+}
+
+export async function upsertPositionAnalysis(
+  positionId: number,
+  data: StorePositionAnalysisInput,
+  writePolicy: PositionAnalysisWritePolicy = 'depth',
+) {
   const normalized = normalizedPositionAnalysisInput(data);
-  const existing = await prisma.positionAnalysis.findUnique({ where: { positionId } });
+  const openingLegalMoves = writePolicy === 'opening-quality'
+    ? openingPositionLegalMoves(normalized.normalizedFen)
+    : undefined;
+  return prisma.$transaction(async (tx) => {
+    await lockPositionAnalysisWrites(tx, [positionId]);
+    const existing = await tx.positionAnalysis.findUnique({ where: { positionId } });
 
-  const row = existing
-    ? await prisma.positionAnalysis.update({
-      where: { positionId },
-      data: positionAnalysisWriteData(existing, normalized),
-      include: positionAnalysisInclude,
-    })
-    : await prisma.positionAnalysis.create({
-      data: {
-        positionId,
-        bestMoveUci: normalized.bestMoveUci,
-        bestScoreCpWhite: normalized.bestScoreCpWhite,
-        bestMateWhite: normalized.bestMateWhite,
-        lines: linesJsonInput(normalized.linesToPersist),
-      },
-      include: positionAnalysisInclude,
-    });
+    const row = existing
+      ? await tx.positionAnalysis.update({
+        where: { positionId },
+        data: positionAnalysisWriteData(existing, normalized, openingLegalMoves),
+        include: positionAnalysisInclude,
+      })
+      : await tx.positionAnalysis.create({
+        data: {
+          positionId,
+          bestMoveUci: normalized.bestMoveUci,
+          bestScoreCpWhite: normalized.bestScoreCpWhite,
+          bestMateWhite: normalized.bestMateWhite,
+          lines: linesJsonInput(normalized.linesToPersist),
+        },
+        include: positionAnalysisInclude,
+      });
 
-  return compactPositionAnalysis(row, false);
+    return compactPositionAnalysis(row, false);
+  });
 }
 
 export async function upsertPositionAnalysesBulk(inputs: StorePositionAnalysisInput[]): Promise<StoredPositionAnalysis[]> {
@@ -339,6 +373,7 @@ export async function upsertPositionAnalysesBulk(inputs: StorePositionAnalysisIn
       };
     });
 
+    await lockPositionAnalysisWrites(tx, upsertRows.map((row) => row.positionId));
     const existingRows = await tx.positionAnalysis.findMany({
       where: { positionId: { in: upsertRows.map((row) => row.positionId) } },
     });

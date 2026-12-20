@@ -11,10 +11,6 @@ const engineLineSchema = z.object({
   pvUci: z.array(z.string().min(4).max(5)).min(1),
 });
 
-export const positionAnalysisLookupSchema = z.object({
-  fen: z.string().min(1),
-});
-
 export const bulkPositionAnalysisLookupSchema = z.object({
   fens: z.array(z.string().min(1)).min(1).max(1000),
 });

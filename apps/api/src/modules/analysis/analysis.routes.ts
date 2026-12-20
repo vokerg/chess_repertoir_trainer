@@ -6,6 +6,7 @@ import {
   importedGamePlyAnalysisUpdateResponseSchema,
   positionAnalysisBulkResponseSchema,
   positionAnalysisLookupResponseSchema,
+  positionAnalysisLookupSchema,
   positionAnalysisStoreResponseSchema,
 } from '@chess-trainer/contracts/analysis';
 import { requireAuth } from '../../auth/request-auth';
@@ -14,7 +15,6 @@ import {
   bulkPositionAnalysisLookupSchema,
   bulkStorePositionAnalysisSchema,
   clientGameAnalysisRunSchema,
-  positionAnalysisLookupSchema,
   storePositionAnalysisSchema,
   updatePlyAnalysisSchema,
 } from './analysis.schemas';
@@ -38,6 +38,7 @@ const analysisModule: FastifyPluginAsyncZod = async (app) => {
     url: '/api/position-analysis',
     schema: analysisRouteSchema('getPositionAnalysis', {
       summary: 'Look up cached analysis for one position',
+      description: 'With useLichess=true, upgrade insufficient cached analysis using Lichess Cloud Evaluation when available.',
       querystring: positionAnalysisLookupSchema,
       response: { 200: positionAnalysisLookupResponseSchema, 400: apiErrorResponseSchema, 401: unauthorizedResponseSchema },
     }),
@@ -45,7 +46,9 @@ const analysisModule: FastifyPluginAsyncZod = async (app) => {
       const auth = requireAuth(request, reply);
       if (!auth) return;
       try {
-        const positionAnalysis = await PositionAnalysisService.getPositionAnalysis(request.query.fen);
+        const useLichess = request.query.useLichess === 'true';
+        if (useLichess) reply.header('Cache-Control', 'private, no-store');
+        const positionAnalysis = await PositionAnalysisService.getPositionAnalysis(request.query.fen, useLichess);
         return { positionAnalysis };
       } catch (err: any) {
         reply.code(400);

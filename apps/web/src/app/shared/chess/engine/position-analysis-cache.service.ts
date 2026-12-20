@@ -1,8 +1,12 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { Chess } from 'chess.js';
+import type { PositionAnalysisBulkResponse, PositionAnalysisLookupResponse, PositionAnalysisStoreResponse } from '@chess-trainer/contracts/analysis';
 import {
   effectiveScoreCpWhite,
   firstUciMove,
+  getLegalMoves,
+  completeEngineLines,
+  completeOpeningEngineLines,
   scoreFromSideToMoveToWhite,
   scoreFromWhiteToSideToMove,
   shapePositionAnalysisForStorage,
@@ -38,14 +42,6 @@ export interface PositionAnalysisCache {
   fromCache?: boolean;
 }
 
-interface PositionAnalysisResponse {
-  positionAnalysis: PositionAnalysisCache | null;
-}
-
-interface BulkPositionAnalysisResponse {
-  positionAnalyses: PositionAnalysisCache[];
-}
-
 export type PositionAnalysisPersistenceMode = 'compact' | 'rich';
 export type PositionAnalysisCacheRequirement = 'best-eval' | 'lines';
 
@@ -68,6 +64,7 @@ export interface CachedPositionAnalysisOptions {
   persistMode?: 'await' | 'background';
   persistenceMode?: PositionAnalysisPersistenceMode;
   cacheRequirement?: PositionAnalysisCacheRequirement;
+  useLichess?: boolean;
 }
 
 export interface PositionAnalysisSeedCandidate {
@@ -102,6 +99,7 @@ export class PositionAnalysisCacheService implements OnDestroy {
   private readonly stockfishSub: Subscription;
   private readonly memoryCache = new Map<string, PositionAnalysisCache>();
   private readonly knownRemoteMisses = new Set<string>();
+  private readonly pendingLichessLookups = new Map<string, Promise<PositionAnalysisCache | null>>();
   private requestSeq = 0;
   private inflightInteractiveSaveRequestId: number | null = null;
   private pendingInteractiveSave: {
@@ -137,13 +135,14 @@ export class PositionAnalysisCacheService implements OnDestroy {
 
   analyzeInteractiveRichPosition(
     fen: string,
-    options: { seedPosition?: PositionAnalysisCache | null } = {},
+    options: { seedPosition?: PositionAnalysisCache | null; useLichess?: boolean } = {},
   ): void {
     this.analyze(fen, {
       depth: RICH_INTERACTIVE_ANALYSIS_DEPTH,
       requiredDepth: RICH_INTERACTIVE_CACHE_MIN_DEPTH,
       multipv: DEFAULT_INTERACTIVE_MULTIPV,
       seedPosition: options.seedPosition,
+      useLichess: options.useLichess,
       persistenceMode: 'rich',
       cacheRequirement: 'lines',
     });
@@ -154,6 +153,7 @@ export class PositionAnalysisCacheService implements OnDestroy {
     options: {
       seedPosition?: PositionAnalysisCache | null;
       keepAlive?: boolean;
+      useLichess?: boolean;
     } = {},
   ): Promise<PositionAnalysisCache> {
     return this.getOrAnalyzePosition(fen, {
@@ -162,6 +162,7 @@ export class PositionAnalysisCacheService implements OnDestroy {
       multipv: DEFAULT_INTERACTIVE_MULTIPV,
       seedPosition: options.seedPosition,
       keepAlive: options.keepAlive,
+      useLichess: options.useLichess,
       persistenceMode: 'rich',
       cacheRequirement: 'lines',
     });
@@ -208,17 +209,17 @@ export class PositionAnalysisCacheService implements OnDestroy {
       requiredDepth,
       cacheRequirement,
     );
-    if (seed) {
+    if (seed && this.canReuseWithoutLookup(seed, fen, options.useLichess)) {
       this.rememberPosition(fen, seed);
       return seed;
     }
 
     const memoryCached = this.memoryPosition(fen, multipv, requiredDepth, cacheRequirement);
-    if (memoryCached) return memoryCached;
+    if (memoryCached && this.canReuseWithoutLookup(memoryCached, fen, options.useLichess)) return memoryCached;
 
-    if (!this.isKnownRemoteMiss(fen)) {
+    if (options.useLichess || !this.isKnownRemoteMiss(fen)) {
       const cached = this.usablePosition(
-        await this.lookupPosition(fen),
+        await this.lookupPosition(fen, options.useLichess),
         fen,
         multipv,
         requiredDepth,
@@ -228,6 +229,12 @@ export class PositionAnalysisCacheService implements OnDestroy {
         this.rememberPosition(fen, cached);
         return cached;
       }
+    }
+
+    const localFallback = seed ?? memoryCached;
+    if (localFallback) {
+      this.rememberPosition(fen, localFallback);
+      return localFallback;
     }
 
     const fallbackSeed = options.seedPosition;
@@ -315,7 +322,7 @@ export class PositionAnalysisCacheService implements OnDestroy {
 
     try {
       const response = await firstValueFrom(
-        this.api.post<BulkPositionAnalysisResponse>('/position-analysis/bulk-lookup', {
+        this.api.post<PositionAnalysisBulkResponse>('/position-analysis/bulk-lookup', {
           fens: fensToLookup,
         }),
       );
@@ -402,20 +409,25 @@ export class PositionAnalysisCacheService implements OnDestroy {
       requiredDepth,
       cacheRequirement,
     );
-    if (seed) {
+    if (seed && this.canReuseWithoutLookup(seed, fen, options.useLichess)) {
       this.rememberPosition(fen, seed);
       this.emit(this.mapPositionAnalysis(seed, fen));
       return;
     }
 
     const memoryCached = this.memoryPosition(fen, multipv, requiredDepth, cacheRequirement);
-    if (memoryCached) {
+    if (memoryCached && this.canReuseWithoutLookup(memoryCached, fen, options.useLichess)) {
       this.emit(this.mapPositionAnalysis(memoryCached, fen));
       return;
     }
 
+    const localFallback = seed ?? memoryCached;
+    this.emit({
+      ...(localFallback ? this.mapPositionAnalysis(localFallback, fen) : this.stateSubject.value),
+      lookupPending: true,
+    });
     const cached = this.usablePosition(
-      await this.lookupPosition(fen),
+      await this.lookupPosition(fen, options.useLichess),
       fen,
       multipv,
       requiredDepth,
@@ -425,6 +437,12 @@ export class PositionAnalysisCacheService implements OnDestroy {
     if (cached) {
       this.rememberPosition(fen, cached);
       this.emit(this.mapPositionAnalysis(cached, fen));
+      return;
+    }
+
+    if (localFallback) {
+      this.rememberPosition(fen, localFallback);
+      this.emit(this.mapPositionAnalysis(localFallback, fen));
       return;
     }
 
@@ -452,15 +470,44 @@ export class PositionAnalysisCacheService implements OnDestroy {
     });
   }
 
-  private async lookupPosition(fen: string): Promise<PositionAnalysisCache | null> {
+  private canReuseWithoutLookup(
+    position: PositionAnalysisCache,
+    fen: string,
+    useLichess = false,
+  ): boolean {
+    if (!useLichess) return true;
+    // IDs are supplied by persistence, including freshly saved cloud evaluations.
+    if (!position.id || !position.positionId) return false;
+    const legalMoves = new Set(getLegalMoves(fen).map((move) => move.uci));
+    return completeOpeningEngineLines(position.lines, legalMoves) !== null;
+  }
+
+  private async lookupPosition(fen: string, useLichess = false): Promise<PositionAnalysisCache | null> {
+    const key = useLichess ? this.safeNormalizeFenForPosition(fen) : null;
+    const pending = key ? this.pendingLichessLookups.get(key) : undefined;
+    if (pending) {
+      const position = await pending;
+      return position ? { ...position, fen } : null;
+    }
+
+    const lookup = (async () => {
+      try {
+        const encodedFen = encodeURIComponent(fen);
+        const response = await firstValueFrom(
+          this.api.get<PositionAnalysisLookupResponse>(`/position-analysis?fen=${encodedFen}${useLichess ? '&useLichess=true' : ''}`),
+        );
+        return response.positionAnalysis;
+      } catch {
+        return null;
+      }
+    })();
+    if (!key) return lookup;
+
+    this.pendingLichessLookups.set(key, lookup);
     try {
-      const encodedFen = encodeURIComponent(fen);
-      const response = await firstValueFrom(
-        this.api.get<PositionAnalysisResponse>(`/position-analysis?fen=${encodedFen}`),
-      );
-      return response.positionAnalysis;
-    } catch {
-      return null;
+      return await lookup;
+    } finally {
+      this.pendingLichessLookups.delete(key);
     }
   }
 
@@ -534,7 +581,7 @@ export class PositionAnalysisCacheService implements OnDestroy {
     persistenceMode: PositionAnalysisPersistenceMode,
   ): Promise<PositionAnalysisCache> {
     const response = await firstValueFrom(
-      this.api.post<PositionAnalysisResponse>(
+      this.api.post<PositionAnalysisStoreResponse>(
         '/position-analysis/store',
         this.toStoreRequest(fen, positionAnalysis, persistenceMode),
       ),
@@ -618,7 +665,7 @@ export class PositionAnalysisCacheService implements OnDestroy {
       ),
     );
     const response = await firstValueFrom(
-      this.api.post<BulkPositionAnalysisResponse>('/position-analysis/bulk-store', {
+      this.api.post<PositionAnalysisBulkResponse>('/position-analysis/bulk-store', {
         positions,
       }),
     );
@@ -706,9 +753,8 @@ export class PositionAnalysisCacheService implements OnDestroy {
         : null;
     }
     if (!bestMove && !position.lines?.length) return null;
-    return this.hasRequestedLines(position, requestedMultipv, requestedDepth, fen)
-      ? position
-      : null;
+    const lines = this.requestedLines(position, requestedMultipv, requestedDepth, fen);
+    return lines ? { ...position, lines } : null;
   }
 
   private normalizeSeed(
@@ -717,34 +763,18 @@ export class PositionAnalysisCacheService implements OnDestroy {
     return position ? { ...position, lines: position.lines ?? [] } : null;
   }
 
-  private hasRequestedLines(
+  private requestedLines(
     position: PositionAnalysisCache,
     requestedMultipv: number,
     requestedDepth: number,
     fen?: string,
-  ): boolean {
-    const requiredLines = this.requiredLineCount(requestedMultipv, fen);
-    const lines = Array.isArray(position.lines) ? position.lines : [];
-    if (lines.length < requiredLines) return false;
-    const requestedLines = lines.slice(0, requiredLines);
-    const bestLineDepth = requestedLines[0]?.depth;
-    if (typeof bestLineDepth !== 'number' || bestLineDepth < requestedDepth) return false;
-    return requestedLines.every(
-      (line) =>
-        (firstUciMove(line.moveUci) || firstUciMove(line.pvUci?.[0])) &&
-        typeof line.depth === 'number',
-    );
-  }
-
-  private requiredLineCount(requestedMultipv: number, fen?: string): number {
-    const requestedLines = Math.max(1, Math.min(3, Math.floor(requestedMultipv || 1)));
-    if (!fen) return requestedLines;
-    try {
-      const legalMoves = new Chess(fen).moves().length;
-      return Math.max(1, Math.min(requestedLines, legalMoves || requestedLines));
-    } catch {
-      return requestedLines;
-    }
+  ): PositionAnalysisLine[] | null {
+    const legalMoves = fen ? new Set(getLegalMoves(fen).map((move) => move.uci)) : undefined;
+    return completeEngineLines(position.lines, {
+      multipv: requestedMultipv,
+      minimumDepth: requestedDepth,
+      legalMoves,
+    });
   }
 
   private positionMatchesFen(position: PositionAnalysisCache, fen: string): boolean {
