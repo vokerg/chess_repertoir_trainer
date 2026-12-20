@@ -6,6 +6,7 @@ import {
   firstUciMove,
   getLegalMoves,
   completeEngineLines,
+  completeOpeningEngineLines,
   scoreFromSideToMoveToWhite,
   scoreFromWhiteToSideToMove,
   shapePositionAnalysisForStorage,
@@ -98,6 +99,7 @@ export class PositionAnalysisCacheService implements OnDestroy {
   private readonly stockfishSub: Subscription;
   private readonly memoryCache = new Map<string, PositionAnalysisCache>();
   private readonly knownRemoteMisses = new Set<string>();
+  private readonly pendingLichessLookups = new Map<string, Promise<PositionAnalysisCache | null>>();
   private requestSeq = 0;
   private inflightInteractiveSaveRequestId: number | null = null;
   private pendingInteractiveSave: {
@@ -207,13 +209,13 @@ export class PositionAnalysisCacheService implements OnDestroy {
       requiredDepth,
       cacheRequirement,
     );
-    if (seed && !options.useLichess) {
+    if (seed && this.canReuseWithoutLookup(seed, fen, options.useLichess)) {
       this.rememberPosition(fen, seed);
       return seed;
     }
 
     const memoryCached = this.memoryPosition(fen, multipv, requiredDepth, cacheRequirement);
-    if (memoryCached && !options.useLichess) return memoryCached;
+    if (memoryCached && this.canReuseWithoutLookup(memoryCached, fen, options.useLichess)) return memoryCached;
 
     if (options.useLichess || !this.isKnownRemoteMiss(fen)) {
       const cached = this.usablePosition(
@@ -407,14 +409,14 @@ export class PositionAnalysisCacheService implements OnDestroy {
       requiredDepth,
       cacheRequirement,
     );
-    if (seed && !options.useLichess) {
+    if (seed && this.canReuseWithoutLookup(seed, fen, options.useLichess)) {
       this.rememberPosition(fen, seed);
       this.emit(this.mapPositionAnalysis(seed, fen));
       return;
     }
 
     const memoryCached = this.memoryPosition(fen, multipv, requiredDepth, cacheRequirement);
-    if (memoryCached && !options.useLichess) {
+    if (memoryCached && this.canReuseWithoutLookup(memoryCached, fen, options.useLichess)) {
       this.emit(this.mapPositionAnalysis(memoryCached, fen));
       return;
     }
@@ -468,15 +470,44 @@ export class PositionAnalysisCacheService implements OnDestroy {
     });
   }
 
+  private canReuseWithoutLookup(
+    position: PositionAnalysisCache,
+    fen: string,
+    useLichess = false,
+  ): boolean {
+    if (!useLichess) return true;
+    // IDs are supplied by persistence, including freshly saved cloud evaluations.
+    if (!position.id || !position.positionId) return false;
+    const legalMoves = new Set(getLegalMoves(fen).map((move) => move.uci));
+    return completeOpeningEngineLines(position.lines, legalMoves) !== null;
+  }
+
   private async lookupPosition(fen: string, useLichess = false): Promise<PositionAnalysisCache | null> {
+    const key = useLichess ? this.safeNormalizeFenForPosition(fen) : null;
+    const pending = key ? this.pendingLichessLookups.get(key) : undefined;
+    if (pending) {
+      const position = await pending;
+      return position ? { ...position, fen } : null;
+    }
+
+    const lookup = (async () => {
+      try {
+        const encodedFen = encodeURIComponent(fen);
+        const response = await firstValueFrom(
+          this.api.get<PositionAnalysisLookupResponse>(`/position-analysis?fen=${encodedFen}${useLichess ? '&useLichess=true' : ''}`),
+        );
+        return response.positionAnalysis;
+      } catch {
+        return null;
+      }
+    })();
+    if (!key) return lookup;
+
+    this.pendingLichessLookups.set(key, lookup);
     try {
-      const encodedFen = encodeURIComponent(fen);
-      const response = await firstValueFrom(
-        this.api.get<PositionAnalysisLookupResponse>(`/position-analysis?fen=${encodedFen}${useLichess ? '&useLichess=true' : ''}`),
-      );
-      return response.positionAnalysis;
-    } catch {
-      return null;
+      return await lookup;
+    } finally {
+      this.pendingLichessLookups.delete(key);
     }
   }
 

@@ -48,6 +48,19 @@ describe('StockfishPanelComponent', () => {
     expect(fixture.nativeElement.querySelector('div.stockfish-line-slot')).not.toBeNull();
   });
 
+  it('displays the actual depth for each line without adding a separate row', () => {
+    const analysis = analysisFor(fen, ['e2e4', 'e7e5']);
+    fixture.componentRef.setInput('analysis', {
+      ...analysis,
+      lines: [{ ...analysis.lines[0], depth: 60 }, { ...analysis.lines[0], multipv: 2, depth: 58 }],
+    });
+    fixture.detectChanges();
+    const depths = Array.from(fixture.nativeElement.querySelectorAll('.engine-depth-modern')) as HTMLElement[];
+    expect(depths.map(depth => depth.textContent?.trim())).toEqual(['d60', 'd58']);
+    expect(depths[0].getAttribute('title')).toBe('Engine depth 60');
+    expect(fixture.nativeElement.querySelectorAll('.stockfish-line-slot').length).toBe(3);
+  });
+
   it('reserves the same three rows for loading, partial results and a finished position without lines', () => {
     const host = fixture.nativeElement as HTMLElement;
     host.style.width = '280px';

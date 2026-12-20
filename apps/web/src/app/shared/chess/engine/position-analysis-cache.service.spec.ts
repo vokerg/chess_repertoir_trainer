@@ -194,6 +194,44 @@ describe('PositionAnalysisCacheService', () => {
     expect(api.post).not.toHaveBeenCalled();
   });
 
+  it('reuses persisted opening-quality analysis on revisits without another HTTP request', async () => {
+    const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
+    const position = { ...richPosition(fen, 60), id: 1, positionId: 2, fromCache: false };
+    api.get.and.returnValue(of({ positionAnalysis: position }));
+    service.analyzeInteractiveRichPosition(fen, { useLichess: true });
+    await flushAsync();
+    const equivalentFen = fen.replace('0 1', '8 20');
+    service.analyzeInteractiveRichPosition(equivalentFen, { useLichess: true });
+    await flushAsync();
+    expect(api.get).toHaveBeenCalledTimes(1);
+    expect(stockfish.analyze).not.toHaveBeenCalled();
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it('reuses a persisted high-depth seed for awaited rich analysis without a lookup', async () => {
+    const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
+    const position = { ...richPosition(fen, 60), id: 1, positionId: 2 };
+    const found = await service.getOrAnalyzeRichPosition(fen, { seedPosition: position, useLichess: true });
+    expect(found.lines[0].depth).toBe(60);
+    expect(api.get).not.toHaveBeenCalled();
+    expect(stockfish.analyzeOnce).not.toHaveBeenCalled();
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it('coalesces overlapping cloud lookups for equivalent positions', async () => {
+    const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
+    const pending = new Subject<{ positionAnalysis: ReturnType<typeof richPosition> }>();
+    api.get.and.returnValue(pending);
+    service.analyzeInteractiveRichPosition(fen, { useLichess: true });
+    const equivalentFen = fen.replace('0 1', '8 20');
+    service.analyzeInteractiveRichPosition(equivalentFen, { useLichess: true });
+    expect(api.get).toHaveBeenCalledTimes(1);
+    pending.next({ positionAnalysis: richPosition(fen, 60) });
+    await flushAsync();
+    expect(stockfish.analyze).not.toHaveBeenCalled();
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
   it('uses the existing Stockfish fallback when the opted-in lookup has no usable analysis', async () => {
     const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
     service.analyzeInteractiveRichPosition(fen, { useLichess: true });

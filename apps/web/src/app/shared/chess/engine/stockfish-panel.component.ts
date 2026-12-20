@@ -9,6 +9,7 @@ interface EngineLineViewModel {
   score: string;
   moves: string;
   moveUci: string | null;
+  depth: number | null;
 }
 
 @Component({
@@ -33,6 +34,7 @@ export class StockfishPanelComponent {
         score: this.lineScoreLabel(line),
         moves: this.sanLine(line.pv.slice(0, 8)),
         moveUci: firstEngineUciMove(line.pv[0]),
+        depth: line.depth > 0 ? line.depth : null,
       } : null;
     });
   });

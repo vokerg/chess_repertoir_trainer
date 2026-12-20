@@ -175,6 +175,18 @@ export function completeEngineLines(lines: unknown, requirement: EngineLineRequi
   return complete ? requested : null;
 }
 
+const OPENING_CLOUD_MIN_DEPTH = 20;
+
+/** Cached rich opening analysis uses a higher threshold for every requested variation. */
+export function completeOpeningEngineLines(lines: unknown, legalMoves: ReadonlySet<string>): StoredEngineLine[] | null {
+  return completeEngineLines(lines, {
+    multipv: 3,
+    minimumDepth: OPENING_CLOUD_MIN_DEPTH,
+    minimumSecondaryDepth: OPENING_CLOUD_MIN_DEPTH,
+    legalMoves,
+  });
+}
+
 export function bestScoreCpWhiteFrom(input: StorePositionAnalysisInput, lines: StoredEngineLine[]): number | null {
   return input.bestScoreCpWhite ?? lines[0]?.scoreCpWhite ?? null;
 }
