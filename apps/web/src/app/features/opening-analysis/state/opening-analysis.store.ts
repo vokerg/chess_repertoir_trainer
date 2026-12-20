@@ -103,6 +103,7 @@ export class OpeningAnalysisStore implements OnDestroy {
 
   toggleEngine(): void {
     this.engineVisible.update((visible) => !visible);
+    if (this.engineVisible()) this.ensureEngineAnalysis(this.currentFen());
   }
 
   selectEvidenceTab(tab: OpeningEvidenceTab): void {
@@ -126,7 +127,8 @@ export class OpeningAnalysisStore implements OnDestroy {
 
   async refresh(): Promise<void> {
     const requestId = ++this.refreshRequestSeq;
-    const query = buildPageQuery(this.currentFen(), this.filters());
+    const fen = this.currentFen();
+    const query = buildPageQuery(fen, this.filters());
     this.performanceRequestSeq += 1;
     this.topGamesRequestSeq += 1;
     this.performanceLoading.set(false);
@@ -134,22 +136,30 @@ export class OpeningAnalysisStore implements OnDestroy {
     this.performance.set(null);
     this.topGames.set([]);
     this.openingBreakdowns.set([]);
-    if (this.activeEvidenceTab() === 'performance') void this.refreshPerformance(query);
-    if (this.activeEvidenceTab() === 'last-games') void this.refreshTopGames(query);
-    void this.refreshBreakdowns(query);
     this.loading.set(true);
     this.error.set(null);
     try {
-      const analysis = await firstValueFrom(this.api.getAnalysis(`${query}&includeCoverage=true`));
+      const positionRequest = firstValueFrom(this.api.getAnalysis(`${query}&includeCoverage=true`));
+      this.ensureEngineAnalysis(fen);
+      if (this.activeEvidenceTab() === 'performance') void this.refreshPerformance(query);
+      if (this.activeEvidenceTab() === 'last-games') void this.refreshTopGames(query);
+      void this.refreshBreakdowns(query);
+      const analysis = await positionRequest;
       if (requestId !== this.refreshRequestSeq) return;
       this.analysis.set(analysis);
       this.loading.set(false);
-      this.positionAnalysis.analyzeInteractiveRichPosition(this.currentFen(), { useLichess: true });
     } catch (error) {
       if (requestId !== this.refreshRequestSeq) return;
       this.error.set(readError(error, 'Could not load opening analysis.'));
       this.loading.set(false);
     }
+  }
+
+  private ensureEngineAnalysis(fen: string): void {
+    if (!this.engineVisible()) return;
+    const engine = this.engine();
+    if (engine.fen === fen && !engine.error && (engine.ready || engine.running || engine.lookupPending)) return;
+    this.positionAnalysis.analyzeInteractiveRichPosition(fen, { useLichess: true });
   }
 
   private async refreshPerformance(query: string): Promise<void> {

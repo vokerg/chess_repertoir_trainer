@@ -25,6 +25,7 @@ describe('OpeningAnalysisStore', () => {
   let store: OpeningAnalysisStore;
   let api: jasmine.SpyObj<PositionGameMovesApiService>;
   let positionAnalysis: jasmine.SpyObj<PositionAnalysisCacheService>;
+  let engineState: BehaviorSubject<EngineAnalysis>;
 
   beforeEach(() => {
     api = jasmine.createSpyObj<PositionGameMovesApiService>('PositionGameMovesApiService', [
@@ -34,10 +35,11 @@ describe('OpeningAnalysisStore', () => {
       'getTopGames',
       'getBreakdowns',
     ]);
+    engineState = new BehaviorSubject<EngineAnalysis>(EMPTY_ENGINE);
     positionAnalysis = jasmine.createSpyObj<PositionAnalysisCacheService>(
       'PositionAnalysisCacheService',
       ['analyzeInteractiveRichPosition', 'stop'],
-      { state$: new BehaviorSubject<EngineAnalysis>(EMPTY_ENGINE).asObservable() },
+      { state$: engineState.asObservable() },
     );
 
     api.getFacets.and.returnValue(of(emptyImportedGameFacets()));
@@ -102,6 +104,34 @@ describe('OpeningAnalysisStore', () => {
     await flushPromises();
 
     expect(api.getPerformance).toHaveBeenCalledTimes(2);
+  });
+
+  it('starts the engine lookup without waiting for the core position response', async () => {
+    const pending = deferred<OpeningAnalysisResponse>();
+    api.getAnalysis.and.returnValue(pending.observable);
+    const refresh = store.refresh();
+    expect(store.loading()).toBeTrue();
+    expect(positionAnalysis.analyzeInteractiveRichPosition).toHaveBeenCalledOnceWith(store.currentFen(), { useLichess: true });
+    expect(api.getPerformance).toHaveBeenCalled();
+    pending.next(coreResponse('startpos', 1));
+    await refresh;
+    expect(positionAnalysis.analyzeInteractiveRichPosition).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not request new engine analysis for filter changes on an already resolved position', async () => {
+    await store.refresh();
+    engineState.next({ ...EMPTY_ENGINE, fen: store.currentFen(), ready: true });
+    store.toggleTagFilter(104);
+    await flushPromises();
+    expect(positionAnalysis.analyzeInteractiveRichPosition).toHaveBeenCalledTimes(1);
+  });
+
+  it('defers engine lookup while the widget is hidden and starts it when shown', async () => {
+    store.toggleEngine();
+    await store.refresh();
+    expect(positionAnalysis.analyzeInteractiveRichPosition).not.toHaveBeenCalled();
+    store.toggleEngine();
+    expect(positionAnalysis.analyzeInteractiveRichPosition).toHaveBeenCalledOnceWith(store.currentFen(), { useLichess: true });
   });
 
   it('requests all ratings consistently and asks for coverage only on the core request', async () => {

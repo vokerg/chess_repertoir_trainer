@@ -38,6 +38,13 @@ export class StockfishPanelComponent {
       } : null;
     });
   });
+  protected readonly depthSummary = computed(() => {
+    const depths = this.lineSlots().flatMap((line) => line?.depth ? [line.depth] : []);
+    if (!depths.length) return null;
+    const minimum = Math.min(...depths);
+    const maximum = Math.max(...depths);
+    return minimum === maximum ? String(maximum) : `${minimum}–${maximum}`;
+  });
   protected readonly hasEngineLines = computed(() => this.lineSlots().some((line) => line !== null));
   protected readonly statusText = computed(() => {
     if (this.isCurrentFen() && this.analysis().error) return this.analysis().error;

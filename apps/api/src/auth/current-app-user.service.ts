@@ -128,19 +128,22 @@ export function createCurrentAppUserService(
             authSubject: identity.externalSubject,
           },
         },
-        select: { id: true },
       });
 
       let user;
       if (existing) {
         await assertDataLifecycleWriteAllowed(transaction, { userId: existing.id });
-        user = await transaction.appUser.update({
-          where: { id: existing.id },
-          data: {
-            email: identity.email,
-            displayName: identity.displayName,
-          },
-        });
+        const profileChanged = (identity.email !== undefined && existing.email !== identity.email)
+          || (identity.displayName !== undefined && existing.displayName !== identity.displayName);
+        user = profileChanged
+          ? await transaction.appUser.update({
+            where: { id: existing.id },
+            data: {
+              email: identity.email,
+              displayName: identity.displayName,
+            },
+          })
+          : existing;
       } else {
         user = await transaction.appUser.create({
           data: {

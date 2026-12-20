@@ -30,6 +30,15 @@ try {
   assert.equal(updated.user.email, 'updated@example.com');
   assert.equal(updated.user.displayName, 'Updated Name');
 
+  const unchanged = await CurrentAppUserService.resolveExternalUser({
+    provider,
+    externalSubject,
+    email: 'updated@example.com',
+    displayName: 'Updated Name',
+  });
+  assert.equal(unchanged.user.id, userId);
+  assert.equal(unchanged.user.updatedAt.toISOString(), updated.user.updatedAt.toISOString());
+
   console.log('External user resolution tests passed.');
 } finally {
   if (userId) await prisma.appUser.delete({ where: { id: userId } });
