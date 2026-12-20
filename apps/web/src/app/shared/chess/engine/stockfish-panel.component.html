@@ -4,41 +4,40 @@
     <div class="engine-warning-modern">{{ warning() }}</div>
   }
 
-  <div appListGroup>
-    @for (line of lineSlots(); track $index) {
-      @if (line && selectable() && line.moveUci) {
-        <button
-          type="button"
-          appListRow
-          class="engine-line-modern stockfish-line-slot stockfish-line-selectable"
-          [attr.aria-label]="'Play engine line: ' + line.moves + (line.depth ? ', depth ' + line.depth : '')"
-          (click)="selectMove(line.moveUci)"
-        >
-          <span class="engine-score-modern">{{ line.score }}</span>
-          <code [title]="line.moves">{{ line.moves }}</code>
-          @if (line.depth) {
-            <span class="engine-depth-modern" [title]="'Engine depth ' + line.depth" [attr.aria-label]="'Depth ' + line.depth">d{{ line.depth }}</span>
-          }
-        </button>
-      } @else if (line) {
-        <div appListRow class="engine-line-modern stockfish-line-slot">
-          <span class="engine-score-modern">{{ line.score }}</span>
-          <code [title]="line.moves">{{ line.moves }}</code>
-          @if (line.depth) {
-            <span class="engine-depth-modern" [title]="'Engine depth ' + line.depth" [attr.aria-label]="'Depth ' + line.depth">d{{ line.depth }}</span>
-          }
-        </div>
-      } @else if ($first && !hasEngineLines() && status) {
-        <div
-          appListRow
-          class="engine-line-modern stockfish-line-slot stockfish-status"
-          [class.status-error]="analysis().error"
-        >
-          <p role="status" [title]="status">{{ status }}</p>
-        </div>
-      } @else {
-        <div appListRow class="engine-line-modern stockfish-line-slot" aria-hidden="true"></div>
+  <div class="engine-lines-layout">
+    <div appListGroup>
+      @for (line of lineSlots(); track $index) {
+        @if (line && selectable() && line.moveUci) {
+          <button
+            type="button"
+            appListRow
+            class="engine-line-modern stockfish-line-slot stockfish-line-selectable"
+            [attr.aria-label]="'Play engine line: ' + line.moves"
+            (click)="selectMove(line.moveUci)"
+          >
+            <span class="engine-score-modern">{{ line.score }}</span>
+            <code [title]="line.moves">{{ line.moves }}</code>
+          </button>
+        } @else if (line) {
+          <div appListRow class="engine-line-modern stockfish-line-slot">
+            <span class="engine-score-modern">{{ line.score }}</span>
+            <code [title]="line.moves">{{ line.moves }}</code>
+          </div>
+        } @else if ($first && !hasEngineLines() && status) {
+          <div
+            appListRow
+            class="engine-line-modern stockfish-line-slot stockfish-status"
+            [class.status-error]="analysis().error"
+          >
+            <p role="status" [title]="status">{{ status }}</p>
+          </div>
+        } @else {
+          <div appListRow class="engine-line-modern stockfish-line-slot" aria-hidden="true"></div>
+        }
       }
+    </div>
+    @if (depthSummary(); as depth) {
+      <span class="engine-depth-modern" [title]="'Engine depth ' + depth" [attr.aria-label]="'Engine depth ' + depth">d{{ depth }}</span>
     }
   </div>
   @if (hasEngineLines() && status) {

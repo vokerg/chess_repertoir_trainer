@@ -9,9 +9,21 @@
   min-width: 0;
 }
 
+.engine-lines-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.engine-lines-layout > [appListGroup] {
+  flex: 1;
+  min-width: 0;
+}
+
 .engine-line-modern {
   --engine-line-text-height: 1.2rem;
-  grid-template-columns: 4.75rem minmax(0, 1fr) 1.65rem;
+  grid-template-columns: 4.75rem minmax(0, 1fr);
   block-size: calc(var(--engine-line-text-height) + 2 * var(--list-row-padding-block));
 }
 
@@ -42,8 +54,10 @@
   font-family: var(--ui-font-family-mono);
   font-size: 0.65rem;
   font-variant-numeric: tabular-nums;
-  line-height: var(--engine-line-text-height);
-  text-align: right;
+  line-height: 1.2rem;
+  margin-block-start: 0.35rem;
+  white-space: nowrap;
+  flex: none;
 }
 
 .engine-warning-modern {
@@ -86,7 +100,7 @@ p.stockfish-status {
 /* Keep in sync with VIEWPORT_BREAKPOINTS.compactMaxPx. */
 @media (max-width: 640px) {
   .engine-line-modern {
-    grid-template-columns: 4rem minmax(0, 1fr) 1.65rem;
+    grid-template-columns: 4rem minmax(0, 1fr);
     gap: 0.5rem;
   }
 }
