@@ -12,15 +12,20 @@ function fixture({ existing = { id: 1, createdAt: beforeDeletion }, deleted = []
   const calls = [];
   const transaction = {
     $executeRaw: async () => { calls.push('identity-lock'); },
-    $queryRaw: async () => { calls.push('targeted-tombstone'); return deleted; },
-    appUser: {
-      findUnique: async () => { calls.push('existing-user'); return existing; },
-    },
-    deletedAuthIdentityTombstone: {
-      findMany: async () => [{ identityKeyVersion: 1 }],
-      findFirst: async (query) => query.where.OR
-        ? knownTombstone
-        : { createdAt: deletionDate },
+    $queryRaw: async (query) => {
+      if (query.sql.includes('"keyVersions"')) {
+        calls.push('tombstone-lookup');
+        return [{ keyVersions: [1], operationId: knownTombstone?.operationId ?? null }];
+      }
+      if (query.sql.includes('"oldestTombstoneAt"')) {
+        calls.push('established-identity');
+        return existing ? [{
+          createdAt: existing.createdAt,
+          oldestTombstoneAt: deletionDate,
+          deletedOperationId: deleted[0]?.operationId ?? null,
+        }] : [];
+      }
+      throw new Error('Unexpected raw query');
     },
   };
   const database = { $transaction: async (callback) => callback(transaction) };
@@ -32,7 +37,7 @@ const missingKeys = new LifecycleHmacKeyring([]);
 {
   const { calls, transaction, database } = fixture();
   await createDeletedIdentityGuard(database, missingKeys).assertCanProvision(transaction, 'clerk', 'active-user');
-  assert.deepEqual(calls, ['identity-lock', 'existing-user', 'targeted-tombstone']);
+  assert.deepEqual(calls, ['identity-lock', 'tombstone-lookup', 'established-identity']);
 }
 
 for (const existing of [null, { id: 1, createdAt: deletionDate }, { id: 1, createdAt: new Date('2026-10-01') }]) {
@@ -58,7 +63,7 @@ for (const existing of [null, { id: 1, createdAt: deletionDate }, { id: 1, creat
     createDeletedIdentityGuard(database, partiallyConfigured).assertCanProvision(transaction, 'clerk', 'known-deleted-user'),
     (error) => error instanceof DeletedIdentityBlockedError && error.operationId === 43,
   );
-  assert.deepEqual(calls, ['identity-lock']);
+  assert.deepEqual(calls, ['identity-lock', 'tombstone-lookup']);
 }
 
 {
@@ -73,13 +78,13 @@ for (const existing of [null, { id: 1, createdAt: deletionDate }, { id: 1, creat
   const { calls, transaction, database } = fixture();
   const fullyConfigured = new LifecycleHmacKeyring([{ version: 1, secret: 'test-historical-key' }]);
   await createDeletedIdentityGuard(database, fullyConfigured).assertCanProvision(transaction, 'clerk', 'active-user');
-  assert.deepEqual(calls, ['identity-lock']);
+  assert.deepEqual(calls, ['identity-lock', 'tombstone-lookup']);
 }
 
 {
   const { calls, transaction, database } = fixture();
   const databaseFailure = new Error('Database unavailable');
-  transaction.deletedAuthIdentityTombstone.findMany = async () => { throw databaseFailure; };
+  transaction.$queryRaw = async () => { throw databaseFailure; };
   await assert.rejects(
     createDeletedIdentityGuard(database, missingKeys).assertCanProvision(transaction, 'clerk', 'active-user'),
     (error) => error === databaseFailure,

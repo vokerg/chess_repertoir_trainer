@@ -27,6 +27,26 @@ const positionAnalysisInclude = {
   },
 } as const;
 
+type PositionAnalysisWithIdentity = Prisma.PositionAnalysisGetPayload<{ include: typeof positionAnalysisInclude }>;
+type JoinedPositionAnalysisRow = Omit<PositionAnalysisWithIdentity, 'position'> & Pick<PositionAnalysisWithIdentity['position'], 'positionDataCompact'>;
+
+// Read the analysis and canonical identity together. Prisma's relation-loading
+// include performs a second query, which adds a database round trip to every lookup.
+const positionAnalysisLookupSql = Prisma.sql`
+  SELECT analysis.id, analysis."positionId", analysis."bestMoveUci", analysis."bestScoreCpWhite",
+         analysis."bestMateWhite", analysis.lines, position."positionDataCompact"
+  FROM "PositionAnalysis" AS analysis
+  JOIN "ImportedGamePosition" AS position ON position.id = analysis."positionId"
+`;
+
+async function lookupPositionAnalyses(predicate: Prisma.Sql): Promise<StoredPositionAnalysis[]> {
+  const rows = await prisma.$queryRaw<JoinedPositionAnalysisRow[]>`${positionAnalysisLookupSql} WHERE ${predicate}`;
+  return rows.map(({ positionDataCompact, ...row }) => compactPositionAnalysis({
+    ...row,
+    position: { id: row.positionId, positionDataCompact },
+  }));
+}
+
 const compactGameAnalysisRunInclude = {
   importedGame: {
     select: {
@@ -113,7 +133,7 @@ async function recordCompletedGameAnalysisActivity(
   }, tx);
 }
 
-function compactPositionAnalysis(row: any, fromCache = true) {
+function compactPositionAnalysis(row: PositionAnalysisWithIdentity, fromCache = true): StoredPositionAnalysis {
   return {
     id: row.id,
     positionId: row.positionId,
@@ -121,7 +141,7 @@ function compactPositionAnalysis(row: any, fromCache = true) {
     bestMoveUci: firstUciMove(row.bestMoveUci) ?? undefined,
     bestScoreCpWhite: row.bestScoreCpWhite ?? undefined,
     bestMateWhite: row.bestMateWhite ?? undefined,
-    lines: Array.isArray(row.lines) ? row.lines : [],
+    lines: Array.isArray(row.lines) ? row.lines as unknown as StoredEngineLine[] : [],
     fromCache,
   };
 }
@@ -260,14 +280,9 @@ export async function findOrCreatePositionByFen(fen: string) {
 }
 
 export async function getPositionAnalysisByFen(fen: string) {
-  const normalizedFen = normalizeFenForPosition(fen);
-  const positionDataCompact = compactPositionIdentity(normalizedFen);
-
-  const row = await prisma.positionAnalysis.findFirst({
-    where: { position: { positionDataCompact } },
-    include: positionAnalysisInclude,
-  });
-  return row ? compactPositionAnalysis(row) : null;
+  const positionDataCompact = compactPositionIdentity(normalizeFenForPosition(fen));
+  const [analysis] = await lookupPositionAnalyses(Prisma.sql`position."positionDataCompact" = ${positionDataCompact}`);
+  return analysis ?? null;
 }
 
 export async function getPositionAnalysesByFens(fens: string[]) {
@@ -277,19 +292,12 @@ export async function getPositionAnalysesByFens(fens: string[]) {
     identities.set(compactPositionMapKey(data), data);
   }
   if (!identities.size) return [];
-  const rows = await prisma.positionAnalysis.findMany({
-    where: { position: { positionDataCompact: { in: [...identities.values()] } } },
-    include: positionAnalysisInclude,
-  });
-  return rows.map((row) => compactPositionAnalysis(row));
+  return lookupPositionAnalyses(Prisma.sql`position."positionDataCompact" IN (${Prisma.join([...identities.values()])})`);
 }
 
 export async function getPositionAnalysisByPositionId(positionId: number) {
-  const row = await prisma.positionAnalysis.findUnique({
-    where: { positionId },
-    include: positionAnalysisInclude,
-  });
-  return row ? compactPositionAnalysis(row) : null;
+  const [analysis] = await lookupPositionAnalyses(Prisma.sql`analysis."positionId" = ${positionId}`);
+  return analysis ?? null;
 }
 
 const POSITION_ANALYSIS_WRITE_LOCK_NAMESPACE = 17_000_476;

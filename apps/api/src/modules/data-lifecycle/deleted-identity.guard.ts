@@ -155,30 +155,34 @@ async function findTombstone(
   provider: string,
   externalSubject: string,
 ): Promise<TombstoneRow | null> {
-  const persistedVersions = await transaction.deletedAuthIdentityTombstone.findMany({
-    where: { provider },
-    distinct: ['identityKeyVersion'],
-    select: { identityKeyVersion: true },
-  });
-  const missingVersions = persistedVersions
-    .map((row) => row.identityKeyVersion)
+  const digests = keyring.candidates(identityValue(provider, externalSubject), 'deleted-identity');
+  const matchingDigest = digests.length
+    ? Prisma.sql`(${Prisma.join(digests.map((digest) => Prisma.sql`
+      ("identityKeyVersion" = ${digest.keyVersion} AND "identityKeyHash" = ${digest.digest})
+    `), ' OR ')})`
+    : Prisma.sql`FALSE`;
+
+  // Both observations use the same snapshot after the identity lock is acquired.
+  // Aggregate versions in PostgreSQL and avoid a second database round trip.
+  const [lookup] = await transaction.$queryRaw<Array<{ keyVersions: number[]; operationId: number | null }>>(Prisma.sql`
+    SELECT
+      ARRAY(
+        SELECT DISTINCT "identityKeyVersion"
+        FROM "DeletedAuthIdentityTombstone"
+        WHERE "provider" = ${provider}
+      ) AS "keyVersions",
+      (
+        SELECT "operationId"
+        FROM "DeletedAuthIdentityTombstone"
+        WHERE "provider" = ${provider} AND ${matchingDigest}
+        ORDER BY "id" DESC
+        LIMIT 1
+      ) AS "operationId"
+  `);
+  if (lookup.operationId !== null) return { operationId: lookup.operationId };
+  const missingVersions = lookup.keyVersions
     .filter((version) => !keyring.hasVersion(version))
     .sort((left, right) => left - right);
-  const digests = keyring.candidates(identityValue(provider, externalSubject), 'deleted-identity');
-  if (digests.length > 0) {
-    const tombstone = await transaction.deletedAuthIdentityTombstone.findFirst({
-      where: {
-        provider,
-        OR: digests.map((digest) => ({
-          identityKeyVersion: digest.keyVersion,
-          identityKeyHash: digest.digest,
-        })),
-      },
-      orderBy: { id: 'desc' },
-      select: { operationId: true },
-    });
-    if (tombstone) return tombstone;
-  }
   if (missingVersions.length > 0) {
     throw new MissingDeletedIdentityKeyError(
       `Deleted identities exist for provider ${provider} with unconfigured HMAC key version(s): ${missingVersions.join(', ')}.`,
@@ -192,32 +196,36 @@ async function canResolveEstablishedIdentity(
   provider: string,
   externalSubject: string,
 ): Promise<boolean> {
-  // The caller holds the same identity lock as final deletion. Deletion inserts
-  // its tombstone and removes AppUser atomically, so this never creates a user.
-  const existing = await transaction.appUser.findUnique({
-    where: { authProvider_authSubject: { authProvider: provider, authSubject: externalSubject } },
-    select: { id: true, createdAt: true },
-  });
-  if (!existing) return false;
-
-  const oldestTombstone = await transaction.deletedAuthIdentityTombstone.findFirst({
-    where: { provider },
-    orderBy: { createdAt: 'asc' },
-    select: { createdAt: true },
-  });
+  // The caller holds the same identity lock as final deletion. Check the existing
+  // row, the oldest retained tombstone, and its operation history in one snapshot.
+  const [existing] = await transaction.$queryRaw<Array<{
+    createdAt: Date;
+    oldestTombstoneAt: Date | null;
+    deletedOperationId: number | null;
+  }>>(Prisma.sql`
+    SELECT app_user."createdAt",
+      (
+        SELECT "createdAt"
+        FROM "DeletedAuthIdentityTombstone"
+        WHERE "provider" = ${provider}
+        ORDER BY "createdAt" ASC
+        LIMIT 1
+      ) AS "oldestTombstoneAt",
+      (
+        SELECT tombstone."operationId"
+        FROM "DeletedAuthIdentityTombstone" AS tombstone
+        JOIN "DataLifecycleOperation" AS operation ON operation."id" = tombstone."operationId"
+        WHERE tombstone."provider" = ${provider}
+          AND operation."targetUserId" = app_user."id"
+        LIMIT 1
+      ) AS "deletedOperationId"
+    FROM "AppUser" AS app_user
+    WHERE app_user."authProvider" = ${provider} AND app_user."authSubject" = ${externalSubject}
+  `);
   // Only accounts established before any retained deletion qualify. A row
   // created after a deletion could itself be an incorrectly reprovisioned identity.
-  if (!oldestTombstone || existing.createdAt >= oldestTombstone.createdAt) return false;
-
-  const deleted = await transaction.$queryRaw<TombstoneRow[]>(Prisma.sql`
-    SELECT tombstone."operationId"
-    FROM "DeletedAuthIdentityTombstone" AS tombstone
-    JOIN "DataLifecycleOperation" AS operation ON operation."id" = tombstone."operationId"
-    WHERE tombstone."provider" = ${provider}
-      AND operation."targetUserId" = ${existing.id}
-    LIMIT 1
-  `);
-  if (deleted[0]) throw new DeletedIdentityBlockedError(deleted[0].operationId);
+  if (!existing || !existing.oldestTombstoneAt || existing.createdAt >= existing.oldestTombstoneAt) return false;
+  if (existing.deletedOperationId !== null) throw new DeletedIdentityBlockedError(existing.deletedOperationId);
   return true;
 }
 

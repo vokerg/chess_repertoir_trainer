@@ -15,6 +15,8 @@ The [fixed pilot](operations/position-data-pilot.md), [shadow rollout](operation
 - Compact rows store scalar best move/eval only: `bestMoveUci`, `bestScoreCpWhite`, and `bestMateWhite`. Their database `lines` value is SQL `NULL`. Imported-game analysis uses compact depth 12, MultiPV 1, and one PV move for classification.
 - Rich rows store scalar best move/eval and up to three engine lines/PVs. Interactive/free/opening/line-editor board analysis requests rich depth 18 and MultiPV 3. Rich rows are considered reusable for interactive navigation when the best line is depth 17 or deeper and the required legal PV lines are present.
 
+Single-position, position-ID and bulk FEN lookups retrieve the analysis and canonical compact identity in one indexed SQL join. The unique compact identity and position-analysis foreign key indexes support this lookup, avoiding a separate database round trip to load the related position.
+
 API responses keep a stable shape: `PositionAnalysis.lines` is always an array. Compact rows are exposed as `lines: []`.
 
 `ImportedGamePly` stores per-game analysis fields: `scoreLossCp` and `classificationCode`. These fields belong to the game ply because classification depends on the played move and game context, even when reusable eval data comes from `PositionAnalysis`.
