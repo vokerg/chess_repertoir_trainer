@@ -4,7 +4,7 @@ import { CurrentAppUserService } from '../../dist/auth/current-app-user.service.
 import {
   lichessCloudEvaluationClient,
   LichessCloudEvaluationError,
-} from '../../dist/modules/lab/cloud-evaluation/lichess-cloud-evaluation.client.js';
+} from '../../dist/modules/analysis/lichess-cloud-evaluation.client.js';
 
 const originalResolve = CurrentAppUserService.resolveDevUser;
 const originalFetch = lichessCloudEvaluationClient.fetchPosition;
@@ -32,6 +32,11 @@ try {
   await app.ready();
   const operation = app.swagger().paths['/api/lab/cloud-evaluation'].get;
   assert.equal(operation.operationId, 'getLabCloudEvaluation');
+  const analysisOperation = app.swagger().paths['/api/position-analysis'].get;
+  assert.equal(analysisOperation.operationId, 'getPositionAnalysis');
+  const useLichess = analysisOperation.parameters.find((p) => p.name === 'useLichess');
+  assert.equal(useLichess.required, false);
+  assert.deepEqual(useLichess.schema.enum, ['true', 'false']);
   assert.deepEqual(operation.tags, ['Lab']);
   assert.equal(operation.parameters.find((p) => p.name === 'fen').required, true);
   for (const status of ['200', '400', '401', '502', '503']) assert.ok(operation.responses[status]);

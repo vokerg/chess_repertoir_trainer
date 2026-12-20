@@ -83,7 +83,7 @@ interface OpponentPosition {
 
 const defaultDependencies: OpponentPreparationDependencies = {
   engine: {
-    get: (fen) => PositionAnalysisService.getStoredPositionSearch({ fen }),
+    get: (fen) => PositionAnalysisService.getPositionAnalysis(fen),
   },
   masters: {
     get: (fen, userId) => MastersExplorerService.getPosition(fen, userId),

@@ -197,7 +197,7 @@ function finalFen(game: ImportedGameForTagging): string | null {
 async function withFinalPositionAnalysis(game: ImportedGameForTagging): Promise<ImportedGameWithFinalPosition> {
   const fen = finalFen(game);
   if (!fen) return game;
-  const analysis = await PositionAnalysisService.getStoredPositionSearch({ fen });
+  const analysis = await PositionAnalysisService.getPositionAnalysis(fen);
   return {
     ...game,
     finalPositionAnalysis: analysis

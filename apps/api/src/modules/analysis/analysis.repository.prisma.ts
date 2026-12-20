@@ -281,28 +281,44 @@ export async function getPositionAnalysisByPositionId(positionId: number) {
   return row ? compactPositionAnalysis(row) : null;
 }
 
+const POSITION_ANALYSIS_WRITE_LOCK_NAMESPACE = 17_000_476;
+
+// The worker and interactive/cloud writers share these position-scoped transaction locks.
+// Sort bulk IDs to acquire locks in the same order without locking the Position table.
+async function lockPositionAnalysisWrites(tx: Prisma.TransactionClient, positionIds: number[]) {
+  const sortedIds = [...new Set(positionIds)].sort((left, right) => left - right);
+  await tx.$executeRaw(Prisma.sql`
+    SELECT pg_advisory_xact_lock(${POSITION_ANALYSIS_WRITE_LOCK_NAMESPACE}::integer, position_id)
+    FROM unnest(ARRAY[${Prisma.join(sortedIds)}]::integer[]) AS positions(position_id)
+    ORDER BY position_id
+  `);
+}
+
 export async function upsertPositionAnalysis(positionId: number, data: StorePositionAnalysisInput) {
   const normalized = normalizedPositionAnalysisInput(data);
-  const existing = await prisma.positionAnalysis.findUnique({ where: { positionId } });
+  return prisma.$transaction(async (tx) => {
+    await lockPositionAnalysisWrites(tx, [positionId]);
+    const existing = await tx.positionAnalysis.findUnique({ where: { positionId } });
 
-  const row = existing
-    ? await prisma.positionAnalysis.update({
-      where: { positionId },
-      data: positionAnalysisWriteData(existing, normalized),
-      include: positionAnalysisInclude,
-    })
-    : await prisma.positionAnalysis.create({
-      data: {
-        positionId,
-        bestMoveUci: normalized.bestMoveUci,
-        bestScoreCpWhite: normalized.bestScoreCpWhite,
-        bestMateWhite: normalized.bestMateWhite,
-        lines: linesJsonInput(normalized.linesToPersist),
-      },
-      include: positionAnalysisInclude,
-    });
+    const row = existing
+      ? await tx.positionAnalysis.update({
+        where: { positionId },
+        data: positionAnalysisWriteData(existing, normalized),
+        include: positionAnalysisInclude,
+      })
+      : await tx.positionAnalysis.create({
+        data: {
+          positionId,
+          bestMoveUci: normalized.bestMoveUci,
+          bestScoreCpWhite: normalized.bestScoreCpWhite,
+          bestMateWhite: normalized.bestMateWhite,
+          lines: linesJsonInput(normalized.linesToPersist),
+        },
+        include: positionAnalysisInclude,
+      });
 
-  return compactPositionAnalysis(row, false);
+    return compactPositionAnalysis(row, false);
+  });
 }
 
 export async function upsertPositionAnalysesBulk(inputs: StorePositionAnalysisInput[]): Promise<StoredPositionAnalysis[]> {
@@ -339,6 +355,7 @@ export async function upsertPositionAnalysesBulk(inputs: StorePositionAnalysisIn
       };
     });
 
+    await lockPositionAnalysisWrites(tx, upsertRows.map((row) => row.positionId));
     const existingRows = await tx.positionAnalysis.findMany({
       where: { positionId: { in: upsertRows.map((row) => row.positionId) } },
     });

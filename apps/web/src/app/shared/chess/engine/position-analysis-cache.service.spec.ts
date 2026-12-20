@@ -145,6 +145,30 @@ describe('PositionAnalysisCacheService', () => {
     );
   });
 
+  it('opts into Lichess despite usable depth-18 memory and reuses the saved upgrade without local analysis', async () => {
+    const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
+    api.get.and.returnValue(of({ positionAnalysis: richPosition(fen, 18) }));
+    service.analyzeInteractiveRichPosition(fen);
+    await flushAsync();
+    expect(api.get).toHaveBeenCalledWith(`/position-analysis?fen=${encodeURIComponent(fen)}`);
+    expect(stockfish.analyze).not.toHaveBeenCalled();
+
+    api.get.and.returnValue(of({ positionAnalysis: richPosition(fen, 25) }));
+    service.analyzeInteractiveRichPosition(fen, { useLichess: true });
+    await flushAsync();
+    expect(api.get).toHaveBeenCalledWith(`/position-analysis?fen=${encodeURIComponent(fen)}&useLichess=true`);
+    expect(stockfish.analyze).not.toHaveBeenCalled();
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it('uses the existing Stockfish fallback when the opted-in lookup has no usable analysis', async () => {
+    const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
+    service.analyzeInteractiveRichPosition(fen, { useLichess: true });
+    await flushAsync();
+    expect(api.get).toHaveBeenCalledWith(`/position-analysis?fen=${encodeURIComponent(fen)}&useLichess=true`);
+    expect(stockfish.analyze).toHaveBeenCalledWith(fen, jasmine.objectContaining({ depth: 18, multipv: 3 }));
+  });
+
   it('completed rich interactive analysis POSTs rich storage with 3 lines', async () => {
     const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
     api.post.and.returnValue(

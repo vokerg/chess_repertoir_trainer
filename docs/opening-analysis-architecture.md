@@ -7,7 +7,7 @@ Opening analysis is panel-shaped. The opening explorer needs next moves quickly,
 - `GET /api/opening-analysis`: core endpoint for first render. Query params are `fen` plus the imported-game filters from the games explorer. Response includes `fen`, `normalizedFen`, `bookOpening`, `sideToMove`, `fullMoveNumber`, `ratedOnly`, `occurrences`, position `games` WDL, `nextMoves`, and `appliedFilters`.
 - `GET /api/opening-analysis/performance`: performance panel endpoint. Query params are `fen` plus the same imported-game filters. Response includes `fen`, `normalizedFen`, `performance`, and `appliedFilters`.
 - `GET /api/opening-analysis/top-games`: recent games panel endpoint. Query params are `fen`, the same imported-game filters, and `limit` from 1 to 50. Each top game contains only `id`, `provider`, `endedAt`, `speedCategory`, white/black player summaries, `resultForUser`, opening, `moveNumber`, `nextMoveUci`, and `nextMoveSan`; it does not load tags or full game detail.
-- `GET /api/position-analysis`: stored engine-analysis lookup. Query params include `fen`. Response is `{ positionAnalysis }`; it never starts an engine.
+- `GET /api/position-analysis`: stored engine-analysis lookup. Query params include `fen` and optional `useLichess=true`. Response is `{ positionAnalysis }`. The opt-in lookup can persist suitable Lichess cloud evaluations and never starts an engine.
 - `GET /api/courses/position-suggestions`: course suggestion lookup. Query params include `fen`. Response is `{ normalizedFen, suggestions }`.
 
 ## Query Shape
@@ -34,7 +34,7 @@ Opening Analysis defaults to White and includes rated and casual games. Its requ
 
 The opening explorer starts the core request first and uses it to render board context, WDL, and next moves. Core, performance, and top games remain separate requests because they serve independent panels and query shapes. Performance and top games load through separate store commands with separate loading/error state and request sequence guards. Stale responses from older positions are ignored.
 
-The engine panel is not seeded from `/api/opening-analysis`; `PositionAnalysisCacheService` performs the stored lookup through `/api/position-analysis` and then starts live local analysis when needed. This avoids duplicate stored-analysis fetches in the opening flow.
+The engine panel is not seeded from `/api/opening-analysis`; `PositionAnalysisCacheService` performs the shared lookup through `/api/position-analysis?useLichess=true` and then starts live local analysis when needed. The server applies the [opt-in cloud upgrade policy](position-analysis-cache.md#opt-in-lichess-cloud-evaluation). The same opt-in rich lookup can support the future opening tree, including previously analysed positions.
 
 Line editor uses the core endpoint for candidate moves. Free analysis uses the top-games endpoint for its "my games" panel. Mobile opening analysis treats `topGames` as optional unless it adds an explicit top-games request.
 

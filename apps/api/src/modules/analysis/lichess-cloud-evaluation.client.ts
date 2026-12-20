@@ -1,6 +1,6 @@
 import { Chess, type Square } from 'chess.js';
 import { z } from 'zod';
-import type { CloudEvaluationResponse } from '@chess-trainer/contracts/lab';
+import type { CloudEvaluationResponse } from '@chess-trainer/contracts/analysis';
 import {
   normalizeFenForPosition,
   UCI_MOVE_RE,

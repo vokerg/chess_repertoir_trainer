@@ -4,7 +4,7 @@ import {
   createLichessCloudEvaluationClient,
   LichessCloudEvaluationError,
   parseCloudEvaluationFen,
-} from '../../dist/modules/lab/cloud-evaluation/lichess-cloud-evaluation.client.js';
+} from '../../dist/modules/analysis/lichess-cloud-evaluation.client.js';
 
 const initial = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const castleFen = 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1';

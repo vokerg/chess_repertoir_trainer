@@ -1,5 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { Chess } from 'chess.js';
+import type { PositionAnalysisBulkResponse, PositionAnalysisLookupResponse, PositionAnalysisStoreResponse } from '@chess-trainer/contracts/analysis';
 import {
   effectiveScoreCpWhite,
   firstUciMove,
@@ -38,14 +39,6 @@ export interface PositionAnalysisCache {
   fromCache?: boolean;
 }
 
-interface PositionAnalysisResponse {
-  positionAnalysis: PositionAnalysisCache | null;
-}
-
-interface BulkPositionAnalysisResponse {
-  positionAnalyses: PositionAnalysisCache[];
-}
-
 export type PositionAnalysisPersistenceMode = 'compact' | 'rich';
 export type PositionAnalysisCacheRequirement = 'best-eval' | 'lines';
 
@@ -68,6 +61,7 @@ export interface CachedPositionAnalysisOptions {
   persistMode?: 'await' | 'background';
   persistenceMode?: PositionAnalysisPersistenceMode;
   cacheRequirement?: PositionAnalysisCacheRequirement;
+  useLichess?: boolean;
 }
 
 export interface PositionAnalysisSeedCandidate {
@@ -137,13 +131,14 @@ export class PositionAnalysisCacheService implements OnDestroy {
 
   analyzeInteractiveRichPosition(
     fen: string,
-    options: { seedPosition?: PositionAnalysisCache | null } = {},
+    options: { seedPosition?: PositionAnalysisCache | null; useLichess?: boolean } = {},
   ): void {
     this.analyze(fen, {
       depth: RICH_INTERACTIVE_ANALYSIS_DEPTH,
       requiredDepth: RICH_INTERACTIVE_CACHE_MIN_DEPTH,
       multipv: DEFAULT_INTERACTIVE_MULTIPV,
       seedPosition: options.seedPosition,
+      useLichess: options.useLichess,
       persistenceMode: 'rich',
       cacheRequirement: 'lines',
     });
@@ -154,6 +149,7 @@ export class PositionAnalysisCacheService implements OnDestroy {
     options: {
       seedPosition?: PositionAnalysisCache | null;
       keepAlive?: boolean;
+      useLichess?: boolean;
     } = {},
   ): Promise<PositionAnalysisCache> {
     return this.getOrAnalyzePosition(fen, {
@@ -162,6 +158,7 @@ export class PositionAnalysisCacheService implements OnDestroy {
       multipv: DEFAULT_INTERACTIVE_MULTIPV,
       seedPosition: options.seedPosition,
       keepAlive: options.keepAlive,
+      useLichess: options.useLichess,
       persistenceMode: 'rich',
       cacheRequirement: 'lines',
     });
@@ -208,17 +205,17 @@ export class PositionAnalysisCacheService implements OnDestroy {
       requiredDepth,
       cacheRequirement,
     );
-    if (seed) {
+    if (seed && !options.useLichess) {
       this.rememberPosition(fen, seed);
       return seed;
     }
 
     const memoryCached = this.memoryPosition(fen, multipv, requiredDepth, cacheRequirement);
-    if (memoryCached) return memoryCached;
+    if (memoryCached && !options.useLichess) return memoryCached;
 
-    if (!this.isKnownRemoteMiss(fen)) {
+    if (options.useLichess || !this.isKnownRemoteMiss(fen)) {
       const cached = this.usablePosition(
-        await this.lookupPosition(fen),
+        await this.lookupPosition(fen, options.useLichess),
         fen,
         multipv,
         requiredDepth,
@@ -228,6 +225,12 @@ export class PositionAnalysisCacheService implements OnDestroy {
         this.rememberPosition(fen, cached);
         return cached;
       }
+    }
+
+    const localFallback = seed ?? memoryCached;
+    if (localFallback) {
+      this.rememberPosition(fen, localFallback);
+      return localFallback;
     }
 
     const fallbackSeed = options.seedPosition;
@@ -315,7 +318,7 @@ export class PositionAnalysisCacheService implements OnDestroy {
 
     try {
       const response = await firstValueFrom(
-        this.api.post<BulkPositionAnalysisResponse>('/position-analysis/bulk-lookup', {
+        this.api.post<PositionAnalysisBulkResponse>('/position-analysis/bulk-lookup', {
           fens: fensToLookup,
         }),
       );
@@ -402,20 +405,20 @@ export class PositionAnalysisCacheService implements OnDestroy {
       requiredDepth,
       cacheRequirement,
     );
-    if (seed) {
+    if (seed && !options.useLichess) {
       this.rememberPosition(fen, seed);
       this.emit(this.mapPositionAnalysis(seed, fen));
       return;
     }
 
     const memoryCached = this.memoryPosition(fen, multipv, requiredDepth, cacheRequirement);
-    if (memoryCached) {
+    if (memoryCached && !options.useLichess) {
       this.emit(this.mapPositionAnalysis(memoryCached, fen));
       return;
     }
 
     const cached = this.usablePosition(
-      await this.lookupPosition(fen),
+      await this.lookupPosition(fen, options.useLichess),
       fen,
       multipv,
       requiredDepth,
@@ -425,6 +428,13 @@ export class PositionAnalysisCacheService implements OnDestroy {
     if (cached) {
       this.rememberPosition(fen, cached);
       this.emit(this.mapPositionAnalysis(cached, fen));
+      return;
+    }
+
+    const localFallback = seed ?? memoryCached;
+    if (localFallback) {
+      this.rememberPosition(fen, localFallback);
+      this.emit(this.mapPositionAnalysis(localFallback, fen));
       return;
     }
 
@@ -452,11 +462,11 @@ export class PositionAnalysisCacheService implements OnDestroy {
     });
   }
 
-  private async lookupPosition(fen: string): Promise<PositionAnalysisCache | null> {
+  private async lookupPosition(fen: string, useLichess = false): Promise<PositionAnalysisCache | null> {
     try {
       const encodedFen = encodeURIComponent(fen);
       const response = await firstValueFrom(
-        this.api.get<PositionAnalysisResponse>(`/position-analysis?fen=${encodedFen}`),
+        this.api.get<PositionAnalysisLookupResponse>(`/position-analysis?fen=${encodedFen}${useLichess ? '&useLichess=true' : ''}`),
       );
       return response.positionAnalysis;
     } catch {
@@ -534,7 +544,7 @@ export class PositionAnalysisCacheService implements OnDestroy {
     persistenceMode: PositionAnalysisPersistenceMode,
   ): Promise<PositionAnalysisCache> {
     const response = await firstValueFrom(
-      this.api.post<PositionAnalysisResponse>(
+      this.api.post<PositionAnalysisStoreResponse>(
         '/position-analysis/store',
         this.toStoreRequest(fen, positionAnalysis, persistenceMode),
       ),
@@ -618,7 +628,7 @@ export class PositionAnalysisCacheService implements OnDestroy {
       ),
     );
     const response = await firstValueFrom(
-      this.api.post<BulkPositionAnalysisResponse>('/position-analysis/bulk-store', {
+      this.api.post<PositionAnalysisBulkResponse>('/position-analysis/bulk-store', {
         positions,
       }),
     );

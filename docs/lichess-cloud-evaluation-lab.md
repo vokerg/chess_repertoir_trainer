@@ -23,7 +23,7 @@ A hit returns `{ source: "LICHESS_CLOUD", depth, knodes, positionAnalysis }`.
 
 - `fen`, `normalizedFen`, `bestMoveUci`, `bestScoreCpWhite`, `bestMateWhite`;
 - `lines` with `multipv`, `depth`, `moveUci`, `scoreCpWhite` or `mateWhite`, `pvUci`;
-- `persistenceMode: "rich"` for potential later use by the existing store method.
+- `persistenceMode: "rich"` for use by the existing store method in the opt-in analysis workflow.
 
 No `id` or `positionId` is supplied: these only exist for persisted rows.
 Lichess evaluations are already White-centric; **do not reverse the sign**.
@@ -31,11 +31,9 @@ UCI_Chess960 castling is converted to ordinary UCI, and every returned PV is
 replayed with chess.js before inclusion. Invalid PVs are dropped, and a response
 with no usable PVs fails rather than inserting invalid cache evidence.
 
-## Explicit non-goals
+## Production integration
 
-No Prisma changes, automatic cache seeding, imported-game analysis changes,
-engine fallback, scheduled bulk requests, changes to opening analysis, or
-production activation outside the optional Lab page.
+The upstream client now belongs to the analysis module. Opening Analysis can use it through the [shared position-analysis lookup](position-analysis-cache.md#opt-in-lichess-cloud-evaluation), which applies a depth threshold and persists qualifying results. The Lab endpoint retains its diagnostic, read-only behavior. Both callers share the provider instance and its serialized requests and rate-limit cooldown.
 
 Lichess API documentation:
 https://lichess.org/api#tag/Analysis/operation/apiCloudEval
