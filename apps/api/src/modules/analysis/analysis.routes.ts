@@ -46,7 +46,9 @@ const analysisModule: FastifyPluginAsyncZod = async (app) => {
       const auth = requireAuth(request, reply);
       if (!auth) return;
       try {
-        const positionAnalysis = await PositionAnalysisService.getPositionAnalysis(request.query.fen, request.query.useLichess === 'true');
+        const useLichess = request.query.useLichess === 'true';
+        if (useLichess) reply.header('Cache-Control', 'private, no-store');
+        const positionAnalysis = await PositionAnalysisService.getPositionAnalysis(request.query.fen, useLichess);
         return { positionAnalysis };
       } catch (err: any) {
         reply.code(400);

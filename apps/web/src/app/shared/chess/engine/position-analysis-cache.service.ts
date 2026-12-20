@@ -4,6 +4,8 @@ import type { PositionAnalysisBulkResponse, PositionAnalysisLookupResponse, Posi
 import {
   effectiveScoreCpWhite,
   firstUciMove,
+  getLegalMoves,
+  completeEngineLines,
   scoreFromSideToMoveToWhite,
   scoreFromWhiteToSideToMove,
   shapePositionAnalysisForStorage,
@@ -417,6 +419,11 @@ export class PositionAnalysisCacheService implements OnDestroy {
       return;
     }
 
+    const localFallback = seed ?? memoryCached;
+    this.emit({
+      ...(localFallback ? this.mapPositionAnalysis(localFallback, fen) : this.stateSubject.value),
+      lookupPending: true,
+    });
     const cached = this.usablePosition(
       await this.lookupPosition(fen, options.useLichess),
       fen,
@@ -431,7 +438,6 @@ export class PositionAnalysisCacheService implements OnDestroy {
       return;
     }
 
-    const localFallback = seed ?? memoryCached;
     if (localFallback) {
       this.rememberPosition(fen, localFallback);
       this.emit(this.mapPositionAnalysis(localFallback, fen));
@@ -716,9 +722,8 @@ export class PositionAnalysisCacheService implements OnDestroy {
         : null;
     }
     if (!bestMove && !position.lines?.length) return null;
-    return this.hasRequestedLines(position, requestedMultipv, requestedDepth, fen)
-      ? position
-      : null;
+    const lines = this.requestedLines(position, requestedMultipv, requestedDepth, fen);
+    return lines ? { ...position, lines } : null;
   }
 
   private normalizeSeed(
@@ -727,34 +732,18 @@ export class PositionAnalysisCacheService implements OnDestroy {
     return position ? { ...position, lines: position.lines ?? [] } : null;
   }
 
-  private hasRequestedLines(
+  private requestedLines(
     position: PositionAnalysisCache,
     requestedMultipv: number,
     requestedDepth: number,
     fen?: string,
-  ): boolean {
-    const requiredLines = this.requiredLineCount(requestedMultipv, fen);
-    const lines = Array.isArray(position.lines) ? position.lines : [];
-    if (lines.length < requiredLines) return false;
-    const requestedLines = lines.slice(0, requiredLines);
-    const bestLineDepth = requestedLines[0]?.depth;
-    if (typeof bestLineDepth !== 'number' || bestLineDepth < requestedDepth) return false;
-    return requestedLines.every(
-      (line) =>
-        (firstUciMove(line.moveUci) || firstUciMove(line.pvUci?.[0])) &&
-        typeof line.depth === 'number',
-    );
-  }
-
-  private requiredLineCount(requestedMultipv: number, fen?: string): number {
-    const requestedLines = Math.max(1, Math.min(3, Math.floor(requestedMultipv || 1)));
-    if (!fen) return requestedLines;
-    try {
-      const legalMoves = new Chess(fen).moves().length;
-      return Math.max(1, Math.min(requestedLines, legalMoves || requestedLines));
-    } catch {
-      return requestedLines;
-    }
+  ): PositionAnalysisLine[] | null {
+    const legalMoves = fen ? new Set(getLegalMoves(fen).map((move) => move.uci)) : undefined;
+    return completeEngineLines(position.lines, {
+      multipv: requestedMultipv,
+      minimumDepth: requestedDepth,
+      legalMoves,
+    });
   }
 
   private positionMatchesFen(position: PositionAnalysisCache, fen: string): boolean {

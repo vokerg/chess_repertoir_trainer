@@ -148,6 +148,33 @@ export function normalizeStoredEngineLines(lines?: readonly unknown[] | null): S
   });
 }
 
+export interface EngineLineRequirement {
+  multipv: number;
+  minimumDepth: number;
+  minimumSecondaryDepth?: number;
+  legalMoves?: ReadonlySet<string>;
+}
+
+/** Return normalized variations only when they provide complete evidence for the requested profile. */
+export function completeEngineLines(lines: unknown, requirement: EngineLineRequirement): StoredEngineLine[] | null {
+  if (!Array.isArray(lines)) return null;
+  const multipv = Math.max(1, Math.min(3, Math.floor(requirement.multipv)));
+  const required = Math.min(multipv, requirement.legalMoves?.size ?? multipv);
+  if (!required) return null;
+  const normalized = normalizeStoredEngineLines(lines);
+  if (requirement.legalMoves && normalized.length > requirement.legalMoves.size) return null;
+  const requested = normalized.slice(0, required);
+  const moves = new Set(requested.map((line) => line.moveUci));
+  const complete = requested.length === required && moves.size === required && requested.every((line, index) => {
+    const minimumDepth = index === 0 ? requirement.minimumDepth : requirement.minimumSecondaryDepth ?? 0;
+    return line.multipv === index + 1 &&
+      typeof line.depth === 'number' && line.depth >= minimumDepth &&
+      !!line.moveUci && (!requirement.legalMoves || requirement.legalMoves.has(line.moveUci)) &&
+      ((line.scoreCpWhite !== undefined) !== (line.mateWhite !== undefined));
+  });
+  return complete ? requested : null;
+}
+
 export function bestScoreCpWhiteFrom(input: StorePositionAnalysisInput, lines: StoredEngineLine[]): number | null {
   return input.bestScoreCpWhite ?? lines[0]?.scoreCpWhite ?? null;
 }

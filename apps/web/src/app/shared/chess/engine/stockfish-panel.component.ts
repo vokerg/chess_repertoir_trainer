@@ -41,6 +41,7 @@ export class StockfishPanelComponent {
     if (this.isCurrentFen() && this.analysis().error) return this.analysis().error;
     if (this.hasEngineLines()) return null;
     if (!this.isCurrentFen()) return 'Waiting for this position...';
+    if (this.analysis().lookupPending) return 'Looking up analysis...';
     if (this.analysis().running) return 'Analysing position...';
     return 'No engine lines.';
   });

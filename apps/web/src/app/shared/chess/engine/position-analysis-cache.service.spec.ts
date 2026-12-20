@@ -1,4 +1,4 @@
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 import {
   COMPACT_GAME_ANALYSIS_DEPTH,
   COMPACT_GAME_MULTIPV,
@@ -161,12 +161,55 @@ describe('PositionAnalysisCacheService', () => {
     expect(api.post).not.toHaveBeenCalled();
   });
 
+  it('keeps usable local lines visible while a cloud upgrade is pending', async () => {
+    const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
+    api.get.and.returnValue(of({ positionAnalysis: richPosition(fen, 18) }));
+    service.analyzeInteractiveRichPosition(fen);
+    await flushAsync();
+    const pending = new Subject<{ positionAnalysis: ReturnType<typeof richPosition> }>();
+    api.get.and.returnValue(pending);
+    const states: EngineAnalysis[] = [];
+    const subscription = service.state$.subscribe((state) => states.push(state));
+    service.analyzeInteractiveRichPosition(fen, { useLichess: true });
+    expect(states.at(-1)?.lookupPending).toBeTrue();
+    expect(states.at(-1)?.lines[0].depth).toBe(18);
+    pending.next({ positionAnalysis: richPosition(fen, 25) });
+    await flushAsync();
+    expect(states.at(-1)?.lookupPending).toBeUndefined();
+    expect(states.at(-1)?.lines[0].depth).toBe(25);
+    expect(stockfish.analyze).not.toHaveBeenCalled();
+    subscription.unsubscribe();
+  });
+
+  it('returns a persisted cloud upgrade from the awaited rich lookup used by opening workflows', async () => {
+    const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
+    api.get.and.returnValue(of({ positionAnalysis: richPosition(fen, 25) }));
+    const result = await service.getOrAnalyzeRichPosition(fen, {
+      seedPosition: richPosition(fen, 18),
+      useLichess: true,
+    });
+    expect(api.get).toHaveBeenCalledWith(`/position-analysis?fen=${encodeURIComponent(fen)}&useLichess=true`);
+    expect(result.lines[0].depth).toBe(25);
+    expect(stockfish.analyzeOnce).not.toHaveBeenCalled();
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
   it('uses the existing Stockfish fallback when the opted-in lookup has no usable analysis', async () => {
     const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
     service.analyzeInteractiveRichPosition(fen, { useLichess: true });
     await flushAsync();
     expect(api.get).toHaveBeenCalledWith(`/position-analysis?fen=${encodeURIComponent(fen)}&useLichess=true`);
     expect(stockfish.analyze).toHaveBeenCalledWith(fen, jasmine.objectContaining({ depth: 18, multipv: 3 }));
+  });
+
+  it('falls back for a cached result with duplicate MultiPV ranks even after a cloud lookup', async () => {
+    const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
+    const cached = richPosition(fen, 25);
+    cached.lines = cached.lines.map((line) => ({ ...line, multipv: 1 }));
+    api.get.and.returnValue(of({ positionAnalysis: cached }));
+    service.analyzeInteractiveRichPosition(fen, { useLichess: true });
+    await flushAsync();
+    expect(stockfish.analyze).toHaveBeenCalled();
   });
 
   it('completed rich interactive analysis POSTs rich storage with 3 lines', async () => {

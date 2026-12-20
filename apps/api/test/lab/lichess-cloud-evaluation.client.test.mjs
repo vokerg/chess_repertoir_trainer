@@ -8,12 +8,15 @@ import {
 
 const initial = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const castleFen = 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1';
+const blackToMove = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
 const payload = {
+  fen: initial,
   depth: 24,
   knodes: 10023,
   pvs: [
     { moves: 'e2e4 e7e5 g1f3', cp: 35 },
     { moves: 'd2d4 d7d5', cp: 18 },
+    { moves: 'd2d4 g8f6', cp: 20 }, // Duplicate first moves do not consume a MultiPV slot.
     { moves: 'e2e5', cp: 99 }, // Illegal PV is never exposed to the cache.
     { moves: 'g1f3 g8f6', cp: 12 },
   ],
@@ -61,7 +64,17 @@ const payload = {
 {
   const client = createLichessCloudEvaluationClient({
     fetchImpl: async () => new Response(JSON.stringify({
-      depth: 30, knodes: 500, pvs: [{ moves: 'e1h1', mate: 3 }],
+      ...payload, fen: initial.split(' ').slice(0, 4).join(' ') + ' 4 20',
+    })),
+  });
+  const result = await client.fetchPosition(initial);
+  assert.equal(result.positionAnalysis.fen, initial, 'move counters need not match canonical position identity');
+}
+
+{
+  const client = createLichessCloudEvaluationClient({
+    fetchImpl: async () => new Response(JSON.stringify({
+      fen: castleFen, depth: 30, knodes: 500, pvs: [{ moves: 'e1h1', mate: 3 }],
     }), { status: 200 }),
   });
   const result = await client.fetchPosition(castleFen);
@@ -74,10 +87,9 @@ const payload = {
 {
   const client = createLichessCloudEvaluationClient({
     fetchImpl: async () => new Response(JSON.stringify({
-      depth: 19, knodes: 330, pvs: [{ moves: 'e7e5', cp: -17 }],
+      fen: blackToMove, depth: 19, knodes: 330, pvs: [{ moves: 'e7e5', cp: -17 }],
     }), { status: 200 }),
   });
-  const blackToMove = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
   const result = await client.fetchPosition(blackToMove);
   assert.equal(result.positionAnalysis.bestScoreCpWhite, -17, 'Lichess scores already use White POV');
   assert.equal(parseCloudEvaluationFen(blackToMove.split(' ').slice(0, 4).join(' ')).normalizedFen,
@@ -141,7 +153,7 @@ const payload = {
 {
   const client = createLichessCloudEvaluationClient({
     fetchImpl: async () => new Response(JSON.stringify({
-      depth: 15, knodes: 20, pvs: [{ moves: 'e2e5', cp: 10 }],
+      fen: initial, depth: 15, knodes: 20, pvs: [{ moves: 'e2e5', cp: 10 }],
     }), { status: 200 }),
   });
   await assert.rejects(client.fetchPosition(initial),
@@ -183,6 +195,9 @@ for (const stallBody of [false, true]) {
 
 for (const invalidPayload of [
   { ...payload, depth: -1 },
+  { ...payload, fen: undefined },
+  { ...payload, fen: 'not a fen' },
+  { ...payload, fen: initial.replace(' KQkq ', ' - ') }, // Same legal PVs, different castling rights.
   { ...payload, pvs: [{ moves: 'e2e4' }] },
   { ...payload, pvs: [{ moves: 'e2e4', cp: 1, mate: 1 }] },
   { ...payload, pvs: [{ moves: 'e2e4', cp: 32768 }] },

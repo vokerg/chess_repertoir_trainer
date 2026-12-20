@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   firstUciMove,
+  completeEngineLines,
   normalizeStoredEngineLines,
   parseUciInfoLine,
   scoreFromSideToMoveToWhite,
@@ -65,6 +66,24 @@ describe('stockfish analysis helpers', () => {
       { multipv: 1, depth: 18, moveUci: 'e2e4', scoreCpWhite: 32, pvUci: ['e2e4'] },
       { multipv: 3, depth: 0, moveUci: 'd2d4', pvUci: ['d2d4'] },
     ]);
+  });
+
+  it('requires distinct scored legal moves and consecutive MultiPV ranks for a complete profile', () => {
+    const legalMoves = new Set(['e2e4', 'd2d4', 'g1f3']);
+    const lines = [...legalMoves].map((moveUci, index) => ({
+      multipv: index + 1, depth: 25 - index, moveUci, pvUci: [moveUci], scoreCpWhite: 10,
+    }));
+    const requirement = { multipv: 3, minimumDepth: 20, minimumSecondaryDepth: 20, legalMoves };
+    expect(completeEngineLines(lines, requirement)).not.toBeNull();
+    expect(completeEngineLines(lines.slice(0, 2), requirement)).toBeNull();
+    expect(completeEngineLines([lines[0], lines[1], { ...lines[2], multipv: 2 }], requirement)).toBeNull();
+    expect(completeEngineLines([lines[0], { ...lines[0], multipv: 2 }, lines[2]], requirement)).toBeNull();
+    expect(completeEngineLines([lines[0], lines[1], { ...lines[2], moveUci: 'a2a3', pvUci: ['a2a3'] }], requirement)).toBeNull();
+    expect(completeEngineLines([lines[0], lines[1], { ...lines[2], scoreCpWhite: undefined }], requirement)).toBeNull();
+    expect(completeEngineLines([lines[0], lines[1], { ...lines[2], depth: 19 }], requirement)).toBeNull();
+    expect(completeEngineLines([lines[0], lines[1], { ...lines[2], depth: 19 }], { ...requirement, minimumSecondaryDepth: undefined })).not.toBeNull();
+    expect(completeEngineLines(lines.slice(0, 1), { ...requirement, legalMoves: new Set(['e2e4']) })).not.toBeNull();
+    expect(completeEngineLines([], { ...requirement, legalMoves: new Set() })).toBeNull();
   });
 
   it('rejects stored lines whose explicit root contradicts the PV root', () => {

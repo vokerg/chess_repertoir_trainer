@@ -27,9 +27,7 @@ A hit returns `{ source: "LICHESS_CLOUD", depth, knodes, positionAnalysis }`.
 
 No `id` or `positionId` is supplied: these only exist for persisted rows.
 Lichess evaluations are already White-centric; **do not reverse the sign**.
-UCI_Chess960 castling is converted to ordinary UCI, and every returned PV is
-replayed with chess.js before inclusion. Invalid PVs are dropped, and a response
-with no usable PVs fails rather than inserting invalid cache evidence.
+The returned FEN is normalized and checked against the requested position. UCI_Chess960 castling is converted to ordinary UCI, and every returned PV is replayed with chess.js before inclusion. Invalid PVs and duplicate root moves are dropped. A response with no usable PVs fails rather than inserting invalid cache evidence.
 
 ## Production integration
 

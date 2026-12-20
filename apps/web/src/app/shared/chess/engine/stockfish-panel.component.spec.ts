@@ -64,6 +64,11 @@ describe('StockfishPanelComponent', () => {
     expect(loadingHeights[0]).toBeLessThan(3 * rootFontSize);
     expect(rows()[0].textContent).toContain('Analysing position...');
 
+    fixture.componentRef.setInput('analysis', { ...analysis, ready: false, lookupPending: true, lines: [] });
+    fixture.detectChanges();
+    expect(rows()[0].textContent).toContain('Looking up analysis...');
+    expect(rows().map((row) => row.getBoundingClientRect().height)).toEqual(loadingHeights);
+
     fixture.componentRef.setInput('analysis', {
       ...analysis,
       lines: [analysis.lines[0], { ...analysis.lines[0], multipv: 3 }],
