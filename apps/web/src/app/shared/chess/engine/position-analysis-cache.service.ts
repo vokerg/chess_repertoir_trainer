@@ -142,7 +142,7 @@ export class PositionAnalysisCacheService implements OnDestroy {
       requiredDepth: RICH_INTERACTIVE_CACHE_MIN_DEPTH,
       multipv: DEFAULT_INTERACTIVE_MULTIPV,
       seedPosition: options.seedPosition,
-      useLichess: options.useLichess,
+      useLichess: options.useLichess ?? true,
       persistenceMode: 'rich',
       cacheRequirement: 'lines',
     });
@@ -162,7 +162,7 @@ export class PositionAnalysisCacheService implements OnDestroy {
       multipv: DEFAULT_INTERACTIVE_MULTIPV,
       seedPosition: options.seedPosition,
       keepAlive: options.keepAlive,
-      useLichess: options.useLichess,
+      useLichess: options.useLichess ?? true,
       persistenceMode: 'rich',
       cacheRequirement: 'lines',
     });

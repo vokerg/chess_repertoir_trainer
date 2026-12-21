@@ -86,7 +86,7 @@ describe('OpeningAnalysisStore', () => {
     expect(store.analysis()?.nextMoves[0].moveUci).toBe('e2e4');
     expect(store.performance()?.sample.games).toBe(1);
     expect(store.openingBreakdowns()[0].name).toBe("King's Pawn Game");
-    expect(positionAnalysis.analyzeInteractiveRichPosition).toHaveBeenCalledWith(store.currentFen(), { useLichess: true });
+    expect(positionAnalysis.analyzeInteractiveRichPosition).toHaveBeenCalledWith(store.currentFen());
 
     store.selectEvidenceTab('last-games');
     await flushPromises();
@@ -111,7 +111,7 @@ describe('OpeningAnalysisStore', () => {
     api.getAnalysis.and.returnValue(pending.observable);
     const refresh = store.refresh();
     expect(store.loading()).toBeTrue();
-    expect(positionAnalysis.analyzeInteractiveRichPosition).toHaveBeenCalledOnceWith(store.currentFen(), { useLichess: true });
+    expect(positionAnalysis.analyzeInteractiveRichPosition).toHaveBeenCalledOnceWith(store.currentFen());
     expect(api.getPerformance).toHaveBeenCalled();
     pending.next(coreResponse('startpos', 1));
     await refresh;
@@ -131,7 +131,7 @@ describe('OpeningAnalysisStore', () => {
     await store.refresh();
     expect(positionAnalysis.analyzeInteractiveRichPosition).not.toHaveBeenCalled();
     store.toggleEngine();
-    expect(positionAnalysis.analyzeInteractiveRichPosition).toHaveBeenCalledOnceWith(store.currentFen(), { useLichess: true });
+    expect(positionAnalysis.analyzeInteractiveRichPosition).toHaveBeenCalledOnceWith(store.currentFen());
   });
 
   it('requests all ratings consistently and asks for coverage only on the core request', async () => {

@@ -159,7 +159,7 @@ export class OpeningAnalysisStore implements OnDestroy {
     if (!this.engineVisible()) return;
     const engine = this.engine();
     if (engine.fen === fen && !engine.error && (engine.ready || engine.running || engine.lookupPending)) return;
-    this.positionAnalysis.analyzeInteractiveRichPosition(fen, { useLichess: true });
+    this.positionAnalysis.analyzeInteractiveRichPosition(fen);
   }
 
   private async refreshPerformance(query: string): Promise<void> {
@@ -291,7 +291,7 @@ export class OpeningAnalysisStore implements OnDestroy {
   }
 
   rerunAnalysis(): void {
-    this.positionAnalysis.analyzeInteractiveRichPosition(this.currentFen(), { useLichess: true });
+    this.positionAnalysis.analyzeInteractiveRichPosition(this.currentFen());
   }
 
   private async loadFacets(): Promise<void> {
