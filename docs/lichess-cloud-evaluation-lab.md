@@ -31,7 +31,7 @@ The returned FEN is normalized and checked against the requested position. UCI_C
 
 ## Production integration
 
-The upstream client now belongs to the analysis module. Opening Analysis can use it through the [shared position-analysis lookup](position-analysis-cache.md#opt-in-lichess-cloud-evaluation), which applies a depth threshold and persists qualifying results. The Lab endpoint retains its diagnostic, read-only behavior. Both callers share the provider instance and its serialized requests and rate-limit cooldown.
+The upstream client now belongs to the analysis module. Interactive rich engine analysis uses it through the [shared position-analysis lookup](position-analysis-cache.md#opt-in-lichess-cloud-evaluation), which applies a depth threshold and persists qualifying results. The Lab endpoint retains its diagnostic, read-only behavior. Both paths share the provider instance and its serialized requests and rate-limit cooldown.
 
 Lichess API documentation:
 https://lichess.org/api#tag/Analysis/operation/apiCloudEval

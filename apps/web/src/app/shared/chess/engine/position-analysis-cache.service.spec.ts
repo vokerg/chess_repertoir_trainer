@@ -145,32 +145,32 @@ describe('PositionAnalysisCacheService', () => {
     );
   });
 
-  it('opts into Lichess despite usable depth-18 memory and reuses the saved upgrade without local analysis', async () => {
+  it('requests Lichess by default despite usable depth-18 memory and reuses the saved upgrade without local analysis', async () => {
     const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
     api.get.and.returnValue(of({ positionAnalysis: richPosition(fen, 18) }));
     service.analyzeInteractiveRichPosition(fen);
     await flushAsync();
-    expect(api.get).toHaveBeenCalledWith(`/position-analysis?fen=${encodeURIComponent(fen)}`);
+    expect(api.get).toHaveBeenCalledWith(`/position-analysis?fen=${encodeURIComponent(fen)}&useLichess=true`);
     expect(stockfish.analyze).not.toHaveBeenCalled();
 
     api.get.and.returnValue(of({ positionAnalysis: richPosition(fen, 25) }));
-    service.analyzeInteractiveRichPosition(fen, { useLichess: true });
+    service.analyzeInteractiveRichPosition(fen);
     await flushAsync();
-    expect(api.get).toHaveBeenCalledWith(`/position-analysis?fen=${encodeURIComponent(fen)}&useLichess=true`);
+    expect(api.get).toHaveBeenCalledTimes(2);
+    expect(api.get.calls.mostRecent().args[0]).toBe(`/position-analysis?fen=${encodeURIComponent(fen)}&useLichess=true`);
     expect(stockfish.analyze).not.toHaveBeenCalled();
     expect(api.post).not.toHaveBeenCalled();
   });
 
-  it('keeps usable local lines visible while a cloud upgrade is pending', async () => {
+  it('keeps usable seeded local lines visible while a cloud upgrade is pending', async () => {
     const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
-    api.get.and.returnValue(of({ positionAnalysis: richPosition(fen, 18) }));
-    service.analyzeInteractiveRichPosition(fen);
-    await flushAsync();
+    const seed = { ...richPosition(fen, 18), id: 1, positionId: 2 };
     const pending = new Subject<{ positionAnalysis: ReturnType<typeof richPosition> }>();
     api.get.and.returnValue(pending);
     const states: EngineAnalysis[] = [];
     const subscription = service.state$.subscribe((state) => states.push(state));
-    service.analyzeInteractiveRichPosition(fen, { useLichess: true });
+    service.analyzeInteractiveRichPosition(fen, { seedPosition: seed });
+    expect(api.get).toHaveBeenCalledOnceWith(`/position-analysis?fen=${encodeURIComponent(fen)}&useLichess=true`);
     expect(states.at(-1)?.lookupPending).toBeTrue();
     expect(states.at(-1)?.lines[0].depth).toBe(18);
     pending.next({ positionAnalysis: richPosition(fen, 25) });
@@ -181,12 +181,11 @@ describe('PositionAnalysisCacheService', () => {
     subscription.unsubscribe();
   });
 
-  it('returns a persisted cloud upgrade from the awaited rich lookup used by opening workflows', async () => {
+  it('requests a persisted cloud upgrade by default from the awaited rich lookup', async () => {
     const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
     api.get.and.returnValue(of({ positionAnalysis: richPosition(fen, 25) }));
     const result = await service.getOrAnalyzeRichPosition(fen, {
       seedPosition: richPosition(fen, 18),
-      useLichess: true,
     });
     expect(api.get).toHaveBeenCalledWith(`/position-analysis?fen=${encodeURIComponent(fen)}&useLichess=true`);
     expect(result.lines[0].depth).toBe(25);
@@ -198,10 +197,10 @@ describe('PositionAnalysisCacheService', () => {
     const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
     const position = { ...richPosition(fen, 60), id: 1, positionId: 2, fromCache: false };
     api.get.and.returnValue(of({ positionAnalysis: position }));
-    service.analyzeInteractiveRichPosition(fen, { useLichess: true });
+    service.analyzeInteractiveRichPosition(fen);
     await flushAsync();
     const equivalentFen = fen.replace('0 1', '8 20');
-    service.analyzeInteractiveRichPosition(equivalentFen, { useLichess: true });
+    service.analyzeInteractiveRichPosition(equivalentFen);
     await flushAsync();
     expect(api.get).toHaveBeenCalledTimes(1);
     expect(stockfish.analyze).not.toHaveBeenCalled();
@@ -211,7 +210,7 @@ describe('PositionAnalysisCacheService', () => {
   it('reuses a persisted high-depth seed for awaited rich analysis without a lookup', async () => {
     const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
     const position = { ...richPosition(fen, 60), id: 1, positionId: 2 };
-    const found = await service.getOrAnalyzeRichPosition(fen, { seedPosition: position, useLichess: true });
+    const found = await service.getOrAnalyzeRichPosition(fen, { seedPosition: position });
     expect(found.lines[0].depth).toBe(60);
     expect(api.get).not.toHaveBeenCalled();
     expect(stockfish.analyzeOnce).not.toHaveBeenCalled();
@@ -222,9 +221,9 @@ describe('PositionAnalysisCacheService', () => {
     const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
     const pending = new Subject<{ positionAnalysis: ReturnType<typeof richPosition> }>();
     api.get.and.returnValue(pending);
-    service.analyzeInteractiveRichPosition(fen, { useLichess: true });
+    service.analyzeInteractiveRichPosition(fen);
     const equivalentFen = fen.replace('0 1', '8 20');
-    service.analyzeInteractiveRichPosition(equivalentFen, { useLichess: true });
+    service.analyzeInteractiveRichPosition(equivalentFen);
     expect(api.get).toHaveBeenCalledTimes(1);
     pending.next({ positionAnalysis: richPosition(fen, 60) });
     await flushAsync();
@@ -232,9 +231,9 @@ describe('PositionAnalysisCacheService', () => {
     expect(api.post).not.toHaveBeenCalled();
   });
 
-  it('uses the existing Stockfish fallback when the opted-in lookup has no usable analysis', async () => {
+  it('uses the existing Stockfish fallback when the cloud lookup has no usable analysis', async () => {
     const fen = '8/8/8/8/8/8/4K3/6k1 w - - 0 1';
-    service.analyzeInteractiveRichPosition(fen, { useLichess: true });
+    service.analyzeInteractiveRichPosition(fen);
     await flushAsync();
     expect(api.get).toHaveBeenCalledWith(`/position-analysis?fen=${encodeURIComponent(fen)}&useLichess=true`);
     expect(stockfish.analyze).toHaveBeenCalledWith(fen, jasmine.objectContaining({ depth: 18, multipv: 3 }));
@@ -245,7 +244,7 @@ describe('PositionAnalysisCacheService', () => {
     const cached = richPosition(fen, 25);
     cached.lines = cached.lines.map((line) => ({ ...line, multipv: 1 }));
     api.get.and.returnValue(of({ positionAnalysis: cached }));
-    service.analyzeInteractiveRichPosition(fen, { useLichess: true });
+    service.analyzeInteractiveRichPosition(fen);
     await flushAsync();
     expect(stockfish.analyze).toHaveBeenCalled();
   });
@@ -370,6 +369,8 @@ describe('PositionAnalysisCacheService', () => {
 
     await service.getOrAnalyzeCompactGamePosition(fen, { keepAlive: true });
 
+    expect(api.get).toHaveBeenCalledOnceWith(`/position-analysis?fen=${encodeURIComponent(fen)}`);
+
     expect(stockfish.analyzeOnce).toHaveBeenCalledWith(
       fen,
       jasmine.objectContaining({
@@ -404,6 +405,8 @@ describe('PositionAnalysisCacheService', () => {
     );
 
     await service.getOrAnalyzeRichPosition(fen, { keepAlive: true });
+
+    expect(api.get).toHaveBeenCalledOnceWith(`/position-analysis?fen=${encodeURIComponent(fen)}&useLichess=true`);
 
     expect(stockfish.analyzeOnce).toHaveBeenCalledWith(
       fen,

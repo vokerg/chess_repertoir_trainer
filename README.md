@@ -83,7 +83,7 @@ Compact list projections and richer detail/report projections share selection se
 
 ### Analysis, openings, profile, and progress
 
-- Use `/analysis` for free analysis with FEN/PGN input, local variations, move-tree navigation, board controls, and interactive Stockfish.
+- Use `/analysis` for free analysis with FEN/PGN input, local variations, move-tree navigation, board controls, and interactive engine analysis with cached Lichess cloud evaluations and a local Stockfish fallback.
 - Use `/opening-analysis` for position results, next moves, performance evidence, representative games, Masters data, rated Lichess population evidence, and cloud Stockfish evaluations through the shared position-analysis cache.
 - Use `/opening-struggles` for poor results, repeated mistakes, and bad-position reporting.
 - Use course review to inspect deviations, opponent gaps, and course endings, and continue exact findings into Builder.
