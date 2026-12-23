@@ -151,6 +151,7 @@
   font: inherit;
   font-size: 0.78rem;
   font-weight: 700;
+  text-decoration: none;
 }
 
 .job-action:hover:not(:disabled) {

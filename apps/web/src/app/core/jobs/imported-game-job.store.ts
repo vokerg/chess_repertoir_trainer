@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import type {
   CreateImportedGameJobRunResponse,
   JobRunKind,
@@ -12,6 +12,7 @@ import { ImportedGameJobApiService } from './imported-game-job-api.service';
 const ACTIVE_JOB_STATUSES: ReadonlySet<JobRunStatus> = new Set(['QUEUED', 'RUNNING']);
 const ACTIVE_TASK_STATUSES: ReadonlySet<JobTask['status']> = new Set(['QUEUED', 'RUNNING']);
 const POLL_INTERVAL_MS = 1_500;
+const IDLE_POLL_INTERVAL_MS = 15_000;
 const MAX_VISIBLE_TERMINAL_RUNS = 3;
 const RECENT_JOB_HISTORY_LIMIT = 100;
 
@@ -39,6 +40,8 @@ export class ImportedGameJobStore {
   private refreshInFlight: Promise<void> | null = null;
   private initialized = false;
   private sessionGeneration = 0;
+  private lastHistoryPollAt = 0;
+  private readonly dismissedRunIds = new Set<number>();
   private terminalSequence = 0;
   private settledGameSequence = 0;
 
@@ -68,6 +71,10 @@ export class ImportedGameJobStore {
     return [...active, ...terminal].sort(compareNewestFirst);
   });
 
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.reset());
+  }
+
   async initialize(): Promise<void> {
     if (this.initialized) return;
     if (this.initializationInFlight) return this.initializationInFlight;
@@ -87,6 +94,8 @@ export class ImportedGameJobStore {
     this.sessionGeneration += 1;
     this.stopPolling();
     this.initialized = false;
+    this.dismissedRunIds.clear();
+    this.lastHistoryPollAt = 0;
     this.initializationInFlight = null;
     this.refreshInFlight = null;
     this.runsState.set([]);
@@ -115,6 +124,7 @@ export class ImportedGameJobStore {
       await firstValueFrom(this.api.dismissJob(jobRunId));
       if (!this.isCurrentGeneration(generation)) return;
 
+      this.dismissedRunIds.add(jobRunId);
       this.runsState.update((runs) => runs.filter((candidate) => candidate.id !== jobRunId));
       this.gameIdsByRunState.update((gameIdsByRun) => {
         const { [jobRunId]: dismissed, ...remaining } = gameIdsByRun;
@@ -191,7 +201,7 @@ export class ImportedGameJobStore {
       }
       this.pollVersion.update((version) => version + 1);
       if (this.activeRuns().length) this.schedulePoll(350, generation);
-      else this.stopPolling();
+      else this.schedulePoll(IDLE_POLL_INTERVAL_MS, generation);
     } catch (error) {
       if (this.isCurrentGeneration(generation)) {
         this.error.set(readError(error, 'Could not cancel imported-game job.'));
@@ -276,6 +286,7 @@ export class ImportedGameJobStore {
       );
       if (!this.isCurrentGeneration(generation)) return;
 
+      this.lastHistoryPollAt = Date.now();
       const recentTerminalRuns = recentResponse.items
         .filter((run) => !isActiveStatus(run.status))
         .slice(0, MAX_VISIBLE_TERMINAL_RUNS);
@@ -283,7 +294,7 @@ export class ImportedGameJobStore {
 
       this.mergeRuns(restoredRuns);
       if (activeResponse.items.length) this.schedulePoll(POLL_INTERVAL_MS, generation);
-      else this.stopPolling();
+      else this.schedulePoll(IDLE_POLL_INTERVAL_MS, generation);
 
       await Promise.all(
         restoredRuns.map((run) => this.refreshRunTasks(run.id, generation, false)),
@@ -297,7 +308,7 @@ export class ImportedGameJobStore {
 
       this.initialized = false;
       this.error.set(readError(error, 'Could not load imported-game jobs.'));
-      if (this.activeRuns().length) this.schedulePoll(POLL_INTERVAL_MS, generation);
+      this.schedulePoll(this.activeRuns().length ? POLL_INTERVAL_MS : IDLE_POLL_INTERVAL_MS, generation);
     } finally {
       if (this.isCurrentGeneration(generation)) this.loading.set(false);
     }
@@ -359,7 +370,23 @@ export class ImportedGameJobStore {
       if (!this.isCurrentGeneration(generation)) return;
 
       const settledRuns = terminalRuns.filter((run): run is JobRunSummary => run !== null);
-      this.mergeRuns([...response.items, ...settledRuns]);
+      // Short worker-created jobs can start and finish between active-list polls.
+      // Refresh recent history at the slower discovery cadence, even during long jobs.
+      let recentRuns: JobRunSummary[] = [];
+      if (!previousActiveRuns.length || !response.items.length || Date.now() - this.lastHistoryPollAt >= IDLE_POLL_INTERVAL_MS) {
+        const recent = await firstValueFrom(this.api.listJobs(false, RECENT_JOB_HISTORY_LIMIT));
+        if (!this.isCurrentGeneration(generation)) return;
+        this.lastHistoryPollAt = Date.now();
+        recentRuns = recent.items
+          .filter((run) => !isActiveStatus(run.status) && !this.dismissedRunIds.has(run.id))
+          .slice(0, MAX_VISIBLE_TERMINAL_RUNS);
+      }
+      this.mergeRuns([...response.items, ...settledRuns, ...recentRuns]);
+      const discoveredTerminalRuns = recentRuns.filter((run) =>
+        !previousActiveById.has(run.id) && !Object.hasOwn(this.gameIdsByRunState(), run.id),
+      );
+      await Promise.all(discoveredTerminalRuns.map((run) => this.refreshRunTasks(run.id, generation, false)));
+      if (!this.isCurrentGeneration(generation)) return;
       const settledGameIds = (await Promise.all(
         [...response.items, ...settledRuns].map((run) =>
           this.refreshRunTasks(run.id, generation, true),
@@ -373,19 +400,23 @@ export class ImportedGameJobStore {
         const previous = previousActiveById.get(run.id);
         return Boolean(previous && isActiveStatus(previous.status) && !isActiveStatus(run.status));
       });
-      if (newlyTerminal.length) this.publishTerminalBatch(newlyTerminal);
+      const terminalBatch = [...newlyTerminal, ...discoveredTerminalRuns]
+        .filter((run) => !this.dismissedRunIds.has(run.id));
+      if (terminalBatch.length) this.publishTerminalBatch(terminalBatch);
 
       this.initialized = true;
       this.error.set(null);
-      this.pollVersion.update((version) => version + 1);
+      if (previousActiveRuns.length || response.items.length || discoveredTerminalRuns.length) {
+        this.pollVersion.update((version) => version + 1);
+      }
 
       if (this.activeRuns().length) this.schedulePoll(POLL_INTERVAL_MS, generation);
-      else this.stopPolling();
+      else this.schedulePoll(IDLE_POLL_INTERVAL_MS, generation);
     } catch (error) {
       if (!this.isCurrentGeneration(generation)) return;
 
       this.error.set(readError(error, 'Could not refresh active jobs.'));
-      if (this.activeRuns().length) this.schedulePoll(POLL_INTERVAL_MS, generation);
+      this.schedulePoll(this.activeRuns().length ? POLL_INTERVAL_MS : IDLE_POLL_INTERVAL_MS, generation);
     }
   }
 
@@ -409,7 +440,7 @@ export class ImportedGameJobStore {
       offset += response.items.length;
       if (!response.items.length) break;
     } while (offset < total);
-    if (!this.isCurrentGeneration(generation)) return [];
+    if (!this.isCurrentGeneration(generation) || this.dismissedRunIds.has(jobRunId)) return [];
     const previousStatuses = this.taskStatusesByRunState()[jobRunId] ?? {};
     const newlySettledGameIds = Object.entries(taskStatuses)
       .filter(([gameId, status]) => isActiveTaskStatus(previousStatuses[Number(gameId)] ?? null) && !isActiveTaskStatus(status))
@@ -432,7 +463,12 @@ export class ImportedGameJobStore {
   private mergeRuns(incoming: readonly JobRunSummary[]): void {
     this.runsState.update((current) => {
       const byId = new Map(current.map((run) => [run.id, run]));
-      for (const run of incoming) byId.set(run.id, run);
+      for (const run of incoming) {
+        const existing = byId.get(run.id);
+        if (!this.dismissedRunIds.has(run.id) && (!existing || run.updatedAt >= existing.updatedAt)) {
+          byId.set(run.id, run);
+        }
+      }
       const sorted = Array.from(byId.values()).sort(compareNewestFirst);
       const active = sorted.filter((run) => isActiveStatus(run.status));
       const terminal = sorted

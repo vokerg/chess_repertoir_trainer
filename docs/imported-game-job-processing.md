@@ -130,7 +130,7 @@ Angular owns one root-scoped imported-game job API/store and a bottom job panel 
 The store:
 
 - restores active jobs and game ids after authentication and reload;
-- polls only while active jobs exist;
+- polls processing jobs every 1.5 seconds while active, checks for new work every 15 seconds while idle, and refreshes recent history at the slower discovery cadence.
 - exposes persisted queued/running state instead of optimistic row patches;
 - detects terminal transitions and publishes affected game ids;
 - discards stale responses after sign-out or account-session changes;
@@ -138,7 +138,9 @@ The store:
 - submits cancellation and retry actions;
 - permanently dismisses terminal runs through the API without browser-local persistence.
 
-The panel shows job kind, status, task totals, settled progress, running count, failures, and cancellations. Active jobs expose **Cancel**. Terminal jobs containing failed or cancelled tasks expose **Retry failed**, and all terminal jobs expose **Dismiss**. A dismissed run remains hidden across browsers and sessions for that user.
+The bottom Background work panel combines processing jobs with durable account imports across authenticated routes. The root account-import session store restores accepted startup refreshes immediately and polls persisted account-import history every two seconds while imports are active, or every 15 seconds while idle. Import rows show the provider and account, status, imported and duplicate counts, completed import windows when known, and failure or retry information. The Manage link opens account settings for import controls. Recent terminal imports can be hidden for the current browser session without deleting their history.
+
+Processing job rows show job kind, status, task totals, settled progress, running count, failures, and cancellations. Active jobs expose **Cancel**. Terminal jobs containing failed or cancelled tasks expose **Retry failed**, and all terminal jobs expose **Dismiss**. A dismissed run remains hidden across browsers and sessions for that user.
 
 Games Explorer keeps bulk **Index all** for games that still need ply indexing. Its per-game and visible-game **Analyse** actions submit `PROCESS_GAMES` for standard-speed games without completed analysis, so each job indexes, assigns an opening, analyses, and refreshes analysis-derived tags together. The per-game control is a compact link, not an action menu.
 

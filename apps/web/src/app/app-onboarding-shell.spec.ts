@@ -19,6 +19,7 @@ describe('AppComponent onboarding shell coexistence', () => {
     initialize: jasmine.createSpy('initialize'),
   };
   const accountImportStore = {
+    visibleRuns: signal<unknown[]>([]),
     initialize: jasmine.createSpy('initialize'),
     reset: jasmine.createSpy('reset'),
   };
