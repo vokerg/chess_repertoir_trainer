@@ -9,7 +9,7 @@ This document describes the current web navigation structure and ownership.
 - `app-main-navigation`
 - the primary `router-outlet`
 - the global confirm dialog
-- the imported-game job panel
+- the Background work panel
 
 `apps/web/src/app/core/layout/main-navigation/main-navigation.component.*` owns the app-specific navigation model, desktop rail rendering, mobile-primary rendering, complete mobile destination dialog, active-route matching, and authentication navigation display. Keep this component app-specific; do not move it to `shared/ui` unless it becomes route-agnostic.
 
@@ -52,7 +52,7 @@ Secondary routes make `More` active. Primary routes keep their corresponding per
 
 The mobile destination dialog uses native modal-dialog behavior for focus containment and Escape handling. Closing through the close control, backdrop, or Escape restores focus to `More`; route navigation closes the dialog without moving focus back to a control on the previous page.
 
-The bottom navigation respects `env(safe-area-inset-bottom)`. The application content and fixed imported-game job panel reserve clearance above it. Feature-owned mobile launchers, boards, filters, pagination, and training controls remain unchanged.
+The bottom navigation respects `env(safe-area-inset-bottom)`. The application content and fixed Background work panel reserve clearance above it. Feature-owned mobile launchers, boards, filters, pagination, and training controls remain unchanged.
 
 ## Top-Level Groups
 

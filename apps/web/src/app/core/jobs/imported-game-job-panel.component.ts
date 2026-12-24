@@ -1,16 +1,77 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import type { AccountImportRun, AccountImportStatus } from '@chess-trainer/contracts';
 import type { JobRunKind, JobRunStatus, JobRunSummary } from '@chess-trainer/contracts/jobs';
+import { AccountImportSessionStore } from '../account-imports/account-import-session.store';
 import { ImportedGameJobStore } from './imported-game-job.store';
 
 @Component({
   selector: 'app-imported-game-job-panel',
   standalone: true,
+  imports: [DatePipe, RouterLink],
   templateUrl: './imported-game-job-panel.component.html',
   styleUrl: './imported-game-job-panel.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ImportedGameJobPanelComponent {
   protected readonly store = inject(ImportedGameJobStore);
+  protected readonly imports = inject(AccountImportSessionStore);
+  protected readonly activeCount = computed(() => this.store.activeRuns().length + this.imports.activeRuns().length);
+  protected readonly rows = computed(() => {
+    const activeImportIds = new Set(this.imports.activeRuns().map((run) => run.id));
+    const rows = [
+      ...this.imports.visibleRuns().map((run) => ({
+        type: 'import' as const, key: `import-${run.id}`, run, active: activeImportIds.has(run.id),
+      })),
+      ...this.store.visibleRuns().map((run) => ({
+        type: 'job' as const, key: `job-${run.id}`, run, active: this.isActive(run),
+      })),
+    ];
+    return rows.sort((left, right) => Number(right.active) - Number(left.active)
+      || right.run.createdAt.localeCompare(left.run.createdAt));
+  });
+
+  protected importKindLabel(run: AccountImportRun): string {
+    switch (run.mode) {
+      case 'INCREMENTAL_FORWARD': return 'Refresh games';
+      case 'HISTORICAL_BACKFILL': return 'Import older games';
+      case 'FULL_HISTORY': return 'Import all history';
+      default: return 'Import games';
+    }
+  }
+
+  protected importAccountLabel(run: AccountImportRun): string {
+    const provider = run.provider === 'LICHESS' ? 'Lichess' : run.provider === 'CHESS_COM' ? 'Chess.com' : run.provider;
+    const username = this.imports.usernames()[run.accountId];
+    return `${provider} · ${username ? `@${username}` : `Account #${run.accountId}`}`;
+  }
+
+  protected importStatusLabel(status: AccountImportStatus): string {
+    switch (status) {
+      case 'PAUSE_REQUESTED': return 'Pausing';
+      case 'PAUSED': return 'Paused';
+      case 'CANCEL_REQUESTED': return 'Cancelling';
+      default: return this.statusLabel(status);
+    }
+  }
+
+  protected importStatusClass(status: AccountImportStatus): string {
+    if (status === 'PAUSED') return 'job-status job-status-muted';
+    if (status === 'PAUSE_REQUESTED' || status === 'CANCEL_REQUESTED') return 'job-status job-status-active';
+    return this.statusClass(status);
+  }
+
+  protected importProgressPercent(run: AccountImportRun): number {
+    if (run.status === 'COMPLETED') return 100;
+    return run.windows.total ? Math.min(100, Math.round(run.windows.completed * 100 / run.windows.total)) : 0;
+  }
+
+  protected importProgressLabel(run: AccountImportRun): string {
+    const windows = run.windows.total === null ? '' : ` · ${run.windows.completed}/${run.windows.total} windows`;
+    const failed = run.games.failed ? ` · ${run.games.failed} failed` : '';
+    return `${run.games.imported} imported · ${run.games.duplicate} already present${windows}${failed}`;
+  }
 
   protected kindLabel(kind: JobRunKind): string {
     switch (kind) {

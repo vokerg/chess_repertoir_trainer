@@ -156,15 +156,31 @@ describe('ImportedGameJobStore', () => {
     expect(store.activeRunForGame(202)?.id).toBe(20);
   });
 
-  it('does not poll when initialization finds no active work', async () => {
+  it('discovers worker-created active and already-completed jobs after an idle startup', fakeAsync(() => {
+    const active = jobRun(90, 'INDEX_GAMES', 'RUNNING', 1);
+    const completed = jobRun(89, 'ANALYSE_GAMES', 'COMPLETED', 1);
     api.listJobs.and.returnValue(of({ items: [] }));
-
-    await store.initialize();
-
+    void store.initialize();
+    flushMicrotasks();
     expect(store.hasActiveJobs()).toBeFalse();
     expect(api.listJobs).toHaveBeenCalledTimes(2);
-    expect(api.listTasks).not.toHaveBeenCalled();
-  });
+
+    api.listJobs.and.callFake((activeOnly: boolean) => of({ items: activeOnly ? [active] : [active, completed] }));
+    api.listTasks.and.callFake((id: number) => of({
+      total: 1, items: [task(id, 900 + id, id === active.id ? 'RUNNING' : 'COMPLETED')],
+    }));
+    tick(15_000);
+    flushMicrotasks();
+    expect(store.activeRuns()).toEqual([active]);
+    expect(store.visibleRuns()).toContain(completed);
+    expect(store.gameIdsForRun(completed.id)).toEqual([989]);
+    expect(store.terminalBatch()?.gameIds).toEqual([989]);
+    expect(store.isGameActive(990)).toBeTrue();
+    tick(1_500);
+    flushMicrotasks();
+    expect(api.listJobs).toHaveBeenCalledTimes(5);
+    store.reset();
+  }));
 
   it('allows initialization to retry after the active-job list fails', async () => {
     let activeCalls = 0;

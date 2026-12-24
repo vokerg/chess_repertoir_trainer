@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, flushMicrotasks, TestBed, tick } from '@angular/core/testing';
 import type {
   AccountImportRun,
   AutomaticAccountRefreshResponse,
@@ -14,8 +14,10 @@ describe('AccountImportSessionStore', () => {
   beforeEach(() => {
     api = jasmine.createSpyObj<AccountImportBootstrapApiService>(
       'AccountImportBootstrapApiService',
-      ['refreshStaleAccounts'],
+      ['refreshStaleAccounts', 'listImports', 'listAccounts'],
     );
+    api.listImports.and.returnValue(of({ items: [] }));
+    api.listAccounts.and.returnValue(of([]));
     TestBed.configureTestingModule({
       providers: [
         AccountImportSessionStore,
@@ -58,6 +60,50 @@ describe('AccountImportSessionStore', () => {
     expect(store.response()?.items.length).toBe(4);
     expect(store.error()).toBeNull();
   });
+
+  it('tracks startup imports through completion and discovers later imports while idle', fakeAsync(() => {
+    const queued = accountImportRun(1, 101);
+    const running: AccountImportRun = { ...queued, status: 'RUNNING', windows: { total: 2, completed: 1 } };
+    const completed: AccountImportRun = { ...running, status: 'COMPLETED', windows: { total: 2, completed: 2 } };
+    const later = accountImportRun(2, 102);
+    api.refreshStaleAccounts.and.returnValue(of({ items: [{ accountId: 101, status: 'accepted', importRun: queued }] }));
+    api.listImports.and.returnValue(of({ items: [running] }));
+    void store.initialize(7, 1);
+    flushMicrotasks();
+    expect(store.visibleRuns()).toEqual([queued]);
+    tick(0);
+    expect(store.activeRuns()).toEqual([running]);
+    api.listImports.and.callFake((active) => of({ items: active ? [] : [completed] }));
+    tick(2_000);
+    expect(store.visibleRuns()).toEqual([completed]);
+    expect(store.activeRuns()).toEqual([]);
+    store.hide(completed);
+    expect(store.visibleRuns()).toEqual([]);
+    api.listImports.and.callFake((active) => of({ items: active ? [later] : [later, completed] }));
+    tick(15_000);
+    expect(store.visibleRuns()).toEqual([later]);
+    expect(api.refreshStaleAccounts).toHaveBeenCalledTimes(1);
+    store.reset();
+    tick(15_000);
+    expect(store.visibleRuns()).toEqual([]);
+  }));
+
+  it('discards an in-flight history response after session reset', fakeAsync(() => {
+    const response = new Subject<{ items: AccountImportRun[] }>();
+    api.refreshStaleAccounts.and.returnValue(of({ items: [] }));
+    api.listImports.and.returnValue(response);
+    void store.initialize(7, 1);
+    flushMicrotasks();
+    tick(0);
+    store.reset();
+    response.next({ items: [accountImportRun(1, 101)] });
+    response.complete();
+    flushMicrotasks();
+    expect(store.visibleRuns()).toEqual([]);
+    expect(api.listAccounts).not.toHaveBeenCalled();
+    tick(15_000);
+    expect(api.listImports).toHaveBeenCalledTimes(2);
+  }));
 
   it('does not turn a bootstrap request failure into a reload loop inside the same session', async () => {
     api.refreshStaleAccounts.and.returnValue(throwError(() => new Error('Temporary API failure')));

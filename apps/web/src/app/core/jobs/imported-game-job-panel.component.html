@@ -1,5 +1,5 @@
-@if (store.visibleRuns().length || store.loading() || store.error()) {
-  <aside class="job-panel" aria-label="Imported-game jobs">
+@if (rows().length || store.loading() || store.error() || imports.pollError()) {
+  <aside class="job-panel" aria-label="Background work">
     <button
       type="button"
       class="job-panel-header"
@@ -7,9 +7,9 @@
       [attr.aria-expanded]="store.expanded()"
     >
       <span class="job-panel-title">
-        Imported-game jobs
-        @if (store.hasActiveJobs()) {
-          <span class="job-panel-active-count">{{ store.activeRuns().length }} active</span>
+        Background work
+        @if (activeCount() > 0) {
+          <span class="job-panel-active-count">{{ activeCount() }} active</span>
         }
       </span>
       <span class="job-panel-toggle">{{ store.expanded() ? 'Hide' : 'Show' }}</span>
@@ -17,62 +17,99 @@
 
     @if (store.expanded()) {
       <div class="job-panel-body">
-        @if (store.loading() && store.visibleRuns().length === 0) {
+        @if (store.loading() && rows().length === 0) {
           <p class="job-panel-note">Loading active jobs...</p>
         }
         @if (store.error(); as error) {
           <p class="job-panel-error">{{ error }}</p>
         }
 
-        @for (run of store.visibleRuns(); track run.id) {
-          <article class="job-row">
-            <div class="job-row-heading">
-              <div>
-                <strong>{{ kindLabel(run.kind) }}</strong>
-                <span class="job-row-meta">{{ run.totalTasks }} {{ run.totalTasks === 1 ? 'game' : 'games' }}</span>
+        @if (imports.pollError(); as error) {
+          <p class="job-panel-error">Account import status: {{ error }}</p>
+        }
+        @for (row of rows(); track row.key) {
+          @if (row.type === 'import') {
+            @let run = row.run;
+            <article class="job-row">
+              <div class="job-row-heading">
+                <div>
+                  <strong>{{ importKindLabel(run) }}</strong>
+                  <span class="job-row-meta">{{ importAccountLabel(run) }}</span>
+                </div>
+                <span [class]="importStatusClass(run.status)">{{ importStatusLabel(run.status) }}</span>
               </div>
-              <span class="job-status" [class]="statusClass(run.status)">{{ statusLabel(run.status) }}</span>
-            </div>
+              @if (run.windows.total !== null || run.status === 'COMPLETED') {
+                <div class="job-progress-track" aria-hidden="true">
+                  <span class="job-progress-value" [style.width.%]="importProgressPercent(run)"></span>
+                </div>
+              }
+              @if (run.status === 'QUEUED' && (run.retryAt || run.rateLimitUntil)) {
+                <p class="job-progress-label">Retry scheduled for {{ (run.rateLimitUntil || run.retryAt) | date:'short' }}</p>
+              }
+              @if (run.error && run.status === 'FAILED') {
+                <p class="job-panel-error">{{ run.error }}</p>
+              }
+              <div class="job-row-footer">
+                <p class="job-progress-label">{{ importProgressLabel(run) }}</p>
+                <div class="job-row-actions">
+                  <a class="job-action" routerLink="/settings/accounts">Manage</a>
+                  @if (!row.active) {
+                    <button type="button" class="job-action" (click)="imports.hide(run)" aria-label="Hide import for this session">Hide</button>
+                  }
+                </div>
+              </div>
+            </article>
+          } @else {
+            @let run = row.run;
+            <article class="job-row">
+              <div class="job-row-heading">
+                <div>
+                  <strong>{{ kindLabel(run.kind) }}</strong>
+                  <span class="job-row-meta">{{ run.totalTasks }} {{ run.totalTasks === 1 ? 'game' : 'games' }}</span>
+                </div>
+                <span class="job-status" [class]="statusClass(run.status)">{{ statusLabel(run.status) }}</span>
+              </div>
 
-            <div class="job-progress-track" aria-hidden="true">
-              <span class="job-progress-value" [style.width.%]="progressPercent(run)"></span>
-            </div>
-            <div class="job-row-footer">
-              <p class="job-progress-label">{{ progressLabel(run) }}</p>
-              <div class="job-row-actions">
-                @if (isActive(run)) {
-                  <button
-                    type="button"
-                    class="job-action job-action-cancel"
-                    (click)="store.cancel(run.id)"
-                    [disabled]="store.cancellingRunId() !== null || store.retryingRunId() !== null || store.dismissingRunId() !== null"
-                  >
-                    {{ store.cancellingRunId() === run.id ? 'Cancelling...' : 'Cancel' }}
-                  </button>
-                } @else {
-                  @if (canRetry(run)) {
+              <div class="job-progress-track" aria-hidden="true">
+                <span class="job-progress-value" [style.width.%]="progressPercent(run)"></span>
+              </div>
+              <div class="job-row-footer">
+                <p class="job-progress-label">{{ progressLabel(run) }}</p>
+                <div class="job-row-actions">
+                  @if (isActive(run)) {
+                    <button
+                      type="button"
+                      class="job-action job-action-cancel"
+                      (click)="store.cancel(run.id)"
+                      [disabled]="store.cancellingRunId() !== null || store.retryingRunId() !== null || store.dismissingRunId() !== null"
+                    >
+                      {{ store.cancellingRunId() === run.id ? 'Cancelling...' : 'Cancel' }}
+                    </button>
+                  } @else {
+                    @if (canRetry(run)) {
+                      <button
+                        type="button"
+                        class="job-action"
+                        (click)="store.retry(run.id)"
+                        [disabled]="store.cancellingRunId() !== null || store.retryingRunId() !== null || store.dismissingRunId() !== null"
+                      >
+                        {{ store.retryingRunId() === run.id ? 'Retrying...' : 'Retry failed' }}
+                      </button>
+                    }
                     <button
                       type="button"
                       class="job-action"
-                      (click)="store.retry(run.id)"
+                      (click)="store.dismiss(run.id)"
                       [disabled]="store.cancellingRunId() !== null || store.retryingRunId() !== null || store.dismissingRunId() !== null"
+                      [attr.aria-label]="'Dismiss ' + kindLabel(run.kind) + ' job'"
                     >
-                      {{ store.retryingRunId() === run.id ? 'Retrying...' : 'Retry failed' }}
+                      {{ store.dismissingRunId() === run.id ? 'Dismissing...' : 'Dismiss' }}
                     </button>
                   }
-                  <button
-                    type="button"
-                    class="job-action"
-                    (click)="store.dismiss(run.id)"
-                    [disabled]="store.cancellingRunId() !== null || store.retryingRunId() !== null || store.dismissingRunId() !== null"
-                    [attr.aria-label]="'Dismiss ' + kindLabel(run.kind) + ' job'"
-                  >
-                    {{ store.dismissingRunId() === run.id ? 'Dismissing...' : 'Dismiss' }}
-                  </button>
-                }
+                </div>
               </div>
-            </div>
-          </article>
+            </article>
+          }
         }
       </div>
     }

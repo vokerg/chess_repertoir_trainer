@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
@@ -26,28 +26,30 @@ export class AppComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly accountImportStore = inject(AccountImportSessionStore);
+  protected readonly accountImportStore = inject(AccountImportSessionStore);
+  private jobSessionKey: string | null = null;
   protected readonly jobStore = inject(ImportedGameJobStore);
   protected readonly isStandaloneExperience = signal(this.isStandaloneUrl(this.router.url));
 
   constructor() {
     effect(() => {
       if (!this.auth.initialized()) return;
-      if (this.auth.isSignedIn()) {
-        void this.jobStore.initialize();
-        const session = this.auth.resolvedAppSession();
+      const session = this.auth.isSignedIn() ? this.auth.resolvedAppSession() : null;
+      untracked(() => {
         if (session) {
-          void this.accountImportStore.initialize(
-            session.appUser.user.id,
-            session.generation,
-          );
+          const key = `${session.appUser.user.id}:${session.generation}`;
+          if (this.jobSessionKey !== key) {
+            this.jobStore.reset();
+            this.jobSessionKey = key;
+          }
+          void this.jobStore.initialize();
+          void this.accountImportStore.initialize(session.appUser.user.id, session.generation);
         } else {
+          this.jobSessionKey = null;
+          this.jobStore.reset();
           this.accountImportStore.reset();
         }
-      } else {
-        this.jobStore.reset();
-        this.accountImportStore.reset();
-      }
+      });
     });
 
     this.router.events

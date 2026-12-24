@@ -28,7 +28,7 @@ Responsive requirements:
 - keep the complete route/account dialog within the dynamic viewport height and include bottom safe-area padding;
 - keep secondary routes reachable through More without changing route ownership.
 
-The global imported-game job panel is also fixed. On mobile, the app shell offsets it above the primary navigation instead of allowing the two fixed surfaces to overlap. Content padding with a visible job panel reserves both overlays.
+The global Background work panel is also fixed. On mobile, the app shell offsets it above the primary navigation instead of allowing the two fixed surfaces to overlap. Content padding with a visible job panel reserves both overlays.
 
 Feature-owned mobile launchers and bottom sheets remain independent overlays. They must be reviewed with the primary navigation at compact and narrow-phone widths, but their workflow and store ownership do not move into the application navigation.
 

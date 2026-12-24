@@ -3,7 +3,7 @@
 } @else {
   <div
     class="page-shell app-shell"
-    [class.app-shell-with-job-panel]="jobStore.visibleRuns().length > 0"
+    [class.app-shell-with-job-panel]="jobStore.visibleRuns().length > 0 || accountImportStore.visibleRuns().length > 0"
   >
     <app-main-navigation />
 
