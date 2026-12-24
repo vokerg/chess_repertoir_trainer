@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { AccountImportRun, AccountImportStatus } from '@chess-trainer/contracts';
 import type { JobRunKind, JobRunStatus, JobRunSummary } from '@chess-trainer/contracts/jobs';
@@ -31,6 +31,22 @@ export class ImportedGameJobPanelComponent {
     return rows.sort((left, right) => Number(right.active) - Number(left.active)
       || right.run.createdAt.localeCompare(left.run.createdAt));
   });
+
+  protected readonly clearing = signal(false);
+  protected readonly hasFinished = computed(() => this.rows().some((row) => !row.active));
+
+  protected async clearFinished(): Promise<void> {
+    if (this.clearing()) return;
+    this.clearing.set(true);
+    try {
+      for (const row of this.rows()) {
+        if (row.type === 'import' && !row.active) this.imports.hide(row.run);
+      }
+      await this.store.clearFinished();
+    } finally {
+      this.clearing.set(false);
+    }
+  }
 
   protected importKindLabel(run: AccountImportRun): string {
     switch (run.mode) {
@@ -68,16 +84,18 @@ export class ImportedGameJobPanelComponent {
   }
 
   protected importProgressLabel(run: AccountImportRun): string {
-    const windows = run.windows.total === null ? '' : ` · ${run.windows.completed}/${run.windows.total} windows`;
-    const failed = run.games.failed ? ` · ${run.games.failed} failed` : '';
-    return `${run.games.imported} imported · ${run.games.duplicate} already present${windows}${failed}`;
+    const parts = [`${run.games.imported} imported`];
+    if (run.games.duplicate) parts.push(`${run.games.duplicate} already present`);
+    if (run.games.failed) parts.push(`${run.games.failed} failed`);
+    if (run.status === 'COMPLETED' && !run.games.imported && !run.games.failed) parts[0] = 'No new games';
+    return parts.join(' · ');
   }
 
   protected kindLabel(kind: JobRunKind): string {
     switch (kind) {
       case 'INDEX_GAMES': return 'Index games';
       case 'ANALYSE_GAMES': return 'Analyse games';
-      case 'PROCESS_GAMES': return 'Full game processing';
+      case 'PROCESS_GAMES': return 'Process games';
       case 'REFRESH_TAGS': return 'Refresh tags';
     }
   }
@@ -107,13 +125,13 @@ export class ImportedGameJobPanelComponent {
     const settled = counts.completed + counts.skipped + counts.failed + counts.cancelled;
     if (run.status === 'QUEUED') return `${counts.queued} queued`;
     if (run.status === 'RUNNING') {
-      return `${settled}/${run.totalTasks} settled · ${counts.running} running`;
+      return `${settled}/${run.totalTasks} checked · ${counts.running} running`;
     }
-    if (counts.failed) return `${settled}/${run.totalTasks} settled · ${counts.failed} failed`;
+    if (counts.failed) return `${settled}/${run.totalTasks} checked · ${counts.failed} failed`;
     if (counts.cancelled) {
-      return `${settled}/${run.totalTasks} settled · ${counts.cancelled} cancelled`;
+      return `${settled}/${run.totalTasks} checked · ${counts.cancelled} cancelled`;
     }
-    return `${settled}/${run.totalTasks} settled`;
+    return counts.skipped ? `${counts.skipped} skipped` : '';
   }
 
   protected progressPercent(run: JobRunSummary): number {

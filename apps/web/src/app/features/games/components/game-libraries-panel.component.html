@@ -1,4 +1,4 @@
-<app-panel title="Game libraries" subtitle="Keep games together for study. A game can belong to more than one library.">
+<app-panel title="Game libraries" subtitle="A game can belong to multiple libraries.">
   <form (ngSubmit)="save.emit({ name: name(), id: editingId() })">
     <label for="game-collection-name">{{ editingId() ? 'Rename library' : 'New library' }}</label>
     <div class="collection-form">

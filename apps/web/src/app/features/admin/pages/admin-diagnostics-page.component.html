@@ -1,7 +1,6 @@
 <section class="admin-diagnostics-page stack">
   <app-page-header
     title="Administrator diagnostics"
-    subtitle="Operational diagnostics and guarded lifecycle controls. Server authorization remains authoritative for every request."
     [stats]="headerStats()"
     [actions]="headerActions()"
   />
@@ -44,7 +43,6 @@
     @case ('ready') {
       <app-panel
         title="Server capability"
-        subtitle="This information reflects the successful /api/admin/me response; it is descriptive, not a client authorization rule."
       >
         <app-fact-grid
           ariaLabel="Administrator server capability evidence"
@@ -80,7 +78,7 @@
       @if (store.selectedUserId()) {
         <app-panel
           title="Lifecycle controls"
-          subtitle="Choose an account from the selected user, then preview the exact impact before any destructive operation is accepted."
+          subtitle="Select an account to preview the impact."
         >
           <div class="admin-lifecycle-form">
             <div class="select-field">Action

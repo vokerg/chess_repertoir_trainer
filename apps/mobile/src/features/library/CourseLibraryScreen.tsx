@@ -204,7 +204,7 @@ export function CourseLibraryScreen() {
           <Text style={styles.emptyText}>Sign in once to download courses for offline access.</Text>
         ) : courses.length === 0 ? (
           <Text style={styles.emptyText}>
-            No courses are available locally. Refresh while online to load your course manifest.
+            No downloaded courses. Refresh while online.
           </Text>
         ) : courses.map((course) => {
           const canOpen = course.activeContentRevision !== null;
@@ -214,9 +214,6 @@ export function CourseLibraryScreen() {
               <Text style={styles.courseName}>{course.name}</Text>
               {course.description ? <Text style={styles.courseDescription}>{course.description}</Text> : null}
               <Text style={styles.meta}>{stateLabel(course.state)}</Text>
-              <Text style={styles.meta}>
-                Local revision {course.activeContentRevision ?? '—'} · Server revision {course.serverContentRevision ?? 'unknown'}
-              </Text>
               {course.lastError ? <Text style={styles.errorText}>{course.lastError}</Text> : null}
               <View style={styles.actionsRow}>
                 {canOpen ? (
@@ -275,7 +272,7 @@ function stateLabel(state: LocalCourseSummary['state']): string {
     DOWNLOADING: 'Downloading',
     AVAILABLE: 'Available offline',
     UPDATE_AVAILABLE: 'Update available',
-    ERROR: 'Last update failed; previous revision remains available',
+    ERROR: 'Download failed',
     UNAVAILABLE: 'No longer available on the server',
   } satisfies Record<LocalCourseSummary['state'], string>)[state];
 }

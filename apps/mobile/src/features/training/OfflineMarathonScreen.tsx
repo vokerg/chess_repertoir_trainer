@@ -70,7 +70,7 @@ export function OfflineMarathonScreen() {
     if (!appUserId || !isPositiveInteger(courseId) || !isPositiveInteger(scopeId) || !scopeType) {
       setLoading(false);
       setMarathon(null);
-      setError('The downloaded marathon scope or local user is unavailable.');
+      setError('Could not open this offline marathon.');
       return;
     }
     let cancelled = false;
@@ -280,7 +280,7 @@ export function OfflineMarathonScreen() {
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <Text style={styles.eyebrow}>OFFLINE {marathon.scopeType} MARATHON • REVISION {marathon.contentRevision}</Text>
+          <Text style={styles.eyebrow}>OFFLINE MARATHON</Text>
           <Text style={styles.title}>{marathon.scopeName}</Text>
           <Text style={styles.muted}>{marathon.courseName} · {marathon.completedCount} completed this run</Text>
           {marathon.resumed ? <Text style={styles.resumeBadge}>Resumed saved marathon</Text> : null}

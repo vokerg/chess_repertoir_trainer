@@ -139,10 +139,11 @@ export class AccountsPageComponent implements OnInit {
   }
 
   protected importProgressLabel(run: AccountImportRun): string {
-    const windowProgress = run.windows.total === null
-      ? ''
-      : ` · ${run.windows.completed}/${run.windows.total} windows`;
-    return `${run.games.seen} seen · ${run.games.imported} imported · ${run.games.duplicate} already present · ${run.games.failed} failed${windowProgress} · ${run.games.skippedOutOfScope} outside scope`;
+    const parts = [`${run.games.imported} imported`];
+    if (run.games.duplicate) parts.push(`${run.games.duplicate} already present`);
+    if (run.games.failed) parts.push(`${run.games.failed} failed`);
+    if (run.games.skippedOutOfScope) parts.push(`${run.games.skippedOutOfScope} excluded`);
+    return parts.join(' · ');
   }
 
   protected async confirmImportAllHistory(account: ExternalAccount): Promise<void> {

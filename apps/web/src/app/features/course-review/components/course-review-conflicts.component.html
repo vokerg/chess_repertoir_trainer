@@ -1,7 +1,7 @@
 <app-panel
   class="conflict-panel"
   title="Fix conflicting repertoire moves"
-  subtitle="This course has multiple repertoire moves for the same trained-side position. Resolve them before trusting review results."
+  subtitle="Resolve conflicting repertoire moves before reviewing."
 >
   <div class="conflict-list">
     @for (conflict of conflicts(); track conflict.normalizedFenBefore) {

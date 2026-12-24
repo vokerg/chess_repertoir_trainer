@@ -114,7 +114,7 @@ describe('AccountsPageComponent', () => {
     expect(root.textContent).toContain('Last completed');
     expect(root.textContent).not.toContain('Import cursor');
     expect(root.textContent).toContain('Importing · Forward refresh');
-    expect(root.textContent).toContain('10 seen · 3 imported · 4 already present · 0 failed');
+    expect(root.textContent).toContain('3 imported · 4 already present');
     expect(buttons).toContain('Pause');
     expect(buttons).toContain('Cancel');
     expect(buttons).not.toContain('Index blitz/rapid games');

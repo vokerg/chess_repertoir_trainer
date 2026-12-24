@@ -72,6 +72,13 @@
   font-size: 0.84rem;
 }
 
+.job-panel-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.4rem 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
 .job-panel-body {
   display: grid;
   max-height: min(52vh, 420px);

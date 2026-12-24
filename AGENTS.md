@@ -74,6 +74,13 @@ Do not add `*.openapi.ts`, a separate OpenAPI registry, or hand-maintained path 
 - Schema-backed handlers consume Fastify-validated `params`, `query`, and `body` values directly. Malformed requests use the centralized `{ "error": "Validation failed" }` response.
 - Tests that construct the full API inject a deterministic `authConfig`; production startup omits it and loads auth from the environment.
 
+## Interface copy
+
+- Use brief, concrete labels in web and mobile UI. Add helper text only when it answers a question the surrounding interface cannot answer. Remove redundant subtitles.
+- Report outcomes in chess and user terms. Keep internal counters, job windows, persistence details, DTO names, and worker terminology in diagnostics.
+- Use clear action verbs and consistent chess terminology. Preserve necessary instructions, accessibility labels, error recovery, and consequences of destructive actions.
+- Apply the `ux-writing` skill when available. Review rendered copy in context before finishing UI changes.
+
 ## Validation
 
 From the repository root:

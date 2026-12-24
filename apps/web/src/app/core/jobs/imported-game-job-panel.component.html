@@ -16,9 +16,17 @@
     </button>
 
     @if (store.expanded()) {
+      @if (hasFinished()) {
+        <div class="job-panel-actions">
+          <button type="button" class="job-action" (click)="clearFinished()"
+            [disabled]="clearing() || store.dismissingRunId() !== null || store.retryingRunId() !== null || store.cancellingRunId() !== null">
+            {{ clearing() ? 'Clearing…' : 'Clear finished' }}
+          </button>
+        </div>
+      }
       <div class="job-panel-body">
         @if (store.loading() && rows().length === 0) {
-          <p class="job-panel-note">Loading active jobs...</p>
+          <p class="job-panel-note">Loading jobs…</p>
         }
         @if (store.error(); as error) {
           <p class="job-panel-error">{{ error }}</p>
@@ -38,7 +46,7 @@
                 </div>
                 <span [class]="importStatusClass(run.status)">{{ importStatusLabel(run.status) }}</span>
               </div>
-              @if (run.windows.total !== null || run.status === 'COMPLETED') {
+              @if (row.active && run.windows.total !== null) {
                 <div class="job-progress-track" aria-hidden="true">
                   <span class="job-progress-value" [style.width.%]="importProgressPercent(run)"></span>
                 </div>
@@ -54,7 +62,7 @@
                 <div class="job-row-actions">
                   <a class="job-action" routerLink="/settings/accounts">Manage</a>
                   @if (!row.active) {
-                    <button type="button" class="job-action" (click)="imports.hide(run)" aria-label="Hide import for this session">Hide</button>
+                    <button type="button" class="job-action" (click)="imports.hide(run)" [disabled]="clearing()" aria-label="Hide import for this session">Hide</button>
                   }
                 </div>
               </div>
@@ -70,9 +78,11 @@
                 <span class="job-status" [class]="statusClass(run.status)">{{ statusLabel(run.status) }}</span>
               </div>
 
-              <div class="job-progress-track" aria-hidden="true">
-                <span class="job-progress-value" [style.width.%]="progressPercent(run)"></span>
-              </div>
+              @if (row.active) {
+                <div class="job-progress-track" aria-hidden="true">
+                  <span class="job-progress-value" [style.width.%]="progressPercent(run)"></span>
+                </div>
+              }
               <div class="job-row-footer">
                 <p class="job-progress-label">{{ progressLabel(run) }}</p>
                 <div class="job-row-actions">
@@ -81,7 +91,7 @@
                       type="button"
                       class="job-action job-action-cancel"
                       (click)="store.cancel(run.id)"
-                      [disabled]="store.cancellingRunId() !== null || store.retryingRunId() !== null || store.dismissingRunId() !== null"
+                      [disabled]="clearing() || store.cancellingRunId() !== null || store.retryingRunId() !== null || store.dismissingRunId() !== null"
                     >
                       {{ store.cancellingRunId() === run.id ? 'Cancelling...' : 'Cancel' }}
                     </button>
@@ -91,7 +101,7 @@
                         type="button"
                         class="job-action"
                         (click)="store.retry(run.id)"
-                        [disabled]="store.cancellingRunId() !== null || store.retryingRunId() !== null || store.dismissingRunId() !== null"
+                        [disabled]="clearing() || store.cancellingRunId() !== null || store.retryingRunId() !== null || store.dismissingRunId() !== null"
                       >
                         {{ store.retryingRunId() === run.id ? 'Retrying...' : 'Retry failed' }}
                       </button>
@@ -100,7 +110,7 @@
                       type="button"
                       class="job-action"
                       (click)="store.dismiss(run.id)"
-                      [disabled]="store.cancellingRunId() !== null || store.retryingRunId() !== null || store.dismissingRunId() !== null"
+                      [disabled]="clearing() || store.cancellingRunId() !== null || store.retryingRunId() !== null || store.dismissingRunId() !== null"
                       [attr.aria-label]="'Dismiss ' + kindLabel(run.kind) + ' job'"
                     >
                       {{ store.dismissingRunId() === run.id ? 'Dismissing...' : 'Dismiss' }}

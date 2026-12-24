@@ -1,17 +1,16 @@
 <section class="onboarding-page" aria-labelledby="onboarding-title">
   <header class="onboarding-header">
     <div>
-      <p class="eyebrow">GET STARTED</p>
-      <h1 id="onboarding-title">Prepare your recent chess without blocking the rest of the app.</h1>
+      <h1 id="onboarding-title">Import your games</h1>
       <p>
-        Start with one connected account. We keep finding games, preparing openings, and analysing your first useful sample in the background. Return here any time to see the latest saved state.
+        Connect a chess account. Imports and analysis continue in the background.
       </p>
     </div>
-    <a routerLink="/home" class="leave-link">Leave for Home</a>
+    <a routerLink="/home" class="leave-link">Go to Home</a>
   </header>
 
   @if (store.loading()) {
-    <div class="state-card" aria-live="polite">Loading your preparation state…</div>
+    <div class="state-card" aria-live="polite">Loading…</div>
   } @else {
     @if (store.error(); as error) {
       <div class="message error" role="alert">
@@ -29,7 +28,6 @@
       <section class="state-card" aria-labelledby="state-title">
         <div class="state-heading">
           <div>
-            <p class="eyebrow">CURRENT STAGE</p>
             <h2 id="state-title">{{ stateLabel(readiness) }}</h2>
           </div>
           <span class="state-badge">{{ readiness.disposition.value.toLowerCase() }}</span>
@@ -45,7 +43,7 @@
         @if (!readiness.preparation && store.canStart()) {
           <div class="start-layout">
             <div>
-              <h3>Use the default recent-first recipe</h3>
+              <h3>Import settings</h3>
               <p>Recent three months · standard chess · blitz and rapid · rated and unrated.</p>
             </div>
 
@@ -71,7 +69,7 @@
             <div class="account-handoff" aria-labelledby="account-handoff-title">
               <div>
                 <h4 id="account-handoff-title">Add a public chess account</h4>
-                <p>No password is needed. This uses the same account connection contract as Settings.</p>
+                <p>No password needed.</p>
               </div>
               <div class="account-handoff-fields">
                 <div class="account-field">
@@ -121,42 +119,41 @@
             <article>
               <span>Games found</span>
               <strong>{{ preparation.games.committed }}</strong>
-              <small>No overall percentage while more provider history can still be discovered.</small>
-            </article>
-            <article>
-              <span>History windows checked</span>
-              <strong>{{ preparation.providerWindows.completed }}</strong>
-              @if (preparation.providerWindows.total !== null) {
-                <small>
-                  {{ progressLabel(preparation.providerWindows.completed, preparation.providerWindows.total) }} checked
-                  @if (preparation.providerWindows.percentage !== null) { · {{ preparation.providerWindows.percentage }}% }
-                </small>
-              } @else {
-                <small>The total history window is still being discovered.</small>
-              }
             </article>
             <article>
               <span>Openings prepared</span>
               <strong>{{ preparation.games.indexed }}</strong>
               @if (preparation.fixedCoverage.index; as indexCoverage) {
-                <small>{{ progressLabel(indexCoverage.settled, indexCoverage.total) }} settled · {{ indexCoverage.percentage }}%</small>
+                <small>{{ progressLabel(indexCoverage.settled, indexCoverage.total) }} checked · {{ indexCoverage.percentage }}%</small>
               } @else {
-                <small>Waiting for a fixed opening-preparation scope.</small>
+                <small>Finding games…</small>
               }
             </article>
             <article>
               <span>Games analysed</span>
               <strong>{{ preparation.games.analysed }}</strong>
               @if (preparation.fixedCoverage.analysis; as analysisCoverage) {
-                <small>{{ progressLabel(analysisCoverage.settled, analysisCoverage.total) }} settled · {{ analysisCoverage.percentage }}%</small>
+                <small>{{ progressLabel(analysisCoverage.settled, analysisCoverage.total) }} checked · {{ analysisCoverage.percentage }}%</small>
               } @else {
-                <small>Analysis expands only from selected game evidence.</small>
+                <small>Waiting for games…</small>
               }
             </article>
           </div>
 
           <details class="technical-details">
             <summary>Preparation details</summary>
+            <article>
+              <span>Import periods checked: </span>
+              @if (preparation.providerWindows.total !== null) {
+                <small>
+                  {{ progressLabel(preparation.providerWindows.completed, preparation.providerWindows.total) }} checked
+                  @if (preparation.providerWindows.percentage !== null) { · {{ preparation.providerWindows.percentage }}% }
+                </small>
+              } @else {
+                <small>Searching for older games…</small>
+              }
+            </article>
+
             <div class="technical-progress" aria-label="Exact preparation work counts">
               @let tasks = preparation.technicalBatches;
               <article><span>Selected</span><strong>{{ tasks.selectedTasks }}</strong></article>
@@ -183,8 +180,7 @@
           @if (readiness.reveals.length > 0) {
             <section class="reveal-section" aria-labelledby="reveal-title">
               <div>
-                <p class="eyebrow">READY TO USE</p>
-                <h3 id="reveal-title">Useful evidence is available before the deeper work finishes.</h3>
+                <h3 id="reveal-title">Ready to explore</h3>
               </div>
               <div class="reveal-grid">
                 @for (reveal of readiness.reveals; track reveal.kind + '-' + reveal.importedGameId) {
@@ -207,9 +203,7 @@
         @if (store.hasAction('ADD_ACCOUNT')) {
           <section class="expansion-card" aria-labelledby="add-account-title">
             <div>
-              <p class="eyebrow">OPTIONAL EXPANSION</p>
-              <h3 id="add-account-title">Try another account without replacing the first run.</h3>
-              <p>Select an existing account that is not already part of this preparation, or add a public account first.</p>
+              <h3 id="add-account-title">Import another account</h3>
             </div>
 
             @if (store.expansionAccounts().length > 0) {

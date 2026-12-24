@@ -104,6 +104,37 @@ describe('ImportedGameJobStore', () => {
     expect(store.terminalBatch()).toBeNull();
   });
 
+  it('clears finished jobs while retaining active jobs and hiding older history', fakeAsync(() => {
+    const completed = jobRun(84, 'INDEX_GAMES', 'COMPLETED', 1);
+    const failed = jobRun(85, 'ANALYSE_GAMES', 'FAILED', 1);
+    const active = jobRun(86, 'PROCESS_GAMES', 'RUNNING', 1);
+    api.listJobs.and.callFake((activeOnly: boolean) => of({
+      items: activeOnly ? [active] : [completed, failed, active],
+    }));
+    api.listTasks.and.returnValue(of({ total: 0, items: [] }));
+    api.dismissJob.and.returnValue(of(undefined));
+
+    void store.initialize();
+    flushMicrotasks();
+    void store.clearFinished();
+    flushMicrotasks();
+
+    expect(api.dismissJob.calls.allArgs()).toEqual([[failed.id], [completed.id]]);
+    expect(store.visibleRuns()).toEqual([active]);
+
+    const older = { ...completed, id: 83, completedAt: '2000-01-01T00:00:00.000Z' };
+    const newlyFinished = { ...completed, id: 87, completedAt: new Date(Date.now() + 1_000).toISOString() };
+    api.listJobs.and.callFake((activeOnly: boolean) => of({
+      items: activeOnly ? [active] : [active, older, newlyFinished],
+    }));
+    tick(15_000);
+    flushMicrotasks();
+    expect(store.visibleRuns()).toContain(newlyFinished);
+    expect(store.visibleRuns()).not.toContain(older);
+    expect(store.visibleRuns()).toContain(active);
+    store.reset();
+  }));
+
   it('does not dismiss an active job', async () => {
     const active = jobRun(82, 'PROCESS_GAMES', 'RUNNING', 1);
     api.listJobs.and.callFake((activeOnly: boolean) => of({

@@ -1,7 +1,6 @@
 @if (selectedUserId(); as userId) {
   <app-panel
     [title]="'User ' + userId + ' diagnostics'"
-    subtitle="Only bounded aggregate diagnostics from the administrator API are requested."
   >
     @if (detailState() === 'loading') {
       <p class="admin-state" role="status" aria-live="polite">Loading user diagnostics…</p>
@@ -178,7 +177,6 @@
 
   <app-panel
     title="Recent work"
-    subtitle="Bounded active and recent work returned by the administrator diagnostics API."
   >
     @if (workState() === 'loading') {
       <p class="admin-state" role="status" aria-live="polite">Loading recent work…</p>
@@ -518,7 +516,7 @@
 } @else {
   <app-panel
     title="User diagnostics"
-    subtitle="Choose a user summary to inspect bounded diagnostics and recent work."
+    subtitle="Select a user."
   >
     <p class="admin-state">No user is selected.</p>
   </app-panel>

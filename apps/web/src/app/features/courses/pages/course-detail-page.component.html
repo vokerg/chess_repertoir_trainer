@@ -4,7 +4,7 @@
   @if (store.error() && !loadedCourse()) {
     <app-panel
       title="Course unavailable"
-      subtitle="The course could not be loaded, so authoring actions are temporarily unavailable."
+      subtitle="Could not load course."
     >
       <p class="status-error" role="alert">{{ store.error() }}</p>
       <div class="inline-actions">
@@ -82,7 +82,6 @@
       <app-panel
         class="customize-panel"
         title="Customize course"
-        subtitle="Update its identity without changing the repertoire inside it."
       >
         <div class="customize-grid">
           <div class="customize-fields">
