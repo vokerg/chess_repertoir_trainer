@@ -6,7 +6,7 @@
     [actions]="headerActions()"
   />
 
-  <app-panel title="Profile context" subtitle="The profile is recalculated from the selected personal games.">
+  <app-panel title="Profile context">
     <app-player-chess-profile-filter-bar
       [filters]="store.filters()"
       [accounts]="store.accountOptions()"
@@ -47,7 +47,6 @@
     @if (store.hasNoData()) {
       <app-panel
         title="No matching games"
-        subtitle="Change the period, account, speed, colour, or rating context and recalculate."
       >
         <app-state-message tone="empty" message="No eligible standard games matched this profile context." />
       </app-panel>
@@ -61,7 +60,6 @@
 
       <app-panel
         title="Evidence-backed findings"
-        subtitle="Each statement stays scoped to the selected games and can be inspected."
       >
         <app-player-chess-profile-conclusions
           [conclusions]="store.conclusionItems()"
@@ -73,7 +71,6 @@
       <div class="profile-main-grid">
         <app-panel
           title="Opening profile"
-          subtitle="Preference exposure and demonstrated performance remain separate."
         >
           <app-player-chess-profile-breakdown
             [activeView]="store.activeView()"
@@ -88,7 +85,6 @@
 
         <app-panel
           title="Evidence"
-          subtitle="Contributing opening groups and recent games from the selected context."
         >
           <app-player-chess-profile-evidence [evidence]="store.evidence()" />
         </app-panel>
@@ -97,7 +93,7 @@
       @if (store.coverage(); as coverage) {
         <app-panel
           title="Baseline and data quality"
-          subtitle="Composite opening-positive/trouble rates use the existing opening tags; coverage and uncertainty stay visible."
+          subtitle="Based on opening tags."
         >
           <app-player-chess-profile-coverage [coverage]="coverage" />
         </app-panel>

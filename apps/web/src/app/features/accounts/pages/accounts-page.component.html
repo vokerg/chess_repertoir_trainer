@@ -1,11 +1,11 @@
 <section class="accounts-page stack">
   <app-page-header
     title="Import accounts"
-    subtitle="Manage import sources and durable background game refreshes."
+    subtitle="Connect accounts and import games."
     [actions]="headerActions()"
   />
 
-  <app-panel title="Add import source" subtitle="Use the public username for a Lichess or Chess.com account. The first refresh is intentionally limited to a recent window.">
+  <app-panel title="Add import source" subtitle="Enter your public username. Only recent games are imported initially.">
     <form class="account-form" (ngSubmit)="store.createAccount()">
       <div class="account-field">
         <span>Provider</span>
@@ -52,7 +52,7 @@
 
   <app-panel
     title="Imported accounts"
-    subtitle="Jobs continue in the worker after you navigate away and restore here after reload."
+    subtitle="Imports continue in the background."
     [stats]="accountStats()"
   >
     <aside class="import-boundary" aria-labelledby="import-boundary-title">

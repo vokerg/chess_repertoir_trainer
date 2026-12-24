@@ -134,7 +134,7 @@
       </app-panel>
 
       <div class="profile-side-stack">
-        <app-panel title="What stands out" subtitle="A quick read across your rating pools.">
+        <app-panel title="What stands out">
           <app-account-profile-coach-read
             [stats]="ratingStats()"
             [performance]="performanceStats()"
@@ -143,7 +143,6 @@
         </app-panel>
         <app-panel
           title="Game shape"
-          subtitle="Results and opponent strength for the selected period."
         >
           <app-account-profile-game-shape [stats]="performanceStats()" [range]="selectedRange()" />
         </app-panel>
@@ -151,7 +150,7 @@
     </div>
 
     <div class="profile-lower-grid">
-      <app-panel title="Your milestones" subtitle="Keep the progress that matters visible.">
+      <app-panel title="Your milestones">
         <app-account-profile-progress
           [stats]="ratingStats()"
           [selectedSpeed]="selectedSpeed()"
@@ -162,7 +161,6 @@
 
       <app-panel
         title="The games that tell the story"
-        subtitle="Switch between recent play and standout results."
       >
         <app-account-profile-evidence
           [stats]="performanceStats()"

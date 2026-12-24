@@ -1,7 +1,6 @@
 <main class="lichess-puzzles-page">
   <app-page-header
     title="Lichess puzzles"
-    subtitle="Solve fresh Lichess puzzles here without leaving your training workspace."
   />
 
   <div class="puzzle-message-slot">
@@ -22,7 +21,7 @@
   @if (!store.round()) {
     <app-panel
       title="Puzzle settings"
-      subtitle="Fresh mixed puzzles are selected relative to your current Lichess puzzle rating."
+      subtitle="Puzzles matched to your Lichess rating."
     >
       <div class="puzzle-settings">
         <div class="select-field">
@@ -75,7 +74,7 @@
   } @else {
     <app-panel
       title="Ready when you are"
-      subtitle="Connect Lichess with puzzle access, choose rated or practice mode, then start a puzzle."
+      subtitle="Connect Lichess to start solving puzzles."
     >
       <div class="puzzle-intro">
         <p>

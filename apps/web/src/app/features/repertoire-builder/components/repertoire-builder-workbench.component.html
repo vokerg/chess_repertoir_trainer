@@ -2,7 +2,6 @@
   @if (completed() || abandoned()) {
     <app-panel
       [title]="completed() ? 'Draft complete' : 'Draft abandoned'"
-      subtitle="The draft remains visible on this route until you start another one."
     >
       <div class="terminal-state">
         <p>
@@ -433,7 +432,7 @@
       } @else {
         <app-panel
           title="Decision brief"
-          subtitle="Preview a candidate to inspect its deterministic evidence and opening context."
+          subtitle="Select a candidate to preview it."
         >
           <p class="empty-copy">The focused candidate will appear here.</p>
         </app-panel>

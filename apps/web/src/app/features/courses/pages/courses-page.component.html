@@ -1,7 +1,6 @@
 <section class="courses-page stack">
   <app-page-header
     title="Courses"
-    subtitle="Build focused repertoires, then use your games to find what needs attention."
     [stats]="headerStats()"
   />
 
@@ -85,7 +84,7 @@
     <app-panel
       class="course-create-panel"
       title="New course"
-      subtitle="Choose the side and a recognizable cover. Both can be changed later."
+      subtitle="Choose a side and cover."
     >
       <form (ngSubmit)="store.createCourse()" class="course-form">
         <div class="field-group">

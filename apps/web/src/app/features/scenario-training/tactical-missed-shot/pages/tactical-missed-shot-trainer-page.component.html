@@ -22,7 +22,7 @@
       </div>
     </app-panel>
   } @else if (store.loading()) {
-    <app-panel [title]="store.loadingMessage()" subtitle="Preparing the board and game context.">
+    <app-panel [title]="store.loadingMessage()">
       <div class="scenario-loading" aria-live="polite" aria-busy="true">
         <div class="scenario-loading-spinner" aria-hidden="true"></div>
       </div>
@@ -43,7 +43,6 @@
         [canGoBackward]="store.analysisCanGoBackward()"
         [canGoForward]="store.analysisCanGoForward()"
         treeTitle="Analysis line"
-        treeHelp="Local analysis only. These moves are not submitted as attempts."
         [showDangerZone]="false"
         (boardMove)="store.playAnalysisBoardMove($event)"
         (nodeSelected)="store.selectAnalysisNode($event)"
@@ -54,10 +53,10 @@
         (analyze)="store.rerunPostPassAnalysis()"
       >
         @if (store.latestAttempt(); as attempt) {
-          <app-panel analysisWorkbenchSideExtra class="solved-panel" title="Passed" subtitle="Compare the training move with the original game decision.">
+          <app-panel analysisWorkbenchSideExtra class="solved-panel" title="Passed">
             <dl class="attempt-stats">
               <div>
-                <dt>Training move</dt>
+                <dt>Your move</dt>
                 <dd>{{ attempt.playedMoveSan || attempt.playedMoveUci }}</dd>
               </div>
               <div>
@@ -65,7 +64,7 @@
                 <dd>{{ session.originalUserMoveSan || session.originalUserMoveUci || '-' }}</dd>
               </div>
               <div>
-                <dt>Baseline</dt>
+                <dt>Before</dt>
                 <dd>{{ evalLabel(attempt.baselineUserEvalCp) }}</dd>
               </div>
               <div>
@@ -73,7 +72,7 @@
                 <dd>{{ evalLabel(attempt.afterUserEvalCp) }}</dd>
               </div>
               <div>
-                <dt>Delta</dt>
+                <dt>Eval loss</dt>
                 <dd>{{ evalLabel(attempt.deltaCp) }}</dd>
               </div>
               <div>
@@ -150,7 +149,6 @@
           @if (store.latestAttempt(); as attempt) {
             <app-panel
               [title]="attempt.passed ? 'Passed' : 'Try again'"
-              subtitle="Review the evaluation change before retrying, finishing, or moving on."
             >
               <dl class="attempt-stats">
                 <div>
@@ -158,7 +156,7 @@
                   <dd>{{ attempt.playedMoveSan || attempt.playedMoveUci }}</dd>
                 </div>
                 <div>
-                  <dt>Baseline</dt>
+                  <dt>Before</dt>
                   <dd>{{ evalLabel(attempt.baselineUserEvalCp) }}</dd>
                 </div>
                 <div>
@@ -166,7 +164,7 @@
                   <dd>{{ evalLabel(attempt.afterUserEvalCp) }}</dd>
                 </div>
                 <div>
-                  <dt>Delta</dt>
+                  <dt>Eval loss</dt>
                   <dd>{{ evalLabel(attempt.deltaCp) }}</dd>
                 </div>
                 <div>
@@ -231,7 +229,7 @@
         }
 
         @if (store.mode() === 'result' && session.attempts.length) {
-          <app-panel title="Attempt history" subtitle="Earlier decisions in this scenario session.">
+          <app-panel title="Attempt history">
             <div class="attempt-list">
               @for (attempt of session.attempts; track attempt.id) {
                 <article class="attempt-row">
@@ -245,6 +243,6 @@
       </app-scenario-board-shell>
     }
   } @else {
-    <app-panel title="Loading scenario" subtitle="Preparing the next training position." />
+    <app-panel title="Loading scenario" />
   }
 </main>

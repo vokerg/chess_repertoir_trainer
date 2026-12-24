@@ -42,6 +42,7 @@ export class ImportedGameJobStore {
   private sessionGeneration = 0;
   private lastHistoryPollAt = 0;
   private readonly dismissedRunIds = new Set<number>();
+  private readonly clearedFinishedBefore = signal<string | null>(null);
   private terminalSequence = 0;
   private settledGameSequence = 0;
 
@@ -65,8 +66,10 @@ export class ImportedGameJobStore {
   readonly visibleRuns = computed(() => {
     const runs = this.runsState();
     const active = runs.filter((run) => isActiveStatus(run.status));
+    const clearedBefore = this.clearedFinishedBefore();
     const terminal = runs
-      .filter((run) => !isActiveStatus(run.status))
+      .filter((run) => !isActiveStatus(run.status)
+        && (!clearedBefore || (run.completedAt ?? run.updatedAt) > clearedBefore))
       .slice(0, MAX_VISIBLE_TERMINAL_RUNS);
     return [...active, ...terminal].sort(compareNewestFirst);
   });
@@ -95,6 +98,7 @@ export class ImportedGameJobStore {
     this.stopPolling();
     this.initialized = false;
     this.dismissedRunIds.clear();
+    this.clearedFinishedBefore.set(null);
     this.lastHistoryPollAt = 0;
     this.initializationInFlight = null;
     this.refreshInFlight = null;
@@ -109,6 +113,18 @@ export class ImportedGameJobStore {
     this.cancellingRunId.set(null);
     this.retryingRunId.set(null);
     this.dismissingRunId.set(null);
+  }
+
+  async clearFinished(): Promise<void> {
+    const generation = this.sessionGeneration;
+    const clearedBefore = new Date().toISOString();
+    const finished = this.visibleRuns().filter((run) => !isActiveStatus(run.status));
+    for (const run of finished) {
+      await this.dismiss(run.id);
+      if (!this.isCurrentGeneration(generation) || this.error()) return;
+    }
+    // Older history can be discovered on the next poll. Keep it out of the cleared panel.
+    this.clearedFinishedBefore.set(clearedBefore);
   }
 
   async dismiss(jobRunId: number): Promise<void> {

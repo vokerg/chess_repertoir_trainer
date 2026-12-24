@@ -121,8 +121,7 @@ describe('OnboardingPageComponent', () => {
     fixture.detectChanges();
 
     const content = normalizedText(fixture);
-    expect(content).toContain('The total history window is still being discovered.');
-    expect(content).toContain('No overall percentage while more provider history can still be discovered.');
+    expect(content).toContain('Searching for older games');
     expect(content).not.toContain('%');
     expect(content).not.toContain('almost done');
     expect(content).not.toContain('expected completion');
@@ -156,8 +155,8 @@ describe('OnboardingPageComponent', () => {
 
     const content = normalizedText(fixture);
     expect(content).toContain('2 of 3 checked · 66.67%');
-    expect(content).toContain('6 of 12 settled · 50%');
-    expect(content).toContain('2 of 8 settled · 25%');
+    expect(content).toContain('6 of 12 checked · 50%');
+    expect(content).toContain('2 of 8 checked · 25%');
     const details = fixture.nativeElement.querySelector('.technical-details') as HTMLDetailsElement;
     expect(details.open).toBeFalse();
     const counterElements = fixture.nativeElement.querySelectorAll(
@@ -217,7 +216,7 @@ describe('OnboardingPageComponent', () => {
     fixture.detectChanges();
 
     const content = normalizedText(fixture);
-    expect(content).toContain('Try another account without replacing the first run.');
+    expect(content).toContain('Import another account');
     expect(content).toContain('Add account to preparation');
     expect(content).not.toContain('ADD ACCOUNT');
   });

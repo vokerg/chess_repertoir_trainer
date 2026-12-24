@@ -16,7 +16,7 @@
   [canGoBackward]="canGoBackward()"
   [canGoForward]="canGoForward()"
   treeTitle="Move tree"
-  treeHelp="Root is the start position. Green-outlined moves are trained-side moves; softer replies are opponent continuations."
+  treeHelp="Green outlines mark your repertoire moves."
   [deleteDisabled]="selectedNodeId() === 0 || deleting()"
   [deleting]="deleting()"
   (boardMove)="boardMove.emit($event)"
@@ -31,7 +31,7 @@
     @if (gamesVisible()) {
       <app-position-game-moves-panel
         title="Moves from your games"
-        subtitle="Use your indexed games to add repertoire continuations from this exact position."
+        subtitle="Add moves from your games."
         [analysis]="gamesAnalysis()"
         [loading]="gamesLoading()"
         [error]="gamesError()"

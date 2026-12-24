@@ -86,7 +86,6 @@ export function CourseDetailScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.eyebrow}>DOWNLOADED REVISION {course.contentRevision}</Text>
         <Text style={styles.title}>{course.name}</Text>
         {course.description ? <Text style={styles.description}>{course.description}</Text> : null}
         <Pressable
@@ -95,8 +94,7 @@ export function CourseDetailScreen() {
           style={({ pressed }) => [styles.marathonButton, pressed ? styles.lineRowPressed : null]}
         >
           <View style={styles.lineText}>
-            <Text style={styles.marathonTitle}>Start or resume course marathon</Text>
-            <Text style={styles.marathonMeta}>All, weak, untrained, and mixed modes work from downloaded content.</Text>
+            <Text style={styles.marathonTitle}>Course marathon</Text>
           </View>
           <Text style={styles.marathonAction}>Open</Text>
         </Pressable>
@@ -152,9 +150,6 @@ export function CourseDetailScreen() {
             ))}
           </View>
         ))}
-        <Text style={styles.footer}>
-          Training and marathons run from SQLite and Chessground. Every semantic transition is saved before the board continues.
-        </Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -164,12 +159,10 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#f5efe6' },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, backgroundColor: '#f5efe6' },
   content: { padding: 22, gap: 14 },
-  eyebrow: { fontSize: 12, fontWeight: '800', letterSpacing: 1.3, color: '#6f513b' },
   title: { fontSize: 30, lineHeight: 36, fontWeight: '800', color: '#2e241d' },
   description: { fontSize: 15, lineHeight: 22, color: '#5a4a3f' },
   marathonButton: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 17, borderRadius: 14, backgroundColor: '#6b452d' },
   marathonTitle: { fontSize: 17, fontWeight: '800', color: '#ffffff' },
-  marathonMeta: { fontSize: 13, lineHeight: 18, color: '#f0ded0' },
   marathonAction: { color: '#ffffff', fontSize: 14, fontWeight: '800' },
   chapterCard: { gap: 10, padding: 17, borderRadius: 14, backgroundColor: '#fffaf4' },
   chapterHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
@@ -184,5 +177,4 @@ const styles = StyleSheet.create({
   meta: { fontSize: 14, lineHeight: 20, color: '#76675c' },
   tags: { fontSize: 12, lineHeight: 18, color: '#8a6249' },
   progress: { fontSize: 12, lineHeight: 18, color: '#6f513b' },
-  footer: { marginTop: 4, fontSize: 13, lineHeight: 19, color: '#76675c' },
 });

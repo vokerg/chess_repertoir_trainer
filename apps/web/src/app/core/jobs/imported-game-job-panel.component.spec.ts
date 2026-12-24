@@ -8,7 +8,7 @@ import { ImportedGameJobPanelComponent } from './imported-game-job-panel.compone
 import { ImportedGameJobStore } from './imported-game-job.store';
 
 describe('ImportedGameJobPanelComponent', () => {
-  it('shows imports and processing together with independent identities and progress', () => {
+  it('shows independent progress and clears only finished rows', async () => {
     const timestamp = '2026-12-23T09:00:00.000Z';
     const importRun: AccountImportRun = {
       id: 1,
@@ -43,11 +43,13 @@ describe('ImportedGameJobPanelComponent', () => {
     const imports = {
       activeRuns: signal([importRun]), visibleRuns: signal([importRun]),
       usernames: signal({ 7: 'example-player' }), pollError: signal(null),
+      hide: jasmine.createSpy('hide'),
     };
     const jobs = {
       activeRuns: signal([job]), visibleRuns: signal([job]),
       expanded: signal(true), loading: signal(false), error: signal(null),
       cancellingRunId: signal(null), retryingRunId: signal(null), dismissingRunId: signal(null),
+      clearFinished: jasmine.createSpy('clearFinished').and.resolveTo(undefined),
     };
     TestBed.configureTestingModule({
       imports: [ImportedGameJobPanelComponent],
@@ -64,9 +66,27 @@ describe('ImportedGameJobPanelComponent', () => {
     expect(panel.textContent).toContain('2 active');
     expect(panel.querySelectorAll('.job-row').length).toBe(2);
     expect(panel.textContent).toContain('Lichess · @example-player');
-    expect(panel.textContent).toContain('8 imported · 4 already present · 1/2 windows');
+    expect(panel.textContent).toContain('8 imported · 4 already present');
     expect(panel.textContent).toContain('Index games');
-    expect(panel.textContent).toContain('2/5 settled · 1 running');
+    expect(panel.textContent).toContain('2/5 checked · 1 running');
     expect(panel.querySelector('a')?.getAttribute('href')).toBe('/settings/accounts');
+    expect(panel.querySelector('.job-panel-actions')).toBeNull();
+    expect(panel.textContent).not.toContain('windows');
+
+    const finishedImport: AccountImportRun = {
+      ...importRun, id: 2, status: 'COMPLETED',
+      games: { ...importRun.games, imported: 0, duplicate: 0 },
+    };
+    const finishedJob: JobRunSummary = { ...job, id: 2, status: 'COMPLETED' };
+    imports.visibleRuns.set([importRun, finishedImport]);
+    jobs.visibleRuns.set([job, finishedJob]);
+    fixture.detectChanges();
+    expect(panel.textContent).toContain('No new games');
+    const clearButton = panel.querySelector('.job-panel-actions button') as HTMLButtonElement;
+    expect(clearButton.textContent).toContain('Clear finished');
+    clearButton.click();
+    await fixture.whenStable();
+    expect(imports.hide).toHaveBeenCalledOnceWith(finishedImport);
+    expect(jobs.clearFinished).toHaveBeenCalledTimes(1);
   });
 });

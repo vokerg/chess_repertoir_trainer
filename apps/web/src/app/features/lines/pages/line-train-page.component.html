@@ -2,7 +2,6 @@
   @if (store.loading()) {
     <app-panel
       title="Loading training focus"
-      subtitle="Preparing the selected active subline and its latest training state."
     >
       <app-state-message tone="loading" message="Loading training focus..." />
     </app-panel>
@@ -23,7 +22,7 @@
       <a routerLink="/library" class="training-back-link">&larr; Library / Training focus</a>
       <app-page-header
         [title]="store.lineName()"
-        subtitle="Play the selected active subline from memory."
+        subtitle="Play from memory."
         [stats]="headerStats()"
         [actions]="headerActions()"
       />

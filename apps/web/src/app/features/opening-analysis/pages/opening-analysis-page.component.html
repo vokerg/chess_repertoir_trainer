@@ -123,7 +123,7 @@
                 [games]="store.topGames()"
                 [loading]="store.topGamesLoading()"
                 title="Last games in this position"
-                subtitle="Most recent indexed games reaching this exact position."
+                subtitle="Recent games reaching this position."
                 [resetKey]="store.currentFen()"
               />
             }
@@ -134,7 +134,7 @@
       @if (openingsVisible()) {
         <app-game-filter-breakdown-panel
           title="My openings in this position"
-          subtitle="Grouped by assigned opening. Select one to narrow the evidence."
+          subtitle="Select an opening to filter games."
           [items]="openingBreakdownItems()"
           [selectedKeys]="selectedOpeningKeys()"
           [loading]="store.breakdownsLoading()"
