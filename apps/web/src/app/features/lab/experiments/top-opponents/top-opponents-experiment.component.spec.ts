@@ -53,7 +53,7 @@ describe('TopOpponentsExperimentComponent', () => {
     expect(button.textContent?.trim()).toBe('Loading…');
   });
 
-  it('links to the correct platform and shows every account with its game count', () => {
+  it('links to the correct platform and displays compact account names', () => {
     items.set([
       {
         opponentUsername: 'SameName', provider: 'LICHESS', games: 5,
@@ -73,9 +73,10 @@ describe('TopOpponentsExperimentComponent', () => {
     expect(rows.length).toBe(2);
     expect(rows[0].querySelector('a').href).toBe('https://lichess.org/@/SameName');
     expect(rows[1].querySelector('a').href).toBe('https://www.chess.com/member/SameName');
-    expect(rows[0].textContent).toContain('2 accounts');
-    expect(rows[0].querySelector('.account-list').textContent).toContain('first 3');
-    expect(rows[0].querySelector('.account-list').textContent).toContain('second 2');
+    expect(rows[0].cells.length).toBe(3);
+    expect(rows[0].cells[1].textContent.trim()).toBe('5');
+    expect(rows[0].cells[2].textContent.replace(/\s+/g, ' ').trim()).toBe('first, second');
+    expect(rows[1].cells[2].textContent.trim()).toBe('third');
   });
 
   function refreshButton(): HTMLButtonElement {

@@ -19,7 +19,6 @@
         <thead>
           <tr>
             <th scope="col">Opponent</th>
-            <th scope="col">Platform</th>
             <th scope="col" class="numeric-column">Games</th>
             <th scope="col">Your accounts</th>
           </tr>
@@ -30,17 +29,11 @@
               <td class="primary-cell">
                 <a [href]="profileUrl(opponent)" target="_blank" rel="noopener noreferrer">{{ opponent.opponentUsername }}</a>
               </td>
-              <td>{{ opponent.provider === 'LICHESS' ? 'Lichess' : 'Chess.com' }}</td>
               <td class="numeric-cell">{{ opponent.games }}</td>
-              <td>
-                @if (opponent.accounts.length > 1) {
-                  <div class="account-count">{{ opponent.accounts.length }} accounts</div>
+              <td class="accounts-cell">
+                @for (account of opponent.accounts; track account.accountId) {
+                  {{ account.username }}{{ $last ? '' : ', ' }}
                 }
-                <ul class="account-list">
-                  @for (account of opponent.accounts; track account.accountId) {
-                    <li>{{ account.username }} <span class="account-games">{{ account.games }}</span></li>
-                  }
-                </ul>
               </td>
             </tr>
           }

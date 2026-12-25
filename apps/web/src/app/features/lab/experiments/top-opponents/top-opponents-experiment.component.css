@@ -23,7 +23,7 @@
 
 .lab-table th,
 .lab-table td {
-  padding: 0.78rem 0.9rem;
+  padding: 0.45rem 0.9rem;
   border-bottom: 1px solid var(--ui-border);
   text-align: left;
   white-space: nowrap;
@@ -81,28 +81,7 @@
   text-underline-offset: 0.2em;
 }
 
-.account-count {
-  font-weight: 650;
-}
-
-.account-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.account-list li {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.account-games {
-  font-family: var(--ui-font-family-mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--ui-text-muted);
-}
-
-.lab-table td {
-  vertical-align: top;
+.lab-table .accounts-cell {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
