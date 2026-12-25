@@ -72,7 +72,7 @@
         </div>
 
         @if (loading()) {
-          <div class="state-message" role="status">Loading bounded candidate evidence…</div>
+          <div class="state-message" role="status">Loading moves…</div>
         } @else if (error()) {
           <div class="state-message error-state" role="alert">{{ error() }}</div>
         } @else if (response(); as candidateResponse) {
@@ -404,7 +404,7 @@
                   <p class="candidate-explanation-summary">{{ generated.explanation.summary }}</p>
                   @if (generated.explanation.tradeoffs.length > 0) {
                     <div class="candidate-explanation-tradeoffs">
-                      <h3>Trade-offs in the supplied evidence</h3>
+                      <h3>Trade-offs</h3>
                       <ul>
                         @for (tradeoff of generated.explanation.tradeoffs; track tradeoff.text) {
                           <li>{{ tradeoff.text }}</li>
@@ -413,7 +413,7 @@
                     </div>
                   }
                   <div class="candidate-explanation-facts">
-                    <h3>Referenced deterministic facts</h3>
+                    <h3>Sources</h3>
                     <dl>
                       @for (fact of generated.referencedFacts; track fact.id) {
                         <div [class.missing-fact]="fact.missing">
@@ -518,7 +518,7 @@
             }
           </div>
         } @else if (canFinishSession()) {
-          <p>No queued branches remain. Deferred work can still be reopened before finishing.</p>
+          <p>No pending branches. You can reopen deferred branches.</p>
           <button type="button" class="primary-button" (click)="sessionFinished.emit()">
             Finish draft
           </button>
@@ -635,6 +635,6 @@
   </div>
 } @else {
   <app-panel title="Start a bounded repertoire draft">
-    <p>The setup dialog defines one target and opens the board-first workbench.</p>
+    <p>Choose a starting position and target.</p>
   </app-panel>
 }

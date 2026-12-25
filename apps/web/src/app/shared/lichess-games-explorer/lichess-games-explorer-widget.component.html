@@ -28,7 +28,7 @@
       <div class="peers-filter-heading">
         <div>
           <h4>Game population</h4>
-          <p>Choose the time controls and player level represented by the Lichess data.</p>
+          <p>Filter Lichess games by rating and time control.</p>
         </div>
         <button type="button" class="compact-action secondary" (click)="resetFilters()">
           Reset
@@ -65,7 +65,7 @@
   }
 
   @if (loading()) {
-    <p class="status-note">Loading rated Lichess games for this position...</p>
+    <p class="status-note">Loading Lichess games…</p>
   }
 
   @if (error(); as message) {

@@ -32,7 +32,7 @@ export function buildHomeContinueAction(data: HomeDashboardData): HomeAction {
     id: 'study-library',
     eyebrow: 'Continue studying',
     title: 'Open your repertoire library',
-    description: 'Choose a course, section, or line and start a focused training session.',
+    description: 'Choose a course or line to train.',
     link: '/library',
     tone: 'primary',
   };
@@ -49,18 +49,18 @@ export function buildHomeRecommendations(
   if (data.accounts.length === 0) {
     candidates.push({
       id: 'setup-account',
-      eyebrow: 'Set up your workspace',
+      eyebrow: 'Accounts',
       title: 'Connect a chess account',
-      description: 'Add a Lichess or Chess.com account so games and progress can appear here.',
+      description: 'Import games from Lichess or Chess.com.',
       link: '/settings/accounts',
       tone: 'setup',
     });
   } else if (data.facets && importedGameCount(data, selectedAccount) === 0) {
     candidates.push({
       id: 'setup-games',
-      eyebrow: 'Import your chess',
+      eyebrow: 'Games',
       title: 'Sync your first games',
-      description: 'Bring in recent games before analysis and repertoire recommendations can be generated.',
+      description: 'Import recent games for analysis.',
       link: '/settings/accounts',
       tone: 'setup',
     });
@@ -71,7 +71,7 @@ export function buildHomeRecommendations(
       id: 'setup-course',
       eyebrow: 'Build your repertoire',
       title: 'Create your first course',
-      description: 'Organize opening lines into a course that can be reviewed and trained.',
+      description: 'Add opening lines to train.',
       link: '/courses',
       tone: 'setup',
     });
@@ -88,7 +88,7 @@ export function buildHomeRecommendations(
       id: 'analysis-backlog',
       eyebrow: 'Games need analysis',
       title: `Review ${analysisBacklog} unanalysed ${analysisBacklog === 1 ? 'game' : 'games'}`,
-      description: 'Analysis unlocks accuracy, tactical findings, tags, and stronger recommendations.',
+      description: 'Find mistakes and check move accuracy.',
       link: '/games',
       queryParams: { analysisStatus: 'NOT_ANALYZED' },
       meta: `${analysisBacklog} waiting`,
@@ -112,11 +112,11 @@ export function buildHomeRecommendations(
   if (selectedAccount && isSyncStale(selectedAccount.lastSyncAt, now)) {
     candidates.push({
       id: `sync-account-${selectedAccount.id}`,
-      eyebrow: 'Refresh your data',
+      eyebrow: 'Accounts',
       title: `Sync ${selectedAccount.displayName || selectedAccount.username}`,
       description: selectedAccount.lastSyncAt
-        ? `The last successful sync was more than ${HOME_SYNC_STALE_DAYS} days ago.`
-        : 'This account has not completed a sync yet.',
+        ? `Last refreshed over ${HOME_SYNC_STALE_DAYS} days ago.`
+        : 'Never refreshed.',
       link: '/settings/accounts',
       tone: 'standard',
     });
@@ -125,9 +125,9 @@ export function buildHomeRecommendations(
   if (selectedAccount && data.performance && data.performance.gamesCount > 0) {
     candidates.push({
       id: `progress-${selectedAccount.id}`,
-      eyebrow: 'Check your progress',
+      eyebrow: 'Progress',
       title: 'Review recent performance',
-      description: 'Open the existing player dashboard for rating, results, opponents, and game highlights.',
+      description: 'Ratings, results and opponents.',
       link: ['/progress/accounts', selectedAccount.id],
       meta: `${data.performance.gamesCount} games`,
       tone: 'standard',
@@ -207,7 +207,7 @@ function dailyReviewAction(course: LibraryCatalogResponse['courses'][number]): H
     eyebrow: 'Daily Review',
     title: `Review ${course.name}`,
     description:
-      'Revisit what is scheduled for today, then reinforce any misses once more before you finish.',
+      'Review due lines. Missed lines return once.',
     link: ['/courses', course.id, 'marathon'],
     queryParams: { mode: 'DAILY_REVIEW' },
     meta: 'Today’s review',
@@ -224,11 +224,11 @@ function courseTrainingAction(
   const count = weak ? course.stats.weakSublineCount : course.stats.untrainedSublineCount;
   return {
     id: `${weak ? 'weak' : 'untrained'}-course-${course.id}`,
-    eyebrow: weak ? 'Continue weak-line training' : 'Continue repertoire training',
+    eyebrow: weak ? 'Weak lines' : 'Untrained lines',
     title: `Train ${course.name}`,
     description: weak
-      ? `${count} ${count === 1 ? 'subline needs' : 'sublines need'} reinforcement based on recent attempts.`
-      : `${count} active ${count === 1 ? 'subline has' : 'sublines have'} not been trained yet.`,
+      ? `${count} ${count === 1 ? 'subline needs' : 'sublines need'} practice.`
+      : `${count} ${count === 1 ? 'subline' : 'sublines'} to train for the first time.`,
     link: ['/courses', course.id, 'marathon'],
     queryParams: { mode },
     meta: `${count} ${weak ? 'weak' : 'untrained'}`,
@@ -244,11 +244,11 @@ function gameReviewAction(game: ImportedGameSearchItem, tone: HomeAction['tone']
   const opening = game.opening.name || game.opening.eco || 'Recent game';
   return {
     id: `review-game-${game.id}`,
-    eyebrow: 'Continue game review',
+    eyebrow: 'Game review',
     title: `Review ${opening}`,
     description: game.analysis.userAccuracy === null
-      ? 'Open the latest completed analysis and inspect the critical decisions.'
-      : `Your recorded accuracy was ${Math.round(game.analysis.userAccuracy)}%. Review the critical decisions.`,
+      ? 'Review key moves.'
+      : `Accuracy: ${Math.round(game.analysis.userAccuracy)}%.`,
     link: ['/games', game.id],
     meta: game.resultForUser ? game.resultForUser.toLowerCase() : undefined,
     tone,

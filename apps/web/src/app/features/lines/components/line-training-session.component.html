@@ -34,7 +34,7 @@
         <div class="expected-move-copy">
           <span class="expected-move-label">Hint</span>
           <code class="expected-move-value">
-            {{ showExpectedMove() ? expectedMoveLabel() : 'Expected move hidden' }}
+            {{ showExpectedMove() ? expectedMoveLabel() : 'Hidden' }}
           </code>
         </div>
         <button
@@ -107,7 +107,6 @@
 
         <section class="training-review-panel">
           <h3 class="training-review-title">Mistake review</h3>
-          <p class="training-review-subtitle">{{ reviewSubtitle() }}</p>
 
           @if (reviewLoading()) {
             <p class="status-note">Loading mistake review...</p>

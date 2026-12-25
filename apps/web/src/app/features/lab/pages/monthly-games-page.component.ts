@@ -10,7 +10,7 @@ import { MonthlyGamesExperimentComponent } from '../experiments/monthly-games/mo
     <section class="stack">
       <app-lab-experiment-page-header
         title="Monthly games"
-        subtitle="Review monthly results and opponent rating snapshots."
+        subtitle="Monthly results and ratings."
       />
       <app-lab-monthly-games />
     </section>

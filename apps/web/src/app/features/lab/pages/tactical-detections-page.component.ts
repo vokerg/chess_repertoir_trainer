@@ -10,7 +10,7 @@ import { TacticalDetectionsExperimentComponent } from '../experiments/tactical-d
     <section class="stack">
       <app-lab-experiment-page-header
         title="Tactical detections"
-        subtitle="Review missed shots and blunders found in analysed games."
+        subtitle="Missed tactics and blunders."
       />
       <app-lab-tactical-detections />
     </section>

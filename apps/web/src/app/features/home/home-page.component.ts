@@ -13,7 +13,6 @@ interface HomeShortcut {
   label: string;
   description: string;
   link: string;
-  marker: string;
 }
 
 @Component({
@@ -37,12 +36,12 @@ export class HomePageComponent implements OnInit {
   private onboardingRequestId = 0;
   protected readonly onboarding = signal<OnboardingReadinessResponse | null>(null);
   protected readonly shortcuts: readonly HomeShortcut[] = [
-    { label: 'Study', description: 'Train repertoire lines', link: '/library', marker: '01' },
-    { label: 'Games', description: 'Review imported games', link: '/games', marker: '02' },
-    { label: 'Openings', description: 'Explore positions', link: '/opening-analysis', marker: '03' },
-    { label: 'Courses', description: 'Build your repertoire', link: '/courses', marker: '04' },
-    { label: 'Analysis', description: 'Open the free board', link: '/analysis', marker: '05' },
-    { label: 'Progress', description: 'Inspect performance', link: '/progress', marker: '06' },
+    { label: 'Study', description: 'Train repertoire lines', link: '/library' },
+    { label: 'Games', description: 'Review imported games', link: '/games' },
+    { label: 'Openings', description: 'Explore positions', link: '/opening-analysis' },
+    { label: 'Courses', description: 'Build your repertoire', link: '/courses' },
+    { label: 'Analysis', description: 'Open the free board', link: '/analysis' },
+    { label: 'Progress', description: 'Inspect performance', link: '/progress' },
   ];
 
   ngOnInit(): void {
@@ -68,18 +67,18 @@ export class HomePageComponent implements OnInit {
   protected onboardingHeadline(readiness: OnboardingReadinessResponse): string {
     switch (readiness.presentationState) {
       case 'NOT_STARTED':
-        return 'Prepare your recent chess';
+        return 'Import your games';
       case 'PAUSED':
       case 'PAUSE_REQUESTED':
-        return 'Preparation is paused';
+        return 'Import paused';
       case 'NEEDS_ATTENTION':
       case 'FAILED':
       case 'CANCELLED':
         return 'Preparation needs attention';
       case 'CANCEL_REQUESTED':
-        return 'Preparation is stopping safely';
+        return 'Stopping import…';
       default:
-        return 'Your chess is being prepared';
+        return 'Importing and analysing games';
     }
   }
 

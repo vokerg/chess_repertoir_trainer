@@ -49,7 +49,7 @@ describe('TodayActivityCardComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.all-done')?.textContent).toContain(
-      'Everything is done for today.',
+      'All goals complete',
     );
     expect(fixture.nativeElement.querySelector('.today-card-complete')).not.toBeNull();
   });

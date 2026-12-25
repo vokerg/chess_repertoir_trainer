@@ -122,14 +122,14 @@
         (contextPlySelected)="store.selectContextPly($event)"
       >
         @if (store.mode() === 'intro') {
-          <app-panel [title]="store.config().introTitle" [subtitle]="store.config().introHelpText" />
+          <app-panel [title]="store.config().introTitle" />
         } @else if (store.mode() === 'challenge') {
           <app-panel title="Your move">
             <p class="scenario-copy">
               @if (store.evaluating()) {
                 Evaluating with browser Stockfish...
               } @else if (store.baselineAnalysis()) {
-                Baseline ready. {{ store.config().challengeHelpText }}
+                {{ store.config().challengeHelpText }}
               } @else {
                 Preparing baseline analysis...
               }
@@ -225,7 +225,7 @@
             </app-panel>
           }
         } @else {
-          <app-panel title="Context" [subtitle]="store.config().contextHelpText" />
+          <app-panel title="Context" />
         }
 
         @if (store.mode() === 'result' && session.attempts.length) {

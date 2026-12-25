@@ -23,7 +23,7 @@
       >
         {{ store.loading() ? 'Looking up…' : 'Look up on Lichess' }}
       </button>
-      <p>This is a read-only experiment. No local engine or database writes.</p>
+      <p>Results are read-only.</p>
     </div>
 
     @if (store.loading()) {
@@ -66,7 +66,7 @@
             }
           </ol>
           <h3>Mapped response</h3>
-          <p class="format-description">PositionAnalysis-compatible fields (no database IDs), ready for future cache integration.</p>
+          <p class="format-description">Evaluation data</p>
           <pre class="json-preview">{{ formattedResult() }}</pre>
         </section>
       } @else {

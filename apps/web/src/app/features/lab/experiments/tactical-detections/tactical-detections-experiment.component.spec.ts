@@ -110,7 +110,7 @@ describe('TacticalDetectionsExperimentComponent', () => {
     expect(store.load).toHaveBeenCalledTimes(1);
     expect(store.runDetection).toHaveBeenCalledTimes(1);
     expect(fixture.nativeElement.querySelector('.detection-options').textContent).toContain(
-      'Only the selected date range scopes a new detection run',
+      'Detection uses the date range. Other filters apply to results.',
     );
   });
 

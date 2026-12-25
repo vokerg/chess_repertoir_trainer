@@ -31,7 +31,7 @@ export class LineTrainingSessionComponent {
   readonly boardPositionVersion = input(0);
   readonly goalTitle = input('Goal');
   readonly goalSubtitle = input(
-    'Play the repertoire line from memory. Keep the expected move hidden unless you are stuck.',
+    'Play from memory.',
   );
   readonly progressTitle = input('Session progress');
   readonly finishButtonLabel = input('Finish');
@@ -40,9 +40,6 @@ export class LineTrainingSessionComponent {
   readonly secondaryActionLink = input<string | readonly (string | number)[] | null>(null);
   readonly editActionLabel = input('Edit tree');
   readonly editActionLink = input<string | readonly (string | number)[] | null>(null);
-  readonly reviewSubtitle = input(
-    'Review the missed moves and any notes attached to those branches.',
-  );
 
   readonly boardMove = output<string>();
   readonly toggleExpectedMove = output<void>();

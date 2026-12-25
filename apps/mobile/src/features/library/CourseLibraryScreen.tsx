@@ -134,16 +134,16 @@ export function CourseLibraryScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refreshManifest()} />}
       >
         <View style={styles.header}>
-          <Text style={styles.eyebrow}>OFFLINE TRAINING LIBRARY</Text>
+          <Text style={styles.eyebrow}>OFFLINE LIBRARY</Text>
           <Text style={styles.title}>Chess Repertoire Trainer</Text>
           <Text style={styles.body}>
-            Downloaded courses remain browseable after the app is closed or the network disappears.
+            Train downloaded courses offline.
           </Text>
         </View>
 
         <View style={styles.statusCard}>
           <Text style={styles.statusTitle}>
-            {session.isAuthenticated ? 'Signed in and ready to sync' : session.activeUser ? 'Offline access' : 'Sign in required'}
+            {session.isAuthenticated ? 'Signed in' : session.activeUser ? 'Offline access' : 'Sign in required'}
           </Text>
           {session.activeUser ? (
             <Text style={styles.statusText}>
@@ -151,15 +151,15 @@ export function CourseLibraryScreen() {
             </Text>
           ) : null}
           <Text style={styles.statusText}>Network: {online ? 'available' : 'offline'}</Text>
-          <Text style={styles.statusText}>Last manifest sync: {formatDate(lastSyncAt)}</Text>
+          <Text style={styles.statusText}>Courses refreshed: {formatDate(lastSyncAt)}</Text>
           <Text style={styles.statusText}>
-            Attempt sync: {attemptSync.syncing ? 'syncing…' : `${queuedAttempts} queued · ${attemptStatus.acceptedCount} accepted`}
+            Training sync: {attemptSync.syncing ? 'syncing…' : `${queuedAttempts} pending · ${attemptStatus.acceptedCount} synced`}
           </Text>
           <Text style={styles.statusText}>
-            Last accepted attempt: {formatDate(attemptStatus.lastSuccessfulSyncAt)}
+            Last training sync: {formatDate(attemptStatus.lastSuccessfulSyncAt)}
           </Text>
           {attemptStatus.rejectedCount > 0 ? (
-            <Text style={styles.warningText}>{attemptStatus.rejectedCount} attempt(s) rejected by the server.</Text>
+            <Text style={styles.warningText}>{attemptStatus.rejectedCount} attempts could not sync.</Text>
           ) : null}
           {attemptSync.error ?? attemptStatus.lastError ? (
             <Text style={styles.errorText}>{attemptSync.error ?? attemptStatus.lastError}</Text>
@@ -180,7 +180,7 @@ export function CourseLibraryScreen() {
                   disabled={attemptSync.syncing || !online}
                 >
                   <Text style={styles.secondaryButtonText}>
-                    {attemptSync.syncing ? 'Syncing attempts…' : 'Sync attempts'}
+                    {attemptSync.syncing ? 'Syncing…' : 'Sync training'}
                   </Text>
                 </Pressable>
               </>

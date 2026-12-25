@@ -95,7 +95,6 @@
   #moreFiltersDialog
   class="more-filters-dialog"
   aria-labelledby="more-filters-title"
-  aria-describedby="more-filters-description"
   (cancel)="onMoreFiltersCancel($event)"
   (close)="onMoreFiltersClosed()"
   (mousedown)="onMoreFiltersBackdrop($event)"
@@ -103,9 +102,7 @@
   <section class="more-filters-sheet">
     <header class="more-filters-header">
       <div>
-        <p class="more-filters-kicker">Refine your library</p>
         <h2 id="more-filters-title">More filters</h2>
-        <p id="more-filters-description">Less common choices stay here until you need them.</p>
       </div>
       <button
         #moreFiltersClose

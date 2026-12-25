@@ -4,7 +4,7 @@
 
 <div class="yearly-highs" [class.yearly-highs-loading]="loading()">
   @if (!loading() && rows().length === 0) {
-    <p class="yearly-highs-empty">No yearly highs are stored for this account yet.</p>
+    <p class="yearly-highs-empty">No yearly highs yet.</p>
   }
 
   @if (rows().length > 0) {

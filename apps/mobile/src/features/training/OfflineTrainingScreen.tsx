@@ -146,9 +146,9 @@ export function OfflineTrainingScreen() {
       setFeedback(
         transition.correct
           ? transition.session.completed
-            ? `Line completed: ${transition.session.status.toLowerCase()}. Saved locally and queued for sync.`
+            ? `Line ${transition.session.status.toLowerCase()}. Saved offline.`
             : `Correct. ${transition.appliedMoves.map((move) => move.moveSan).join(' ')}`
-          : 'Incorrect. The position was restored; try again.',
+          : 'Incorrect. Try again.',
       );
       mobileLogger.info('offline-training', 'Persisted local move transition', {
         eventId: event.eventId,
@@ -193,7 +193,7 @@ export function OfflineTrainingScreen() {
         session: transition.session,
       });
       setPositionVersion((version) => version + 1);
-      setFeedback(`Finished early. Missed ${transition.expectedMoveUci}. Saved locally and queued for sync.`);
+      setFeedback(`Finished early. Missed ${transition.expectedMoveUci}.`);
       void attemptSync.syncNow({ silent: true });
     } catch (caught) {
       setFeedback('The early finish could not be saved.');
@@ -279,7 +279,7 @@ export function OfflineTrainingScreen() {
               : `Expected: ${expectedMove?.moveSan ?? '—'} (${expectedMove?.moveUci ?? '—'})`}
           </Text>
           <Text style={styles.pending}>
-            Pending synchronization: {training.pendingAttemptCount}{attemptSync.syncing ? ' · syncing…' : ''}
+            Pending sync: {training.pendingAttemptCount}{attemptSync.syncing ? ' · syncing…' : ''}
           </Text>
         </View>
 

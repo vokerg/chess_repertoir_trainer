@@ -4,7 +4,7 @@
 
 <div class="performance" [class.performance-loading]="loading()">
   @if (!loading() && !stats()) {
-    <p class="performance-empty">No performance stats are available for this range.</p>
+    <p class="performance-empty">No results in this period.</p>
   }
 
   @if (stats(); as stats) {

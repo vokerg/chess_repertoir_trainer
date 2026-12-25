@@ -143,9 +143,9 @@ describe('AccountsPageComponent', () => {
     expect(buttons).toContain('Load 3 older months');
     expect(buttons).toContain('Import all supported history');
     expect(buttons).not.toContain('Reset import cursor');
-    expect(rootText()).toContain('Lichess variants and other time controls are outside this importer.');
-    expect(rootText()).toContain('explicit all-history action is currently available for Lichess accounts only.');
-    expect(rootText()).toContain('newest bounded three-month window');
+    expect(rootText()).toContain('Variants and other time controls are excluded.');
+    expect(rootText()).toContain('Full history is available for Lichess only.');
+    expect(rootText()).toContain('last three months');
     expect(rootText()).toContain('2013-01-01');
   });
 

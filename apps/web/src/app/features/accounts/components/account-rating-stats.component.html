@@ -4,7 +4,7 @@
 
 <div class="rating-stats" [class.rating-stats-loading]="loading()">
   @if (!loading() && !hasStats()) {
-    <p class="rating-stats-empty">No bullet, blitz, or rapid ratings are stored for this account yet.</p>
+    <p class="rating-stats-empty">No ratings yet.</p>
   }
 
   @if (hasStats()) {

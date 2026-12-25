@@ -141,7 +141,7 @@ export function OfflineMarathonScreen() {
       setFeedback(
         transition.correct
           ? transition.session.completed
-            ? 'Line completed and queued for synchronization. Review it, then continue.'
+            ? 'Line complete. Saved offline.'
             : `Correct. ${transition.appliedMoves.map((move) => move.moveSan).join(' ')}`
           : 'Incorrect. The position was restored; try again.',
       );
@@ -185,7 +185,7 @@ export function OfflineMarathonScreen() {
         },
       });
       setPositionVersion((version) => version + 1);
-      setFeedback(`Finished early. Missed ${transition.expectedMoveUci}. The attempt is queued for sync.`);
+      setFeedback(`Finished early. Missed ${transition.expectedMoveUci}.`);
       void attemptSync.syncNow({ silent: true });
     } catch (caught) {
       setFeedback('The early finish could not be saved.');
@@ -349,7 +349,7 @@ export function OfflineMarathonScreen() {
                   : `Expected: ${expectedMove?.moveSan ?? '—'} (${expectedMove?.moveUci ?? '—'})`}
               </Text>
               <Text style={styles.pending}>
-                Pending synchronization for this line: {training.pendingAttemptCount}
+                Pending sync: {training.pendingAttemptCount}
                 {attemptSync.syncing ? ' · syncing…' : ''}
               </Text>
             </View>

@@ -62,28 +62,15 @@
           </button>
         }
       </div>
-      <p class="mode-caption">
-        @switch (mode()) {
-          @case ('DAILY_REVIEW') {
-            Review what is scheduled for today; missed items return once before you finish.
-          }
-          @case ('WEAK_SUBLINES') {
-            Only sublines that need reinforcement right now.
-          }
-          @case ('UNTRAINED_SUBLINES') {
-            Only material you have not attempted yet.
-          }
-          @default {
-            A complete pass through the current scope.
-          }
-        }
-      </p>
+      @if (mode() === 'DAILY_REVIEW') {
+        <p class="mode-caption">Missed items return once.</p>
+      }
     </section>
   </div>
 
   <dl class="session-recap" aria-label="Selected training summary">
     <div>
-      <dt>Scope</dt>
+      <dt>Train</dt>
       <dd>{{ selectedScopeLabel() }}</dd>
     </div>
     <div>

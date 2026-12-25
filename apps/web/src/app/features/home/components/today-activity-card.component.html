@@ -1,8 +1,7 @@
 <section class="today-section" aria-labelledby="today-title">
   <div class="today-heading">
     <div>
-      <p class="today-eyebrow">TODAY</p>
-      <h2 id="today-title">Build momentum one completed action at a time.</h2>
+      <h2 id="today-title">Today</h2>
     </div>
     @if (activity(); as activity) {
       <span class="today-date">{{ activity.date }}</span>
@@ -45,18 +44,11 @@
 
         @if (activity.allCompleted) {
           <div class="all-done" role="status">
-            <strong>Everything is done for today.</strong>
-            <span>Your recorded chess work has reached every daily target.</span>
+            <strong>All goals complete</strong>
           </div>
         } @else if (!activity.hasProgress) {
           <div class="today-empty" role="status">
-            <strong>No activity recorded yet.</strong>
-            <span>Progress updates automatically as you play, train, solve, and analyse.</span>
-          </div>
-        } @else {
-          <div class="today-empty">
-            <strong>Momentum is underway.</strong>
-            <span>Keep going with the remaining server-tracked goals.</span>
+            <strong>No activity yet</strong>
           </div>
         }
       </div>
@@ -91,7 +83,7 @@
     </div>
 
     <div class="today-footnote">
-      <span>Daily boundary: {{ activity.timeZone }}</span>
+      <span>Time zone: {{ activity.timeZone }}</span>
       @if (notice(); as notice) {
         <span class="today-notice" role="status">{{ notice }}</span>
       }
@@ -99,8 +91,7 @@
   } @else {
     <div class="today-card today-unavailable" role="status">
       <div>
-        <strong>No activity summary is available yet</strong>
-        <p>Refresh Home to load the current server-owned daily goals.</p>
+        <strong>No activity summary</strong>
       </div>
       <button type="button" (click)="retry.emit()">Refresh</button>
     </div>

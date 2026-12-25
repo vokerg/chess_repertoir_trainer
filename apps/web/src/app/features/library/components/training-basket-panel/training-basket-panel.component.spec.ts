@@ -47,7 +47,7 @@ describe('TrainingBasketPanelComponent', () => {
     expect(text).toContain('Set your focus');
     expect(text).toContain('3 selected lines');
     expect(recap).toEqual([
-      { label: 'Scope', value: 'Selected lines' },
+      { label: 'Train', value: 'Selected lines' },
       { label: 'Focus', value: 'Weak' },
       { label: 'Material', value: '2 sublines' },
     ]);
@@ -123,7 +123,7 @@ describe('TrainingBasketPanelComponent', () => {
     expect(dailyReview?.getAttribute('aria-pressed')).toBe('true');
     expect(material?.trim()).toBe('Due today');
     expect(fixture.nativeElement.querySelector('.mode-caption')?.textContent).toContain(
-      'missed items return once',
+      'Missed items return once',
     );
   });
 });

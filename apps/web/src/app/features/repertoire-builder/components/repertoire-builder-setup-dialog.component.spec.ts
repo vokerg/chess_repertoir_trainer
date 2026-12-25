@@ -22,14 +22,14 @@ describe('RepertoireBuilderSetupDialogComponent', () => {
   it('presents one focused setup dialog without coverage or theory controls', () => {
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('[role="dialog"]')).not.toBeNull();
-    expect(root.textContent).toContain('Set up this repertoire draft');
+    expect(root.textContent).toContain('New repertoire draft');
     expect(root.querySelector('[formControlName="startingScope"]')).not.toBeNull();
     expect(root.querySelector('[formControlName="maximumTheoryBurden"]')).toBeNull();
     expect(root.querySelector('[formControlName="coveragePercent"]')).toBeNull();
     expect(root.querySelector('input[type="range"]')).toBeNull();
-    expect(root.textContent).toContain('Practical peer-tested choices with sound validation.');
-    expect(root.textContent).toContain('Uncommon viable choices that overperform in the selected population.');
-    expect(root.textContent).toContain('Coverage is feedback from the replies you select');
+    expect(root.textContent).toContain('Sound, practical moves popular with peers.');
+    expect(root.textContent).toContain('Uncommon, sound moves with strong results.');
+    expect(root.textContent).toContain('Coverage updates as you select replies');
   });
 
   it('changes scoped-start shortcuts with the selected repertoire side', () => {
@@ -91,7 +91,7 @@ describe('RepertoireBuilderSetupDialogComponent', () => {
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('[formControlName="startingScope"]')).toBeNull();
     expect(root.textContent).toContain('Exact course position');
-    expect(root.textContent).toContain('source link fixes the exact line position');
+    expect(root.textContent).toContain('Continue from the selected course position');
   });
 
   it('makes replacement explicit when setup is reopened from an active draft', () => {
@@ -99,8 +99,8 @@ describe('RepertoireBuilderSetupDialogComponent', () => {
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.textContent).toContain('Restart this draft with a new target');
-    expect(root.textContent).toContain('replaces the current route-local draft');
+    expect(root.textContent).toContain('Restart draft');
+    expect(root.textContent).toContain('Restarting discards this draft');
     expect(root.querySelector('button[type="submit"]')?.textContent).toContain('Replace draft');
   });
 
