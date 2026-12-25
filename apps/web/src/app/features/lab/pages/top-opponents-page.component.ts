@@ -10,7 +10,7 @@ import { TopOpponentsExperimentComponent } from '../experiments/top-opponents/to
     <section class="stack">
       <app-lab-experiment-page-header
         title="Top opponents"
-        subtitle="Games by opponent."
+        subtitle="Opponents you’ve played more than once."
       />
       <app-lab-top-opponents />
     </section>

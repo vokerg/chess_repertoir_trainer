@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { TopOpponent } from './data-access/top-opponents.models';
 import { TopOpponentsStore } from './state/top-opponents.store';
 import { TopOpponentsExperimentComponent } from './top-opponents-experiment.component';
 
@@ -7,11 +8,13 @@ describe('TopOpponentsExperimentComponent', () => {
   let fixture: ComponentFixture<TopOpponentsExperimentComponent>;
   let store: jasmine.SpyObj<TopOpponentsStore>;
   const loading = signal(false);
+  const items = signal<TopOpponent[]>([]);
 
   beforeEach(async () => {
     loading.set(false);
+    items.set([]);
     store = jasmine.createSpyObj<TopOpponentsStore>('TopOpponentsStore', ['load'], {
-      items: signal([]),
+      items,
       loading,
       loaded: signal(false),
       error: signal<string | null>(null),
@@ -48,6 +51,31 @@ describe('TopOpponentsExperimentComponent', () => {
     const button = refreshButton();
     expect(button.disabled).toBeTrue();
     expect(button.textContent?.trim()).toBe('Loading…');
+  });
+
+  it('links to the correct platform and shows every account with its game count', () => {
+    items.set([
+      {
+        opponentUsername: 'SameName', provider: 'LICHESS', games: 5,
+        accounts: [
+          { accountId: 1, username: 'first', games: 3 },
+          { accountId: 2, username: 'second', games: 2 },
+        ],
+      },
+      {
+        opponentUsername: 'SameName', provider: 'CHESS_COM', games: 2,
+        accounts: [{ accountId: 3, username: 'third', games: 2 }],
+      },
+    ]);
+    fixture.detectChanges();
+
+    const rows = fixture.nativeElement.querySelectorAll('tbody tr');
+    expect(rows.length).toBe(2);
+    expect(rows[0].querySelector('a').href).toBe('https://lichess.org/@/SameName');
+    expect(rows[1].querySelector('a').href).toBe('https://www.chess.com/member/SameName');
+    expect(rows[0].textContent).toContain('2 accounts');
+    expect(rows[0].querySelector('.account-list').textContent).toContain('first 3');
+    expect(rows[0].querySelector('.account-list').textContent).toContain('second 2');
   });
 
   function refreshButton(): HTMLButtonElement {
