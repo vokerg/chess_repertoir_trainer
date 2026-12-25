@@ -10,7 +10,7 @@ import { TrainingLogExperimentComponent } from '../experiments/training-log/trai
     <section class="stack">
       <app-lab-experiment-page-header
         title="Training log"
-        subtitle="Review recent course, chapter, and line training attempts."
+        subtitle="Recent training attempts."
       />
       <app-lab-training-log />
     </section>

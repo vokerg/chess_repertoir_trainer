@@ -15,7 +15,7 @@ import { type ExternalAccount } from '../data-access/accounts.models';
   providers: [AccountsApiService],
   template: `
     <section class="stack">
-      <app-page-header title="Progress" subtitle="Opening your player dashboard." />
+      <app-page-header title="Progress" subtitle="Loading progress…" />
 
       <app-panel title="Finding your dashboard">
         @if (loading()) {

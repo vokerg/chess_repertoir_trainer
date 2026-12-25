@@ -41,7 +41,7 @@
                   </button>
                   <ng-container *ngTemplateOutlet="conflicts; context: { items: candidate.conflicts }" />
                 </div>
-              } @empty { <p class="status-note">No compatible line anchors were found in this chapter.</p> }
+              } @empty { <p class="status-note">No matching positions in this chapter.</p> }
             </div>
           }
           @case ('NEW_LINE') {

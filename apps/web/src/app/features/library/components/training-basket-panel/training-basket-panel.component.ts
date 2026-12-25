@@ -69,13 +69,13 @@ export class TrainingBasketPanelComponent {
       {
         value: 'ALL',
         label: 'All',
-        caption: 'Everything in scope',
+        caption: 'Every subline',
         disabled: !this.canStart() || this.activeSublineCount() === 0,
       },
       {
         value: 'WEAK_SUBLINES',
         label: 'Weak',
-        caption: 'Needs reinforcement',
+        caption: 'Needs practice',
         disabled: !this.canStart() || this.weakSublineCount() === 0,
       },
       {

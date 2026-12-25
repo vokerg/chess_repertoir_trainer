@@ -10,7 +10,7 @@ import { CloudEvaluationExperimentComponent } from '../experiments/cloud-evaluat
     <section class="stack">
       <app-lab-experiment-page-header
         title="Lichess cloud evaluation"
-        subtitle="Test externally cached Stockfish evaluations for a FEN."
+        subtitle="Look up a FEN on Lichess."
       />
       <app-lab-cloud-evaluation />
     </section>

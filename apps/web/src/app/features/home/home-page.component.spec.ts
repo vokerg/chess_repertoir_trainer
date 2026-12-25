@@ -44,10 +44,10 @@ describe('HomePageComponent onboarding re-entry', () => {
     fixture.detectChanges();
 
     const content = normalizedText(fixture);
-    expect(content).toContain('Your chess is being prepared');
+    expect(content).toContain('Importing and analysing games');
     expect(content).toContain('12 games found · 8 openings prepared · 3 analysed');
     expect(fixture.nativeElement.querySelector('.onboarding-reentry-primary')).not.toBeNull();
-    expect(content).toContain('Pick up where your chess needs you most.');
+    expect(content).toContain('Continue');
   });
 
   it('switches to compact truthful core-ready treatment while deeper work continues', async () => {
@@ -69,8 +69,8 @@ describe('HomePageComponent onboarding re-entry', () => {
     const content = normalizedText(fixture);
     expect(fixture.nativeElement.querySelector('.onboarding-reentry-primary')).toBeNull();
     expect(fixture.nativeElement.querySelector('.onboarding-reentry-compact')).not.toBeNull();
-    expect(content).toContain('Recent chess ready to use');
-    expect(content).toContain('deeper analysis continues');
+    expect(content).toContain('Games ready');
+    expect(content).toContain('analysis continues');
   });
 
   it('does not reinterpret skipped guidance as preparation readiness', async () => {
@@ -90,9 +90,9 @@ describe('HomePageComponent onboarding re-entry', () => {
     fixture.detectChanges();
 
     const content = normalizedText(fixture);
-    expect(content).toContain('Onboarding guidance skipped');
+    expect(content).toContain('Setup skipped');
     expect(content).toContain('Preparation running');
-    expect(content).not.toContain('Recent chess ready to use');
+    expect(content).not.toContain('Games ready');
   });
 
   it('fails open when onboarding readiness is temporarily unavailable', async () => {
@@ -104,7 +104,7 @@ describe('HomePageComponent onboarding re-entry', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.onboarding-reentry')).toBeNull();
-    expect(normalizedText(fixture)).toContain('Pick up where your chess needs you most.');
+    expect(normalizedText(fixture)).toContain('Continue');
   });
 });
 

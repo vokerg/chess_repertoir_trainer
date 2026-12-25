@@ -177,7 +177,7 @@
             <div>
               <p class="course-kicker">Optional generated interpretation</p>
               <h3 id="builder-completion-summary-title">Study this applied slice</h3>
-              <p>The verified result above remains authoritative. Generated text cannot change the course.</p>
+              <p>The explanation does not change the course.</p>
             </div>
             <button
               type="button"
@@ -236,7 +236,7 @@
 
               @if (generated.referencedFacts.length > 0) {
                 <details class="completion-summary-facts">
-                  <summary>Referenced deterministic facts</summary>
+                  <summary>Sources</summary>
                   <dl>
                     @for (fact of generated.referencedFacts; track fact.id) {
                       <div><dt>{{ fact.label }}</dt><dd>{{ fact.value }}</dd></div>

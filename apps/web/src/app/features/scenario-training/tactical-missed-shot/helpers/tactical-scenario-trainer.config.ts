@@ -27,15 +27,13 @@ export interface TacticalScenarioTrainerConfig {
   excludingLabel: string;
   challengeHelpText: string;
   introTitle: string;
-  introHelpText: string;
   replayLabel: string;
-  contextHelpText: string;
 }
 
 const MISSED_SHOT_CONFIG: TacticalScenarioTrainerConfig = {
   routeBase: '/scenario-training/tactical-missed-shot',
   title: 'Tactical missed shot',
-  emptySubtitle: 'Find a move that keeps the opportunity alive.',
+  emptySubtitle: 'Find the missed tactic.',
   loadingScenario: 'Loading scenario...',
   loadingNextScenario: 'Loading next scenario...',
   startError: 'Could not start a missed-shot scenario.',
@@ -47,17 +45,15 @@ const MISSED_SHOT_CONFIG: TacticalScenarioTrainerConfig = {
   originalMoveRevealPrefix: 'Original reply',
   excludeLabel: 'Exclude this shot',
   excludingLabel: 'Excluding...',
-  challengeHelpText: 'Play any legal move from the challenge position.',
+  challengeHelpText: 'Find the best move.',
   introTitle: 'Opponent move',
-  introHelpText: 'Replaying the move that created the opportunity.',
   replayLabel: 'Replay opponent move',
-  contextHelpText: 'Review the game up to the move that created the opportunity.',
 };
 
 const BLUNDER_CONFIG: TacticalScenarioTrainerConfig = {
   routeBase: '/scenario-training/tactical-blunder',
   title: 'Blunder trainer',
-  emptySubtitle: 'Find a safer move instead of repeating your blunder.',
+  emptySubtitle: 'Find a safer move.',
   loadingScenario: 'Loading blunder scenario...',
   loadingNextScenario: 'Loading next blunder scenario...',
   startError: 'Could not start a blunder-avoidance scenario.',
@@ -69,11 +65,9 @@ const BLUNDER_CONFIG: TacticalScenarioTrainerConfig = {
   originalMoveRevealPrefix: 'Original blunder',
   excludeLabel: 'Exclude this blunder',
   excludingLabel: 'Excluding...',
-  challengeHelpText: 'Play a move that avoids the blunder and keeps the position within tolerance.',
+  challengeHelpText: 'Find a safer move.',
   introTitle: 'Position before the blunder',
-  introHelpText: 'Replaying the move before your decision.',
   replayLabel: 'Replay previous move',
-  contextHelpText: 'Review the game up to the position before your blunder.',
 };
 
 export function tacticalScenarioTrainerConfig(kind: unknown): TacticalScenarioTrainerConfig {

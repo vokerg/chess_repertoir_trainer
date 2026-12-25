@@ -44,8 +44,8 @@
         [goalTitle]="store.lineName()"
         [goalSubtitle]="
           store.itemKind() === 'REINFORCEMENT_RETRY'
-            ? 'Reinforcement retry. This will not change tomorrow\'s scheduled review.'
-            : 'Play the current line from memory. Keep the expected move hidden unless you are stuck.'
+            ? 'Retry. This will not change tomorrow\'s scheduled review.'
+            : 'Play from memory.'
         "
         progressTitle="Current line progress"
         finishButtonLabel="Finish current line"
@@ -53,7 +53,6 @@
         secondaryActionLabel="Stop marathon"
         [secondaryActionLink]="store.backLink()"
         [editActionLink]="['/lines', store.lineId(), 'edit']"
-        reviewSubtitle="Review missed moves for this line before moving to the next marathon line."
         (boardMove)="store.playBoardMove($event)"
         (toggleExpectedMove)="store.toggleExpectedMove()"
         (finish)="store.finishTraining()"

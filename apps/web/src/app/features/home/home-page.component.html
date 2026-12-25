@@ -1,9 +1,7 @@
 <section class="home-page" aria-labelledby="home-title">
   <header class="home-header">
     <div>
-      <p class="eyebrow">YOUR CHESS, CONNECTED</p>
       <h1 id="home-title">{{ store.greeting() }}</h1>
-      <p class="home-intro">Here is the most useful next move across your games, repertoire, and training.</p>
     </div>
 
     <div class="account-summary" aria-label="Selected chess account">
@@ -41,24 +39,22 @@
     @if (onboardingNeedsFocus(readiness)) {
       <a class="onboarding-reentry onboarding-reentry-primary" routerLink="/onboarding">
         <div>
-          <span class="action-kicker">PREPARATION</span>
           <strong>{{ onboardingHeadline(readiness) }}</strong>
           @if (readiness.preparation; as preparation) {
             <span>
               {{ preparation.games.committed }} games found · {{ preparation.games.indexed }} openings prepared · {{ preparation.games.analysed }} analysed
             </span>
           } @else {
-            <span>Start with one connected account and keep using the app while preparation runs.</span>
+            <span>Connect an account to import games.</span>
           }
         </div>
-        <span class="onboarding-reentry-cta">Open onboarding <span aria-hidden="true">→</span></span>
+        <span class="onboarding-reentry-cta">View imports <span aria-hidden="true">→</span></span>
       </a>
     } @else if (readiness.disposition.value === 'SKIPPED') {
       @if (readiness.preparation; as preparation) {
         <a class="onboarding-reentry onboarding-reentry-compact" routerLink="/onboarding">
           <div>
-            <span class="action-kicker">PREPARATION</span>
-            <strong>Onboarding guidance skipped</strong>
+            <strong>Setup skipped</strong>
             <span>
               Preparation {{ preparation.status.replaceAll('_', ' ').toLowerCase() }} ·
               {{ preparation.games.indexed }} openings prepared · {{ preparation.games.analysed }} analysed
@@ -70,11 +66,10 @@
     } @else if (readiness.preparation; as preparation) {
       <a class="onboarding-reentry onboarding-reentry-compact" routerLink="/onboarding">
         <div>
-          <span class="action-kicker">PREPARATION</span>
-          <strong>Recent chess ready to use</strong>
+          <strong>Games ready</strong>
           <span>
             {{ preparation.games.indexed }} openings prepared · {{ preparation.games.analysed }} analysed
-            @if (readiness.presentationState === 'CORE_READY') { · deeper analysis continues }
+            @if (readiness.presentationState === 'CORE_READY') { · analysis continues }
           </span>
         </div>
         <span aria-hidden="true">→</span>
@@ -94,8 +89,7 @@
     <section class="continue-section" aria-labelledby="continue-title">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">CONTINUE</p>
-          <h2 id="continue-title">Pick up where your chess needs you most.</h2>
+          <h2 id="continue-title">Continue</h2>
         </div>
       </div>
 
@@ -127,8 +121,7 @@
     <section class="recommendations-section" aria-labelledby="recommendations-title">
       <div class="section-heading compact-heading">
         <div>
-          <p class="eyebrow">RECOMMENDED NEXT</p>
-          <h2 id="recommendations-title">Small actions with clear reasons.</h2>
+          <h2 id="recommendations-title">Recommended</h2>
         </div>
       </div>
 
@@ -146,17 +139,13 @@
             <div class="recommendation-footer">
               @if (action.meta) {
                 <span>{{ action.meta }}</span>
-              } @else {
-                <span>Open workflow</span>
               }
-              <span aria-hidden="true">→</span>
+              <span class="recommendation-arrow" aria-hidden="true">→</span>
             </div>
           </a>
         } @empty {
           <article class="recommendation-card empty-card">
-            <span class="action-kicker">WORKSPACE READY</span>
-            <h3>No urgent follow-up right now</h3>
-            <p>Use the shortcuts below to choose the part of your chess you want to work on.</p>
+            <h3>No recommendations</h3>
           </article>
         }
       </div>
@@ -166,15 +155,13 @@
       <section class="workspace-section" aria-labelledby="workspace-title">
         <div class="section-heading compact-heading">
           <div>
-            <p class="eyebrow">WORKSPACES</p>
-            <h2 id="workspace-title">Move directly into the right tool.</h2>
+            <h2 id="workspace-title">Explore</h2>
           </div>
         </div>
 
         <div class="shortcut-grid">
           @for (shortcut of shortcuts; track shortcut.link) {
             <a class="shortcut-card" [routerLink]="shortcut.link">
-              <span class="shortcut-marker">{{ shortcut.marker }}</span>
               <div>
                 <strong>{{ shortcut.label }}</strong>
                 <span>{{ shortcut.description }}</span>
@@ -188,8 +175,7 @@
       <section class="progress-section" aria-labelledby="progress-title">
         <div class="section-heading compact-heading">
           <div>
-            <p class="eyebrow">RECENT PROGRESS</p>
-            <h2 id="progress-title">Evidence, not decoration.</h2>
+            <h2 id="progress-title">Recent progress</h2>
           </div>
           @if (store.selectedAccount(); as account) {
             <a [routerLink]="['/progress/accounts', account.id]">Open progress</a>

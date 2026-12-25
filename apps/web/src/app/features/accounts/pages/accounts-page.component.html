@@ -58,14 +58,14 @@
     <aside class="import-boundary" aria-labelledby="import-boundary-title">
       <h3 id="import-boundary-title">What gets imported</h3>
       <p>
-        The normal importer reads finished standard Bullet, Blitz, and Rapid games, both rated and casual.
-        Lichess variants and other time controls are outside this importer.
+        Imports include finished standard Bullet, Blitz and Rapid games (rated and casual).
+        Variants and other time controls are excluded.
       </p>
-      <p>The explicit all-history action is currently available for Lichess accounts only.</p>
+      <p>Full history is available for Lichess only.</p>
       <ul>
-        <li><strong>Refresh games</strong> queues only the newest bounded three-month window.</li>
-        <li><strong>Load 3 older months</strong> queues one adjacent older window.</li>
-        <li><strong>Import all supported history</strong> queues Lichess games from 2013-01-01 (its earliest supported export boundary) through now. It may take a while, but it runs in the background.</li>
+        <li><strong>Refresh games</strong> imports games from the last three months.</li>
+        <li><strong>Load 3 older months</strong> imports the preceding three months.</li>
+        <li><strong>Import all supported history</strong> imports Lichess games from 2013-01-01 onward.</li>
       </ul>
     </aside>
     @if (store.error(); as error) {
@@ -78,13 +78,13 @@
       <app-state-message tone="loading" message="Loading accounts and import progress..." />
     }
     @if (store.syncingAllAccounts()) {
-      <p class="status-note" role="status" aria-live="polite">Queueing refreshes across active accounts...</p>
+      <p class="status-note" role="status" aria-live="polite">Refreshing accounts…</p>
     }
 
     @if (!store.loading() && !store.error() && store.accounts().length === 0) {
       <app-state-message
         tone="empty"
-        message="No accounts configured yet. Add a Lichess or Chess.com username above, then queue the first refresh."
+        message="Add a Lichess or Chess.com account to import games."
       />
     }
 

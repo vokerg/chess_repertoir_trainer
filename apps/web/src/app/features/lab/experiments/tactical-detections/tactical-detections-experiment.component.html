@@ -7,7 +7,7 @@
   <section class="criteria-panel" aria-labelledby="tactical-result-filters-heading">
     <div class="section-copy">
       <h4 id="tactical-result-filters-heading">Result filters</h4>
-      <p>Finding type, maximum rows, and the game filters below shape the persisted findings shown in this table.</p>
+      <p>Filter tactical mistakes.</p>
     </div>
 
     <div class="criteria-grid">
@@ -51,7 +51,7 @@
   <section class="detection-options" aria-labelledby="tactical-detection-options-heading">
     <div class="section-copy">
       <h4 id="tactical-detection-options-heading">Detection run options</h4>
-      <p>Only the selected date range scopes a new detection run. The remaining game filters affect displayed findings only.</p>
+      <p>Detection uses the date range. Other filters apply to results.</p>
       <p class="run-scope">
         <strong>Current run scope:</strong> {{ detectionRangeLabel() }}
       </p>
@@ -66,7 +66,7 @@
       />
       <span>
         <strong>Force recheck</strong>
-        <small>Include games already processed by an earlier detection run.</small>
+        <small>Recheck previously analysed games.</small>
       </span>
     </label>
   </section>

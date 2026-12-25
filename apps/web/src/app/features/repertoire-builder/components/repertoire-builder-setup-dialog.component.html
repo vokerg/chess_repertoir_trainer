@@ -8,19 +8,18 @@
   >
     <header class="setup-header">
       <div>
-        <p class="setup-kicker">Repertoire builder</p>
         <h2 id="builder-setup-title">
-          {{ replacingDraft() ? 'Restart this draft with a new target' : 'Set up this repertoire draft' }}
+          {{ replacingDraft() ? 'Restart draft' : 'New repertoire draft' }}
         </h2>
         <p>
           @if (fixedSide()) {
-            This launch keeps the exact existing-course position and side. Choose the evidence population and one repertoire intent for the continuation.
+            Continue from the selected course position.
           } @else if (profileSuggestion()) {
-            Chess profile supplied a transparent starting point. Every visible choice remains editable; changing side removes profile provenance.
+            You can edit these suggested settings.
           } @else {
             {{ replacingDraft()
-              ? 'Starting again replaces the current route-local draft. Cancel to keep the current work.'
-              : 'Choose where to start, which games should inform the evidence, and the repertoire intent.' }}
+              ? 'Restarting discards this draft.'
+              : 'Choose a starting position and target.' }}
           }
         </p>
       </div>
@@ -49,32 +48,30 @@
           @if (fixedSide()) {
             <small>The source course fixes this side.</small>
           } @else if (profileSuggestion()) {
-            <small>Changing side treats the setup as a manual choice.</small>
+            <small>Changing side removes the profile suggestion.</small>
           }
         </fieldset>
 
         @if (fixedSide()) {
           <div class="field">
-            <span>Starting scope</span>
+            <span>Starting position</span>
             <div class="fixed-starting-scope">Exact course position</div>
-            <small>The source link fixes the exact line position; no broader scope is applied.</small>
           </div>
         } @else {
           <div class="field">
-            <span>Starting scope</span>
+            <span>Starting position</span>
             <app-select-menu
-              ariaLabel="Starting scope"
+              ariaLabel="Starting position"
               [options]="startingScopeOptions()"
               formControlName="startingScope"
             />
-            <small>Scoped starts become the exact root position of this draft.</small>
           </div>
         }
 
         <div class="field">
-          <span>Speed population</span>
+          <span>Time control</span>
           <app-select-menu
-            ariaLabel="Speed population"
+            ariaLabel="Time control"
             [options]="speedOptions"
             formControlName="speedPreset"
           />
@@ -87,7 +84,7 @@
             [options]="ratingOptions"
             formControlName="ratingSelection"
           />
-          <small>Peer targets use your factual account evidence. Explicit groups remain manual targets.</small>
+          <small>Peer ratings use your account history.</small>
         </div>
       </div>
 
@@ -100,7 +97,6 @@
             aria-label="Custom starting position"
             placeholder="FEN, PGN, SAN sequence, or UCI moves — for example: 1. e4 c5"
           ></textarea>
-          <small>Use the same manual chess formats supported by analysis: FEN, PGN, SAN, or UCI moves.</small>
           @if (manualStartError(); as startError) {
             <small class="field-error" role="alert">{{ startError }}</small>
           }
@@ -121,16 +117,16 @@
       </fieldset>
 
       <aside class="setup-boundary-note">
-        <strong>Opponent preparation is evidence-driven</strong>
-        <span>Coverage is feedback from the replies you select in the workbench, not a setup target. Theory burden is not a separate setup control.</span>
+        <strong>Opponent coverage</strong>
+        <span>Coverage updates as you select replies.</span>
       </aside>
 
       <aside class="persistence-note">
-        <strong>Route-local draft</strong>
+        <strong>Unsaved draft</strong>
         <span>
           {{ replacingDraft()
-            ? 'Submitting this setup replaces the current draft. Refreshing the page also starts over.'
-            : 'This version does not persist. Refreshing the page starts a new draft.' }}
+            ? 'Restarting or refreshing discards the draft.'
+            : 'Refreshing discards the draft.' }}
         </span>
       </aside>
 
@@ -141,7 +137,7 @@
       <footer class="setup-actions">
         <button type="button" class="secondary-button" [disabled]="loading()" (click)="cancel()">Cancel</button>
         <button type="submit" class="primary-button" [disabled]="loading() || form.invalid">
-          {{ loading() ? 'Preparing evidence…' : replacingDraft() ? 'Replace draft' : 'Start building' }}
+          {{ loading() ? 'Loading…' : replacingDraft() ? 'Replace draft' : 'Start building' }}
         </button>
       </footer>
     </form>

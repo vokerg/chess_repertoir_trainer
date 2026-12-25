@@ -27,22 +27,22 @@ export const repertoireBuilderPersonaPresets: readonly RepertoireBuilderPersonaP
   {
     id: 'BALANCED',
     label: 'Balanced',
-    description: 'Practical peer-tested choices with sound validation.',
+    description: 'Sound, practical moves popular with peers.',
   },
   {
     id: 'SOLID',
     label: 'Solid',
-    description: 'Established, dependable choices with strong Master and objective support.',
+    description: 'Established moves backed by master games and sound evaluations.',
   },
   {
     id: 'AGGRESSIVE',
     label: 'Aggressive',
-    description: 'Active, justified choices that accept bounded objective cost.',
+    description: 'Active play with some evaluation risk.',
   },
   {
     id: 'SURPRISE',
     label: 'Surprise',
-    description: 'Uncommon viable choices that overperform in the selected population.',
+    description: 'Uncommon, sound moves with strong results.',
   },
 ];
 
