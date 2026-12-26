@@ -23,7 +23,7 @@
 
 .lab-table th,
 .lab-table td {
-  padding: 0.78rem 0.9rem;
+  padding: 0.45rem 0.9rem;
   border-bottom: 1px solid var(--ui-border);
   text-align: left;
   white-space: nowrap;
@@ -47,8 +47,8 @@
   font-weight: 800;
 }
 
-.numeric-column,
-.numeric-cell {
+.lab-table .numeric-column,
+.lab-table .numeric-cell {
   text-align: right;
 }
 
@@ -73,4 +73,15 @@
   border-color: color-mix(in srgb, var(--ui-danger) 38%, var(--ui-border));
   background: var(--ui-danger-soft);
   color: var(--ui-danger);
+}
+
+.primary-cell a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.lab-table .accounts-cell {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

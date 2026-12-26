@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
+import type { TopOpponent } from './data-access/top-opponents.models';
 import { PanelComponent } from '../../../../shared/ui/panel/panel.component';
 import { type UiShellAction } from '../../../../shared/ui/ui-shell.model';
 import { TopOpponentsApiService } from './data-access/top-opponents-api.service';
@@ -24,6 +25,13 @@ export class TopOpponentsExperimentComponent implements OnInit {
       run: () => void this.store.load(),
     },
   ]);
+
+  protected profileUrl(opponent: TopOpponent): string {
+    const username = encodeURIComponent(opponent.opponentUsername);
+    return opponent.provider === 'LICHESS'
+      ? `https://lichess.org/@/${username}`
+      : `https://www.chess.com/member/${username}`;
+  }
 
   ngOnInit(): void {
     void this.store.load();

@@ -15,7 +15,7 @@ export class TopOpponentsStore {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const response = await firstValueFrom(this.api.getTopOpponents(50));
+      const response = await firstValueFrom(this.api.getTopOpponents());
       this.items.set(response.items);
       this.loaded.set(true);
     } catch {

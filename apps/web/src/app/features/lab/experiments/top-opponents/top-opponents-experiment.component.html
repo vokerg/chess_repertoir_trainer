@@ -1,5 +1,5 @@
 <app-panel
-  title="Top opponents by source"
+  title="Repeat opponents"
   [actions]="actions()"
 >
   @if (store.loading()) {
@@ -20,19 +20,27 @@
           <tr>
             <th scope="col">Opponent</th>
             <th scope="col" class="numeric-column">Games</th>
+            <th scope="col">Your accounts</th>
           </tr>
         </thead>
         <tbody>
-          @for (opponent of store.items(); track opponent.opponentUsername) {
+          @for (opponent of store.items(); track opponent.provider + ':' + opponent.opponentUsername) {
             <tr>
-              <td class="primary-cell">{{ opponent.opponentUsername }}</td>
+              <td class="primary-cell">
+                <a [href]="profileUrl(opponent)" target="_blank" rel="noopener noreferrer">{{ opponent.opponentUsername }}</a>
+              </td>
               <td class="numeric-cell">{{ opponent.games }}</td>
+              <td class="accounts-cell">
+                @for (account of opponent.accounts; track account.accountId) {
+                  {{ account.username }}{{ $last ? '' : ', ' }}
+                }
+              </td>
             </tr>
           }
         </tbody>
       </table>
     </div>
   } @else if (store.loaded() && !store.loading() && !store.error()) {
-    <div class="lab-empty">No imported opponents found yet.</div>
+    <div class="lab-empty">No opponents with more than one game.</div>
   }
 </app-panel>

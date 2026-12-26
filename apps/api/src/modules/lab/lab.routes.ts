@@ -28,7 +28,7 @@ import { getTopOpponents } from './top-opponents/top-opponents.service';
 import { messageResponseSchema, unauthorizedResponseSchema } from '../../routes/legacy-route.schemas';
 import { apiErrorResponseSchema, validationErrorResponseSchema } from '../../routes/api-error.schemas';
 
-const limitQuerySchema = z.object({ limit: z.coerce.number().int().min(1).max(200).default(50) });
+const topOpponentsQuerySchema = z.object({ limit: z.coerce.number().int().min(1).max(200).optional() });
 const monthlyGamesQuerySchema = z.object({
   excludeBullet: z.preprocess((value) => value === 'true' ? true : value === 'false' ? false : value, z.boolean().default(false)),
 });
@@ -71,7 +71,7 @@ const labModule: FastifyPluginAsyncZod = async (app) => {
 
   app.get('/api/lab/top-opponents', {
     schema: labSchema('getTopOpponents', 'Get the most frequently faced opponents', {
-      querystring: limitQuerySchema,
+      querystring: topOpponentsQuerySchema,
       response: { 200: topOpponentsResponseSchema, 400: validationErrorResponseSchema, 401: unauthorizedResponseSchema },
     }),
   }, async (request, reply) => {

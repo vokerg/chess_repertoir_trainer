@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import {
+  topOpponentsResponseSchema,
   tacticalDetectionListResponseSchema,
   tacticalDetectionRunResponseSchema,
   trainingLogResponseSchema,
 } from '@chess-trainer/contracts/lab';
 import prismaModule from '../../dist/prisma.js';
+import { getTopOpponents } from '../../dist/modules/lab/top-opponents/top-opponents.service.js';
 import {
   tacticalDetectionListSchema,
   tacticalDetectionRunSchema,
@@ -67,6 +69,42 @@ try {
   assert.equal(tacticalRun.punishedOpponentBlunders, 0);
   assert.equal(tacticalRun.userBlunders, 0);
   assert.deepEqual(tacticalDetectionRunResponseSchema.parse(tacticalRun), tacticalRun);
+
+  const [first, second, chessCom] = await Promise.all([
+    prisma.externalAccount.create({ data: { userId, provider: 'LICHESS', username: 'first' } }),
+    prisma.externalAccount.create({ data: { userId, provider: 'LICHESS', username: 'second' } }),
+    prisma.externalAccount.create({ data: { userId, provider: 'CHESS_COM', username: 'third' } }),
+  ]);
+  const games = [
+    [first, 'Peer'], [first, 'peer'], [second, 'Peer'],
+    [chessCom, 'Peer'], [chessCom, 'Peer'],
+    [first, 'one-off'], [first, null], [first, ''],
+    ...Array.from({ length: 205 }, (_, i) => [[first, `repeat-${i}`], [first, `repeat-${i}`]]).flat(),
+  ];
+  await prisma.importedGame.createMany({
+    data: games.map(([account, opponentUsername]) => ({
+      userId, accountId: account.id, provider: account.provider,
+      providerGameId: randomUUID(), opponentUsername,
+    })),
+  });
+
+  const opponents = await getTopOpponents(userId);
+  assert.equal(opponents.items.length, 207);
+  const topOpponent = opponents.items[0];
+  assert.ok(['Peer', 'peer'].includes(topOpponent.opponentUsername));
+  assert.deepEqual({ ...topOpponent, opponentUsername: topOpponent.opponentUsername.toLowerCase() }, {
+    provider: 'LICHESS', opponentUsername: 'peer', games: 3,
+    accounts: [
+      { accountId: first.id, username: 'first', games: 2 },
+      { accountId: second.id, username: 'second', games: 1 },
+    ],
+  });
+  assert.deepEqual(opponents.items.find((item) => item.provider === 'CHESS_COM'), {
+    provider: 'CHESS_COM', opponentUsername: 'Peer', games: 2,
+    accounts: [{ accountId: chessCom.id, username: 'third', games: 2 }],
+  });
+  assert.deepEqual(topOpponentsResponseSchema.parse(opponents), opponents);
+  assert.deepEqual((await getTopOpponents(userId, 1)).items, opponents.items.slice(0, 1));
 
   console.log('Lab response service contract tests passed.');
 } finally {
