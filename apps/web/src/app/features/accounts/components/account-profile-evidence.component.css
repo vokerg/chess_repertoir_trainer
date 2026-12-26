@@ -4,7 +4,7 @@
 
 .profile-evidence {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-2);
 }
 
 .profile-evidence-loading {
@@ -38,7 +38,7 @@
   color: var(--ui-text-muted);
   font: inherit;
   font-size: 0.84rem;
-  font-weight: 850;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -57,8 +57,7 @@
   grid-template-columns: 1.7rem minmax(0, 1fr) 1rem;
 }
 
-.result-badge,
-.highlight-mark {
+.result-badge {
   display: grid;
   place-items: center;
   width: 1.5rem;
@@ -68,8 +67,7 @@
   font-weight: 900;
 }
 
-.result-badge.win,
-.highlight-mark {
+.result-badge.win {
   background: var(--ui-success-soft);
   color: var(--ui-success);
 }
@@ -79,8 +77,7 @@
   color: var(--ui-warning);
 }
 
-.result-badge.loss,
-.defeats-shell .highlight-mark {
+.result-badge.loss {
   background: var(--ui-danger-soft);
   color: var(--ui-danger);
 }
@@ -110,49 +107,6 @@
   font-size: 1rem;
 }
 
-.highlight-shell {
-  overflow: hidden;
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-control);
-  background: var(--ui-surface-muted);
-}
-
-.highlight-header {
-  display: grid;
-  grid-template-columns: 1.7rem minmax(0, 1fr) max-content;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 1rem;
-  border-bottom: 1px solid var(--ui-border);
-}
-
-.highlight-header h3 {
-  margin: 0;
-  color: var(--ui-text);
-  font-size: 1.02rem;
-}
-
-.highlight-header p {
-  margin: 0.25rem 0 0;
-  color: var(--ui-text-muted);
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
-.highlight-count {
-  color: var(--ui-text-muted);
-  font-family: var(--ui-font-family-mono);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.highlight-rows {
-  border: 0;
-  border-radius: 0;
-}
-
 .evidence-empty,
 .evidence-loading {
   margin: 0;
@@ -162,16 +116,6 @@
 }
 
 /* Keep in sync with VIEWPORT_BREAKPOINTS.compactMaxPx (640). */
-@media (max-width: 640px) {
-  .highlight-header {
-    grid-template-columns: 1.7rem minmax(0, 1fr);
-  }
-
-  .highlight-count {
-    grid-column: 2;
-  }
-}
-
 @media (max-width: 640px) {
   .evidence-tabs {
     display: grid;

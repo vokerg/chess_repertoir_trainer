@@ -20,7 +20,7 @@ const PERIOD_OPTIONS = [
 
 const SPEED_OPTIONS = [
   { value: 'BLITZ_AND_SLOWER', label: 'Blitz and slower', marker: 'action' },
-  { value: 'ALL', label: 'All speeds' },
+  { value: 'ALL', label: 'All time controls' },
   { value: 'BLITZ', label: 'Blitz' },
   { value: 'BULLET', label: 'Bullet' },
 ] as const satisfies readonly UiSelectMenuOption[];

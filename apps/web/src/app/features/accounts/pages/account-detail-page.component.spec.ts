@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { AccountsApiService } from '../data-access/accounts-api.service';
 import type {
@@ -137,29 +137,19 @@ describe('AccountDetailPageComponent', () => {
     expect(manageBtn.getAttribute('href')).toContain('/settings/accounts');
   });
 
-  it('renders segmented switcher pills for 2 accounts and highlights active account', () => {
-    const pills = fixture.nativeElement.querySelectorAll('.profile-switcher-pill');
-    expect(pills.length).toBe(2);
+  it('shows the selected account and switches to another account', () => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    const trigger = fixture.nativeElement.querySelector('[role="combobox"]') as HTMLButtonElement;
+    expect(trigger.textContent).toContain('vokerg6');
+    trigger.click();
+    fixture.detectChanges();
 
-    // The active pill should match account 1
-    const activePill = fixture.nativeElement.querySelector('.profile-switcher-pill.active');
-    expect(activePill).not.toBeNull();
-    expect(activePill?.textContent).toContain('vokerg6');
-  });
-
-  it('renders account switcher pills as route links with current-page semantics', () => {
-    const pills = fixture.nativeElement.querySelectorAll(
-      '.profile-switcher-pill',
-    ) as NodeListOf<HTMLAnchorElement>;
-    expect(pills.length).toBe(2);
-
-    const activePill = Array.from(pills).find((pill) => pill.classList.contains('active'));
-    expect(activePill?.tagName).toBe('A');
-    expect(activePill?.getAttribute('aria-current')).toBe('page');
-    expect(activePill?.getAttribute('role')).toBeNull();
-
-    const inactivePill = Array.from(pills).find((pill) => !pill.classList.contains('active'));
-    expect(inactivePill?.getAttribute('href')).toContain('/progress/accounts/2');
-    expect(inactivePill?.getAttribute('aria-current')).toBeNull();
+    const options = Array.from(fixture.nativeElement.querySelectorAll('[role="option"]')) as HTMLButtonElement[];
+    expect(options.length).toBe(2);
+    expect(options.find(option => option.textContent?.includes('vokerg6'))?.getAttribute('aria-selected')).toBe('true');
+    const other = options.find(option => option.textContent?.includes('dmitrigrecov'))!;
+    expect(other.textContent).toContain('Default account');
+    other.click();
+    expect(navigate).toHaveBeenCalledWith(['/progress/accounts', 2]);
   });
 });

@@ -4,7 +4,7 @@
       <h1 id="home-title">{{ store.greeting() }}</h1>
     </div>
 
-    <div class="account-summary" aria-label="Selected chess account">
+    <div class="account-summary ui-panel-surface" aria-label="Selected chess account">
       <span class="account-dot" aria-hidden="true"></span>
       <div>
         <strong>{{ store.accountLabel() }}</strong>
@@ -37,7 +37,7 @@
 
   @if (onboarding(); as readiness) {
     @if (onboardingNeedsFocus(readiness)) {
-      <a class="onboarding-reentry onboarding-reentry-primary" routerLink="/onboarding">
+      <a class="ui-panel-surface onboarding-reentry onboarding-reentry-primary" routerLink="/onboarding">
         <div>
           <strong>{{ onboardingHeadline(readiness) }}</strong>
           @if (readiness.preparation; as preparation) {
@@ -52,7 +52,7 @@
       </a>
     } @else if (readiness.disposition.value === 'SKIPPED') {
       @if (readiness.preparation; as preparation) {
-        <a class="onboarding-reentry onboarding-reentry-compact" routerLink="/onboarding">
+        <a class="ui-panel-surface onboarding-reentry onboarding-reentry-compact" routerLink="/onboarding">
           <div>
             <strong>Setup skipped</strong>
             <span>
@@ -64,7 +64,7 @@
         </a>
       }
     } @else if (readiness.preparation; as preparation) {
-      <a class="onboarding-reentry onboarding-reentry-compact" routerLink="/onboarding">
+      <a class="ui-panel-surface onboarding-reentry onboarding-reentry-compact" routerLink="/onboarding">
         <div>
           <strong>Games ready</strong>
           <span>
@@ -94,17 +94,13 @@
       </div>
 
       <a
-        class="continue-card"
+        class="ui-panel-surface continue-card"
         [routerLink]="continueAction.link"
         [queryParams]="continueAction.queryParams || null"
       >
         <div class="continue-copy">
-          <span class="action-kicker">{{ continueAction.eyebrow }}</span>
           <h3>{{ continueAction.title }}</h3>
           <p>{{ continueAction.description }}</p>
-          @if (continueAction.meta) {
-            <span class="action-meta">{{ continueAction.meta }}</span>
-          }
         </div>
         <span class="continue-cta">Continue <span aria-hidden="true">→</span></span>
       </a>
@@ -128,7 +124,7 @@
       <div class="recommendation-grid">
         @for (action of store.recommendations(); track action.id) {
           <a
-            class="recommendation-card"
+            class="ui-panel-surface recommendation-card"
             [class.setup-card]="action.tone === 'setup'"
             [routerLink]="action.link"
             [queryParams]="action.queryParams || null"
@@ -144,7 +140,7 @@
             </div>
           </a>
         } @empty {
-          <article class="recommendation-card empty-card">
+          <article class="ui-panel-surface recommendation-card empty-card">
             <h3>No recommendations</h3>
           </article>
         }
@@ -152,7 +148,7 @@
     </section>
 
     <div class="lower-grid">
-      <section class="workspace-section" aria-labelledby="workspace-title">
+      <section class="ui-panel-surface workspace-section" aria-labelledby="workspace-title">
         <div class="section-heading compact-heading">
           <div>
             <h2 id="workspace-title">Explore</h2>
@@ -172,7 +168,7 @@
         </div>
       </section>
 
-      <section class="progress-section" aria-labelledby="progress-title">
+      <section class="ui-panel-surface progress-section" aria-labelledby="progress-title">
         <div class="section-heading compact-heading">
           <div>
             <h2 id="progress-title">Recent progress</h2>

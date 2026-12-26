@@ -67,6 +67,7 @@ Use the UI stack for product copy and controls. Use the mono stack only for anal
 | `--ui-radius-control` | `10px` | buttons, inputs, compact controls |
 | `--ui-radius-panel` | `16px` | panels and page headers |
 | `--ui-panel-padding` | `var(--space-2) var(--space-3)` | standard vertical and horizontal insets for bordered panels and page headers |
+| `--ui-panel-gap` | `var(--space-3)` | standard gap between panels |
 | `--ui-radius-large` | `20px` | major compositions and overlays |
 | `--ui-shadow-soft` | low graphite shadow | normal important surface |
 | `--ui-shadow-raised` | medium graphite shadow | hover or raised surface |
@@ -101,7 +102,7 @@ Do not infer status from colour alone. Preserve text, icons, labels, and accessi
 
 ## Proven shared primitive roles
 
-The shared page header, panel, shell actions, context strip, fact grid, select menu, and state message consume production roles directly.
+The shared page header, panel, shell actions, context strip, fact grid, select menu, and state message consume production roles directly. Use `app-panel` for standard content panels and `.ui-panel-surface` for equivalent surfaces whose semantic element must be an interactive link or a feature-specific layout. Both share the border, background, radius, padding, and elevation. Use `--ui-panel-gap` between adjacent panels. Home and Progress align with the signed-in workspace margins. The panel radius adapts to the compact breakpoint.
 
 - `app-context-strip` renders typed, read-only label/value context without deriving feature state.
 - `app-fact-grid` renders typed semantic facts; owning features retain status, formatting, eligibility, and command logic.

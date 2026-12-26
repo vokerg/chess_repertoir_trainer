@@ -9,14 +9,14 @@
   </div>
 
   @if (loading()) {
-    <div class="today-card today-loading" aria-live="polite" aria-label="Loading today activity">
+    <div class="today-card ui-panel-surface today-loading" aria-live="polite" aria-label="Loading today activity">
       <span class="loading-summary"></span>
       <div class="loading-goals">
         <span></span><span></span><span></span>
       </div>
     </div>
   } @else if (error(); as error) {
-    <div class="today-card today-unavailable" role="status">
+    <div class="today-card ui-panel-surface today-unavailable" role="status">
       <div>
         <strong>Today’s activity is unavailable</strong>
         <p>{{ error }}</p>
@@ -24,7 +24,7 @@
       <button type="button" (click)="retry.emit()">Try again</button>
     </div>
   } @else if (activity(); as activity) {
-    <div class="today-card" [class.today-card-complete]="activity.allCompleted">
+    <div class="today-card ui-panel-surface" [class.today-card-complete]="activity.allCompleted">
       <div class="today-summary">
         <div
           class="overall-progress"
@@ -89,7 +89,7 @@
       }
     </div>
   } @else {
-    <div class="today-card today-unavailable" role="status">
+    <div class="today-card ui-panel-surface today-unavailable" role="status">
       <div>
         <strong>No activity summary</strong>
       </div>

@@ -34,6 +34,7 @@
 
   /* Standard panel spacing across themes. */
   --ui-panel-padding: var(--space-2) var(--space-3);
+  --ui-panel-gap: var(--space-3);
 
   /* Mint interaction and focus roles. */
   --ui-action: #47b89c;
@@ -75,10 +76,6 @@ body {
 /* Wide signed-in workspaces use large displays without stretching copy blocks. */
 .page-shell {
   width: min(1920px, calc(100vw - 24px));
-}
-
-.app-shell app-home-page .home-page {
-  width: min(1560px, calc(100% - 48px));
 }
 
 code,
@@ -249,8 +246,18 @@ textarea:focus {
   color: var(--ui-text-muted);
 }
 
+/* Shared surface for panels, including interactive cards that must remain links. */
+.ui-panel-surface,
 .section-card {
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-panel);
   padding: var(--ui-panel-padding);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-soft);
+}
+
+.stack {
+  gap: var(--ui-panel-gap);
 }
 
 .glass-card,
@@ -311,9 +318,12 @@ textarea:focus {
     width: min(100%, calc(100vw - 16px));
   }
 
-  .app-shell app-home-page .home-page {
-    width: min(100%, calc(100% - 16px));
+  .ui-panel-surface,
+  .section-card,
+  .page-header {
+    border-radius: var(--ui-radius-control);
   }
+
 }
 
 @media (prefers-reduced-motion: reduce) {

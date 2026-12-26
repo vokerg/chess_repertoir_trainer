@@ -7,7 +7,7 @@
 
 .onboarding-page {
   display: grid;
-  gap: 24px;
+  gap: var(--ui-panel-gap);
   max-width: 1180px;
   margin: 0 auto;
   padding: clamp(20px, 4vw, 48px);
@@ -34,16 +34,6 @@ h1 { max-width: 780px; }
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.12em;
-}
-
-.state-card,
-.readiness-card,
-.message {
-  border: 1px solid var(--ui-border);
-  border-radius: 18px;
-  padding: clamp(18px, 3vw, 30px);
-  background: var(--ui-surface);
-  box-shadow: var(--ui-shadow-soft);
 }
 
 .message { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }

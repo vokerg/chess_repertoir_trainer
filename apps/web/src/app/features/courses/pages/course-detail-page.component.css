@@ -25,15 +25,11 @@
 .course-hero {
   display: grid;
   grid-template-columns: 190px minmax(0, 1fr) auto;
-  gap: var(--space-4);
+  gap: var(--ui-panel-gap);
   align-items: center;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-large);
   padding: 0 var(--space-4) 0 0;
-  background: var(--ui-surface);
-  box-shadow: var(--ui-shadow-soft);
 }
 
 .hero-cover {
