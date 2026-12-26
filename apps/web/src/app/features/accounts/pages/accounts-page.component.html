@@ -91,7 +91,7 @@
     @if (store.accounts().length > 0) {
       <div class="accounts-list">
         @for (account of store.accounts(); track account.id) {
-          <article class="account-card">
+          <article class="account-card ui-panel-surface">
             <div class="account-card-main">
               <div class="account-title-row">
                 <span class="provider-pill" [ngClass]="providerClass(account.provider)">{{ providerLabel(account.provider) }}</span>

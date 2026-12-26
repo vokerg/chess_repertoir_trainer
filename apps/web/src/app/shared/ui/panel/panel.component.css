@@ -5,12 +5,8 @@
 
 .app-panel {
   display: grid;
-  gap: var(--panel-gap, var(--space-3));
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-panel);
+  gap: var(--panel-gap, var(--ui-panel-gap));
   padding: var(--panel-padding, var(--ui-panel-padding));
-  background: var(--ui-surface);
-  box-shadow: var(--ui-shadow-soft);
 }
 
 .app-panel-header {
@@ -44,11 +40,4 @@
   display: grid;
   gap: var(--space-3);
   min-width: 0;
-}
-
-/* Keep in sync with VIEWPORT_BREAKPOINTS.compactMaxPx. */
-@media (max-width: 640px) {
-  .app-panel {
-    border-radius: var(--ui-radius-control);
-  }
 }

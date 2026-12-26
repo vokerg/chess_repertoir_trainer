@@ -94,11 +94,7 @@
 .account-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(270px, 0.38fr);
-  gap: var(--space-4);
-  padding: var(--space-4);
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-panel);
-  background: var(--ui-surface);
+  gap: var(--ui-panel-gap);
 }
 
 .account-card-main {
@@ -390,7 +386,4 @@
     width: 100%;
   }
 
-  .account-card {
-    padding: var(--space-3);
-  }
 }

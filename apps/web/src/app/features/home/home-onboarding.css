@@ -3,14 +3,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 1.2rem;
-  margin-bottom: 1.35rem;
-  border: 1px solid var(--ui-border);
-  border-radius: 15px;
-  padding: 1rem 1.15rem;
-  background: var(--ui-surface);
+  margin-bottom: var(--ui-panel-gap);
   color: var(--ui-text);
   text-decoration: none;
-  box-shadow: var(--ui-shadow-soft);
 }
 
 .onboarding-reentry > div {
@@ -40,10 +35,6 @@
   color: var(--ui-action-strong);
   font-size: 0.78rem;
   font-weight: 800;
-}
-
-.onboarding-reentry-compact {
-  padding-block: 0.8rem;
 }
 
 .onboarding-reentry:hover {

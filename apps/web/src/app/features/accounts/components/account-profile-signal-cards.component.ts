@@ -39,67 +39,31 @@ export class AccountProfileSignalCardsComponent {
       : (this.speedViews().find((speed) => speed.key === selected) ?? null);
   });
 
-  protected readonly momentum = computed(() => {
-    if (this.selectedSpeed() === 'all') return null;
-    const series = this.history()?.series.find(
-      (candidate) => candidate.key === this.selectedSpeed(),
-    );
+  protected readonly momentum = computed(() => this.ratingChange(this.selectedSpeed()));
+
+  protected ratingChange(timeControl: RatingSpeedFilter): number | null {
+    if (timeControl === 'all') return null;
+    const series = this.history()?.series.find((candidate) => candidate.key === timeControl);
     if (!series || series.points.length < 2) return null;
     const points = [...series.points].sort((left, right) => left.date.localeCompare(right.date));
     return points.at(-1)!.rating - points[0].rating;
-  });
+  }
 
   protected readonly totalGames = computed(() => this.performance()?.gamesCount ?? 0);
 
   protected readonly scopeLabel = computed(() =>
     this.selectedSpeed() === 'all'
-      ? 'all speeds'
-      : `${this.activeSpeed()?.label ?? 'Selected speed'} games`,
+      ? 'All time controls'
+      : `${this.activeSpeed()?.label ?? 'Selected time control'} games`,
   );
-
-  protected readonly momentumTone = computed<'positive' | 'negative' | 'neutral'>(() => {
-    const value = this.momentum();
-    if (value === null || value === 0) return 'neutral';
-    return value > 0 ? 'positive' : 'negative';
-  });
-
-  protected readonly miniBars = computed(() => {
-    const selectedSpeed = this.selectedSpeed();
-    if (selectedSpeed === 'all') return [];
-
-    const points = this.history()?.series.find((series) => series.key === selectedSpeed)?.points ?? [];
-    if (points.length < 2) return [];
-
-    const values = [...points]
-      .sort((left, right) => left.date.localeCompare(right.date))
-      .map((point) => point.rating);
-    const minimum = Math.min(...values);
-    const maximum = Math.max(...values);
-    const span = maximum - minimum;
-    const sampleCount = Math.min(12, values.length);
-
-    return Array.from({ length: sampleCount }, (_, index) => {
-      const sourceIndex = Math.round((index * (values.length - 1)) / (sampleCount - 1));
-      return span === 0 ? 55 : 28 + ((values[sourceIndex] - minimum) / span) * 72;
-    });
-  });
 
   protected formatRating(value: number | null | undefined): string {
     return value === null || value === undefined ? '—' : value.toLocaleString();
   }
 
-  protected deltaLabel(value: number | null): string {
-    if (value === null) return 'select a speed';
-    return `${value >= 0 ? '+' : '−'}${Math.abs(value)} in range`;
-  }
-
   protected momentumLabel(value: number | null): string {
     if (value === null) return '—';
     return `${value >= 0 ? '+' : '−'}${Math.abs(value)}`;
-  }
-
-  protected momentumWidth(value: number | null): number {
-    return value === null ? 0 : Math.min(100, Math.max(8, 50 + value / 2));
   }
 
   protected rangeLabel(): string {

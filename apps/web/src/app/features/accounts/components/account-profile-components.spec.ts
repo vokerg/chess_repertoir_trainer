@@ -24,10 +24,16 @@ describe('account profile presentation components', () => {
       fixture.nativeElement.querySelector('.signal-card:first-child .signal-value'),
     ).toBeNull();
 
+    const changeCard = fixture.nativeElement.querySelectorAll('.signal-card')[2];
+    expect(Array.from(changeCard.querySelectorAll('.rating-pools b')).map(
+      (value) => (value as HTMLElement).textContent?.trim(),
+    )).toEqual(['—', '+50', '—']);
+
     fixture.componentRef.setInput('selectedSpeed', 'blitz');
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.signal-value')?.textContent).toContain('1,500');
+    expect(changeCard.querySelector('.signal-value')?.textContent).toContain('+50');
   });
 
   it('switches between milestones and yearly highs', async () => {

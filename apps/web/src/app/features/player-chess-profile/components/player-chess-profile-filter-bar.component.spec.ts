@@ -78,7 +78,7 @@ describe('PlayerChessProfileFilterBarComponent', () => {
     const menus = fixture.debugElement.queryAll(By.directive(SelectMenuComponent));
     expect(menus.map((menu) => menu.componentInstance.ariaLabel())).toEqual([
       'Period',
-      'Speed',
+      'Time control',
       'Game status',
     ]);
 

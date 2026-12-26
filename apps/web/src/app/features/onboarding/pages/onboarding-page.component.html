@@ -10,10 +10,10 @@
   </header>
 
   @if (store.loading()) {
-    <div class="state-card" aria-live="polite">Loading…</div>
+    <div class="ui-panel-surface state-card" aria-live="polite">Loading…</div>
   } @else {
     @if (store.error(); as error) {
-      <div class="message error" role="alert">
+      <div class="ui-panel-surface message error" role="alert">
         <strong>Onboarding is unavailable</strong>
         <span>{{ error }}</span>
         <button type="button" (click)="store.initialize()">Try again</button>
@@ -21,11 +21,11 @@
     }
 
     @if (store.notice(); as notice) {
-      <div class="message" role="status">{{ notice }}</div>
+      <div class="ui-panel-surface message" role="status">{{ notice }}</div>
     }
 
     @if (store.readiness(); as readiness) {
-      <section class="state-card" aria-labelledby="state-title">
+      <section class="ui-panel-surface state-card" aria-labelledby="state-title">
         <div class="state-heading">
           <div>
             <h2 id="state-title">{{ stateLabel(readiness) }}</h2>
@@ -285,7 +285,7 @@
         </div>
       </section>
 
-      <section class="readiness-card" aria-labelledby="readiness-title">
+      <section class="ui-panel-surface readiness-card" aria-labelledby="readiness-title">
         <div>
           <p class="eyebrow">FEATURE READINESS</p>
           <h2 id="readiness-title">Use what is authoritative now.</h2>

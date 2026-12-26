@@ -17,7 +17,6 @@ import {
   gamesExplorerLinkQueryParams,
   type GamesExplorerLinkQueryParams,
 } from '../../../shared/games/navigation/games-explorer-link.helper';
-import { AccountProfileCoachReadComponent } from '../components/account-profile-coach-read.component';
 import { AccountProfileEvidenceComponent } from '../components/account-profile-evidence.component';
 import { AccountProfileGameShapeComponent } from '../components/account-profile-game-shape.component';
 import { AccountProfileProgressComponent } from '../components/account-profile-progress.component';
@@ -46,7 +45,6 @@ import { SelectMenuComponent } from '../../../shared/ui/select-menu/select-menu.
     PanelComponent,
     StateMessageComponent,
     AccountProfileSignalCardsComponent,
-    AccountProfileCoachReadComponent,
     AccountProfileGameShapeComponent,
     AccountProfileProgressComponent,
     AccountProfileEvidenceComponent,
@@ -87,24 +85,6 @@ export class AccountDetailPageComponent implements OnInit {
   protected readonly pageTitle = computed(() => {
     const account = this.account();
     return account ? account.displayName || account.username : 'Account';
-  });
-  protected readonly profilePeriodLabel = computed(() => {
-    const labels: Record<RatingRangeKey, string> = {
-      '1M': 'Last 30 days',
-      '3M': 'Last 3 months',
-      '6M': 'Last 6 months',
-      YTD: 'Year to date',
-      '1Y': 'Last 12 months',
-      '3Y': 'Last 3 years',
-      '5Y': 'Last 5 years',
-      ALL: 'All time',
-    };
-    return labels[this.selectedRange()];
-  });
-  protected readonly profileScopeLabel = computed(() => {
-    const speed = this.selectedSpeed();
-    if (speed === 'all') return 'all imported games';
-    return `${speed[0].toUpperCase()}${speed.slice(1)} games`;
   });
   protected readonly accountOptions = computed(() =>
     [...this.accounts()].sort(
@@ -156,24 +136,8 @@ export class AccountDetailPageComponent implements OnInit {
     }
   }
 
-  protected accountOptionLabel(account: ExternalAccount): string {
-    const label = `${this.providerLabel(account.provider)} @${account.username}`;
-    return account.isDefaultProgressAccount ? `${label} (default)` : label;
-  }
-
   protected providerLabel(provider: ExternalAccount['provider']): string {
     return providerLabel(provider);
-  }
-
-  protected accountInitials(account: ExternalAccount): string {
-    const source = (account.displayName || account.username).trim();
-    const words = source.split(/\s+/).filter(Boolean);
-    return (words.length > 1 ? `${words[0][0]}${words[1][0]}` : source.slice(0, 2)).toUpperCase();
-  }
-
-  protected accountYear(createdAt: string | null | undefined): string {
-    if (!createdAt) return '—';
-    return new Intl.DateTimeFormat(undefined, { year: 'numeric' }).format(new Date(createdAt));
   }
 
   protected syncLabel(lastSyncAt: string | null | undefined): string {
@@ -305,6 +269,10 @@ export class AccountDetailPageComponent implements OnInit {
   }
 
   protected readonly accountSelectOptions = computed(() =>
-    this.accountOptions().map((option) => ({ value: option.id, label: this.accountOptionLabel(option) })),
+    this.accountOptions().map((option) => ({
+      value: option.id,
+      label: option.username,
+      caption: providerLabel(option.provider) + (option.isDefaultProgressAccount ? ' · Default account' : ''),
+    })),
   );
 }

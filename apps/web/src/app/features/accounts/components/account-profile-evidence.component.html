@@ -3,7 +3,7 @@
     <p class="evidence-error">{{ error() }}</p>
   }
 
-  <div class="evidence-tabs" role="tablist" aria-label="Profile evidence">
+  <div class="evidence-tabs" role="tablist" aria-label="Games">
     <button
       type="button"
       id="profile-evidence-tab-recent"
@@ -28,7 +28,7 @@
       (click)="selectTab('victories')"
       (keydown)="onTabKeydown($event, 'victories')"
     >
-      Best victories
+      Best wins
     </button>
     <button
       type="button"
@@ -41,7 +41,7 @@
       (click)="selectTab('defeats')"
       (keydown)="onTabKeydown($event, 'defeats')"
     >
-      Embarrassing defeats
+      Worst losses
     </button>
   </div>
 
@@ -82,21 +82,7 @@
       tabindex="0"
       [attr.aria-labelledby]="tab() === 'victories' ? 'profile-evidence-tab-victories' : 'profile-evidence-tab-defeats'"
     >
-      <section class="highlight-shell" [class.defeats-shell]="tab() === 'defeats'">
-        <div class="highlight-header">
-          <span class="highlight-mark">{{ tab() === 'victories' ? '↗' : '!' }}</span>
-          <div>
-            <h3>{{ tab() === 'victories' ? 'Best victories' : 'Most embarrassing defeats' }}</h3>
-            <p>
-              {{
-                tab() === 'victories'
-                  ? 'Your strongest wins by opponent rating.'
-                  : 'Losses worth remembering before the next session.'
-              }}
-            </p>
-          </div>
-          <span class="highlight-count">{{ games.length }} games</span>
-        </div>
+      <section class="highlight-shell">
         @if (games.length > 0) {
           <div appListGroup class="highlight-rows">
             @for (game of games; track game.gameId) {
@@ -122,6 +108,6 @@
   }
 
   @if (loading()) {
-    <p class="evidence-loading">Loading game evidence...</p>
+    <p class="evidence-loading">Loading games...</p>
   }
 </section>
