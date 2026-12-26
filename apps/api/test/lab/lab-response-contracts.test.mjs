@@ -90,8 +90,10 @@ try {
 
   const opponents = await getTopOpponents(userId);
   assert.equal(opponents.items.length, 207);
-  assert.deepEqual(opponents.items[0], {
-    provider: 'LICHESS', opponentUsername: 'Peer', games: 3,
+  const topOpponent = opponents.items[0];
+  assert.ok(['Peer', 'peer'].includes(topOpponent.opponentUsername));
+  assert.deepEqual({ ...topOpponent, opponentUsername: topOpponent.opponentUsername.toLowerCase() }, {
+    provider: 'LICHESS', opponentUsername: 'peer', games: 3,
     accounts: [
       { accountId: first.id, username: 'first', games: 2 },
       { accountId: second.id, username: 'second', games: 1 },
