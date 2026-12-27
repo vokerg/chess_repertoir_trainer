@@ -9,6 +9,7 @@ import type {
   LichessConnectionStatus,
   LichessDisconnectResponse,
 } from '@chess-trainer/contracts/lichess';
+import type { UpdateExternalAccountRequest } from '@chess-trainer/contracts/external-accounts';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/api/api.service';
 import type {
@@ -158,7 +159,11 @@ export class AccountsApiService {
   }
 
   setActive(accountId: number, isActive: boolean): Observable<ExternalAccount> {
-    return this.api.patch<ExternalAccount>(`/me/accounts/${accountId}`, { isActive });
+    return this.api.patch<ExternalAccount>(`/me/accounts/${accountId}`, { isActive } satisfies UpdateExternalAccountRequest);
+  }
+
+  setArchived(accountId: number, isArchived: boolean): Observable<ExternalAccount> {
+    return this.api.patch<ExternalAccount>(`/me/accounts/${accountId}`, { isArchived } satisfies UpdateExternalAccountRequest);
   }
 
   setDefaultProgressAccount(accountId: number | null): Observable<DefaultProgressAccountResponse> {

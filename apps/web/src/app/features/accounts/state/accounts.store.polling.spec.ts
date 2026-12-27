@@ -66,6 +66,7 @@ function account(): ExternalAccount {
     displayName: null,
     providerUserId: null,
     isActive: true,
+    isArchived: false,
     isDefaultProgressAccount: false,
     lastSyncAt: null,
     syncCursorTime: null,

@@ -452,6 +452,17 @@ export class AccountsStore {
     }
   }
 
+  async toggleArchived(account: ExternalAccount): Promise<void> {
+    this.clearMessages();
+    try {
+      const updated = await firstValueFrom(this.api.setArchived(account.id, !account.isArchived));
+      this.patchAccount(updated);
+      this.notice.set(`${updated.username}: automatic refresh ${updated.isArchived ? 'paused' : 'enabled'}.`);
+    } catch (error) {
+      this.error.set(readApiError(error, 'Could not update account archive status.'));
+    }
+  }
+
   async setDefaultProgressAccount(account: ExternalAccount): Promise<void> {
     this.settingDefaultProgressAccountId.set(account.id);
     this.clearMessages();

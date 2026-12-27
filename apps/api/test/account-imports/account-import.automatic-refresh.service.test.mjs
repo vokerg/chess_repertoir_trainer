@@ -98,7 +98,7 @@ function createService({ accountIds, decisions = new Map(), throwForAccountId = 
         async evaluateAndAccept(_userId, accountId, options) {
           assert.equal(options.evaluatedAt.toISOString(), NOW.toISOString());
           if (accountId === throwForAccountId) throw new Error('snapshot read failed');
-          return decisions.get(accountId) ?? { kind: 'missingCoverage' };
+          return decisions.get(accountId) ?? { kind: 'currentCoverage' };
         },
       },
     },

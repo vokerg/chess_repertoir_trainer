@@ -105,11 +105,18 @@ export function createAccountImportAutomaticRefreshService(
             'Automatic account refresh is temporarily throttled after a failed attempt.',
             decision.retryAt,
           );
-        case 'missingCoverage':
+        case 'currentCoverage':
           return failure(
             accountId,
             'ACCOUNT_IMPORT_INVALID_RANGE',
-            'Automatic refresh requires existing recent account coverage.',
+            'Account import coverage is already current.',
+            null,
+          );
+        case 'archived':
+          return failure(
+            accountId,
+            'ACCOUNT_IMPORT_ADMISSION_BLOCKED',
+            'Automatic account refresh is disabled for an archived account.',
             null,
           );
         case 'inactive':

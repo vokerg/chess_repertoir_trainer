@@ -361,6 +361,7 @@ function account(
     username,
     displayName: username,
     isActive: true,
+    isArchived: false,
     isDefaultProgressAccount: id === 1,
   } as ExternalAccount;
 }

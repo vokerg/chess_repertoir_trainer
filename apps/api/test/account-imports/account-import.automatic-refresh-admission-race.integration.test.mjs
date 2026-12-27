@@ -22,7 +22,8 @@ try {
   });
   userId = user.id;
 
-  await verifyDeactivationWins(user.id);
+  await verifyAccountChangeWins(user.id, { isActive: false }, 'inactive');
+  await verifyAccountChangeWins(user.id, { isArchived: true }, 'archived');
   await verifyCompletedRefreshWins(user.id);
 } finally {
   if (userId !== undefined) await prisma.appUser.deleteMany({ where: { id: userId } });
@@ -31,14 +32,14 @@ try {
 
 console.log('Automatic account refresh admission race integration tests passed.');
 
-async function verifyDeactivationWins(ownerId) {
-  const { account } = await createCoveredAccount(ownerId, 'deactivate');
+async function verifyAccountChangeWins(ownerId, changes, expectedKind) {
+  const { account } = await createCoveredAccount(ownerId, expectedKind);
   const locked = deferred();
   const release = deferred();
 
-  const deactivation = prisma.$transaction(async (tx) => {
+  const accountChange = prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT "id" FROM "ExternalAccount" WHERE "id" = ${account.id} FOR UPDATE`;
-    await tx.externalAccount.update({ where: { id: account.id }, data: { isActive: false } });
+    await tx.externalAccount.update({ where: { id: account.id }, data: changes });
     locked.resolve();
     await release.promise;
   });
@@ -52,9 +53,9 @@ async function verifyDeactivationWins(ownerId) {
   await new Promise((resolve) => setTimeout(resolve, 20));
   release.resolve();
 
-  await deactivation;
+  await accountChange;
   const decision = await decisionPromise;
-  assert.equal(decision.kind, 'inactive');
+  assert.equal(decision.kind, expectedKind);
   assert.equal(
     await prisma.importRun.count({
       where: {
@@ -63,7 +64,7 @@ async function verifyDeactivationWins(ownerId) {
       },
     }),
     0,
-    'automatic admission must re-check isActive after waiting for the account lock',
+    'automatic admission must re-check account eligibility after waiting for the account lock',
   );
 }
 

@@ -8,7 +8,11 @@ import {
 import prisma from '../../prisma';
 import { AccountImportAccountNotFoundError } from './account-import.repository.prisma';
 import { accountImportRefreshAdmissionGuard } from './account-import.refresh-policy.repository.prisma';
-import { NORMAL_ACCOUNT_REFRESH_SCOPE } from './account-import.service';
+import {
+  NORMAL_ACCOUNT_REFRESH_MONTHS,
+  NORMAL_ACCOUNT_REFRESH_SCOPE,
+  shiftUtcMonths,
+} from './account-import.service';
 import { canonicalizeAccountImportScope } from './account-import.scope';
 import { admitAccountImportRunInTransaction } from './account-import.transaction.repository.prisma';
 import type { StoredAccountImportRun } from './account-import.types';
@@ -26,6 +30,9 @@ const NON_TERMINAL_IMPORT_STATUSES = [
 interface AccountRow {
   id: number;
   isActive: boolean;
+  isArchived: boolean;
+  lastSyncAt: Date | null;
+  createdAt: Date;
 }
 
 interface CoverageRow {
@@ -86,7 +93,8 @@ export type AutomaticRefreshAdmissionDecision =
       nextEligibleAt: Date;
     }
   | { kind: 'retryThrottled'; retryAt: Date }
-  | { kind: 'missingCoverage' }
+  | { kind: 'currentCoverage' }
+  | { kind: 'archived' }
   | { kind: 'inactive' };
 
 export interface AutomaticRefreshAdmissionOptions {
@@ -111,7 +119,7 @@ export function createAccountImportAutomaticRefreshRepository(
   return {
     async listActiveAccountIds(userId) {
       const accounts = await database.externalAccount.findMany({
-        where: { userId, isActive: true },
+        where: { userId, isActive: true, isArchived: false },
         select: { id: true },
         orderBy: { id: 'asc' },
       });
@@ -121,7 +129,7 @@ export function createAccountImportAutomaticRefreshRepository(
     async evaluateAndAccept(userId, accountId, options) {
       return database.$transaction(async (transaction) => {
         const accountRows = await transaction.$queryRaw<AccountRow[]>(Prisma.sql`
-          SELECT "id", "isActive"
+          SELECT "id", "isActive", "isArchived", "lastSyncAt", "createdAt"
           FROM "ExternalAccount"
           WHERE "id" = ${accountId}
             AND "userId" = ${userId}
@@ -130,6 +138,7 @@ export function createAccountImportAutomaticRefreshRepository(
         const account = accountRows[0];
         if (!account) throw new AccountImportAccountNotFoundError();
         if (!account.isActive) return { kind: 'inactive' };
+        if (account.isArchived) return { kind: 'archived' };
 
         const active = await readActiveRun(transaction, userId, accountId);
         if (active) return { kind: 'alreadyActive', run: active };
@@ -143,17 +152,18 @@ export function createAccountImportAutomaticRefreshRepository(
           LIMIT 1
         `);
         const coverage = coverageRows[0];
-        if (!coverage?.coveredThrough) return { kind: 'missingCoverage' };
 
+        const coverageEpoch = coverage?.createdAt
+          ?? await readLatestCoverageReset(transaction, userId, accountId, account.createdAt);
         const snapshot = await readSnapshot(
           transaction,
           userId,
           accountId,
           canonical.scopeHash,
-          coverage.createdAt,
+          coverageEpoch,
         );
 
-        if (snapshot.latestSuccessfulForwardAt) {
+        if (coverage?.coveredThrough && snapshot.latestSuccessfulForwardAt) {
           const nextEligibleAt = new Date(
             snapshot.latestSuccessfulForwardAt.getTime() + options.cooldownMs,
           );
@@ -215,8 +225,15 @@ export function createAccountImportAutomaticRefreshRepository(
           }
         }
 
-        if (coverage.coveredThrough >= options.evaluatedAt) {
-          return { kind: 'missingCoverage' };
+        // A previous sync timestamp determines the catch-up range only. Coverage
+        // is established by the actual provider import, including older missed games.
+        const recentStart = shiftUtcMonths(options.evaluatedAt, -NORMAL_ACCOUNT_REFRESH_MONTHS);
+        const initialStart = account.lastSyncAt && account.lastSyncAt < recentStart
+          ? account.lastSyncAt
+          : recentStart;
+        const requestedFrom = coverage?.coveredThrough ?? initialStart;
+        if (requestedFrom >= options.evaluatedAt) {
+          return { kind: 'currentCoverage' };
         }
 
         // Preserve ONB-015 refresh-specific recovery semantics before using the
@@ -229,10 +246,10 @@ export function createAccountImportAutomaticRefreshRepository(
         const admitted = await admitAccountImportRunInTransaction(transaction, {
           userId,
           accountId,
-          mode: 'INCREMENTAL_FORWARD',
+          mode: coverage?.coveredThrough ? 'INCREMENTAL_FORWARD' : 'BOUNDED_INITIAL',
           source: 'ACCOUNT_REFRESH',
           scope: NORMAL_ACCOUNT_REFRESH_SCOPE,
-          requestedFrom: coverage.coveredThrough,
+          requestedFrom,
           requestedTo: options.evaluatedAt,
           priority: AUTOMATIC_ACCOUNT_REFRESH_PRIORITY,
           windowsTotal: null,
@@ -290,6 +307,23 @@ async function requireRun(
   return run;
 }
 
+async function readLatestCoverageReset(
+  transaction: Prisma.TransactionClient,
+  userId: number,
+  accountId: number,
+  accountCreatedAt: Date,
+): Promise<Date> {
+  const rows = await transaction.$queryRaw<{ resetAt: Date | null }[]>(Prisma.sql`
+    SELECT MAX("completedAt") AS "resetAt"
+    FROM "DataLifecycleOperation"
+    WHERE "targetUserId" = ${userId}
+      AND "action" = 'PURGE_ACCOUNT_DATA'
+      AND "status" = 'COMPLETED'
+      AND "scopeJson"->>'accountId' = ${String(accountId)}
+  `);
+  return rows[0]?.resetAt ?? accountCreatedAt;
+}
+
 async function readSnapshot(
   transaction: Prisma.TransactionClient,
   userId: number,
@@ -319,7 +353,7 @@ async function readSnapshot(
         AND run."accountId" = ${accountId}
         AND run."scopeHash" = ${scopeHash}
         AND run."source" = 'ACCOUNT_REFRESH'
-        AND run."mode" = 'INCREMENTAL_FORWARD'
+        AND run."mode" IN ('BOUNDED_INITIAL', 'INCREMENTAL_FORWARD')
         AND run."priority" = ${AUTOMATIC_ACCOUNT_REFRESH_PRIORITY}
         AND run."status" = 'FAILED'
         AND run."completedAt" IS NOT NULL

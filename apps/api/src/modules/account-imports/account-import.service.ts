@@ -267,7 +267,7 @@ async function createRun(
   return { importRun: toAccountImportRun(run) };
 }
 
-function shiftUtcMonths(value: Date, months: number): Date {
+export function shiftUtcMonths(value: Date, months: number): Date {
   if (Number.isNaN(value.getTime())) throw new AccountImportRangeUnavailableError('Invalid import date.');
   const result = new Date(value.getTime());
   const day = result.getUTCDate();

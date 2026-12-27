@@ -57,7 +57,7 @@ ONB-020 implements `UNANALYSE_GAMES`, `UNINDEX_GAMES`, `PURGE_ACCOUNT_DATA`, and
 
 The account/game worker requests cancellation through the existing import/preparation control paths and cancels only affected imported-game `JobTask` rows. It waits for target durable claims and residual task work keys before mutation. Destructive game batches are deterministic, configurable, and never exceed 100 ids.
 
-Account purge deletes copied scenario data before source links can be lost to `SET NULL` cascades, deletes imported games in bounded batches, clears current coverage/rating/sync-frontier state, and retains terminal import history plus the reusable account. Account deletion performs purge first, then deletes the account and account-owned import history while independent OAuth remains and its account link becomes null.
+Account purge deletes copied scenario data before source links can be lost to `SET NULL` cascades, deletes imported games in bounded batches, clears current coverage/rating/sync-frontier state, and retains terminal import history plus the reusable account. An active, unarchived account remains eligible for automatic refresh after a purge. Archive the account before purging to keep games from being imported again. Account deletion performs purge first, then deletes the account and account-owned import history while independent OAuth remains and its account link becomes null.
 
 Legacy immediate account deletion and raw sync-cursor reset are retained only as deprecated non-mutating compatibility URLs; they no longer bypass the lifecycle coordinator.
 
