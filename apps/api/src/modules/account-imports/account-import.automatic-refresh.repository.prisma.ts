@@ -9,9 +9,8 @@ import prisma from '../../prisma';
 import { AccountImportAccountNotFoundError } from './account-import.repository.prisma';
 import { accountImportRefreshAdmissionGuard } from './account-import.refresh-policy.repository.prisma';
 import {
-  NORMAL_ACCOUNT_REFRESH_MONTHS,
   NORMAL_ACCOUNT_REFRESH_SCOPE,
-  shiftUtcMonths,
+  resolveInitialAccountRefreshStart,
 } from './account-import.service';
 import { canonicalizeAccountImportScope } from './account-import.scope';
 import { admitAccountImportRunInTransaction } from './account-import.transaction.repository.prisma';
@@ -32,6 +31,7 @@ interface AccountRow {
   isActive: boolean;
   isArchived: boolean;
   lastSyncAt: Date | null;
+  syncCursorTime: Date | null;
   createdAt: Date;
 }
 
@@ -129,7 +129,7 @@ export function createAccountImportAutomaticRefreshRepository(
     async evaluateAndAccept(userId, accountId, options) {
       return database.$transaction(async (transaction) => {
         const accountRows = await transaction.$queryRaw<AccountRow[]>(Prisma.sql`
-          SELECT "id", "isActive", "isArchived", "lastSyncAt", "createdAt"
+          SELECT "id", "isActive", "isArchived", "lastSyncAt", "syncCursorTime", "createdAt"
           FROM "ExternalAccount"
           WHERE "id" = ${accountId}
             AND "userId" = ${userId}
@@ -225,13 +225,8 @@ export function createAccountImportAutomaticRefreshRepository(
           }
         }
 
-        // A previous sync timestamp determines the catch-up range only. Coverage
-        // is established by the actual provider import, including older missed games.
-        const recentStart = shiftUtcMonths(options.evaluatedAt, -NORMAL_ACCOUNT_REFRESH_MONTHS);
-        const initialStart = account.lastSyncAt && account.lastSyncAt < recentStart
-          ? account.lastSyncAt
-          : recentStart;
-        const requestedFrom = coverage?.coveredThrough ?? initialStart;
+        const requestedFrom = coverage?.coveredThrough
+          ?? resolveInitialAccountRefreshStart(options.evaluatedAt, account);
         if (requestedFrom >= options.evaluatedAt) {
           return { kind: 'currentCoverage' };
         }

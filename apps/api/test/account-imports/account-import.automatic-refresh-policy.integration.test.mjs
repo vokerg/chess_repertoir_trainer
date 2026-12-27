@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import prismaModule from '../../dist/prisma.js';
 import { canonicalizeAccountImportScope } from '../../dist/modules/account-imports/account-import.scope.js';
+import { AccountImportService } from '../../dist/modules/account-imports/account-import.service.js';
 import { AccountImportAutomaticRefreshRepository } from '../../dist/modules/account-imports/account-import.automatic-refresh.repository.prisma.js';
 
 const prisma = prismaModule.default;
@@ -36,6 +37,40 @@ try {
   assert.equal(boundaryDecision.kind, 'accepted');
   assert.equal(boundaryDecision.run.mode, 'INCREMENTAL_FORWARD');
   assert.equal(boundaryDecision.run.priority, 10);
+
+  const oldAutomatic = await createCoveredAccount(user.id, 'long-absence-auto', 200 * 24 * HOUR);
+  const oldAutomaticDecision = await evaluate(user.id, oldAutomatic.account.id);
+  assert.equal(oldAutomaticDecision.kind, 'accepted');
+  assert.equal(oldAutomaticDecision.run.mode, 'INCREMENTAL_FORWARD');
+  assert.equal(oldAutomaticDecision.run.requestedFrom.toISOString(), oldAutomatic.coverage.coveredThrough.toISOString());
+  assert.equal(oldAutomaticDecision.run.requestedTo.toISOString(), NOW.toISOString());
+
+  const oldManual = await createCoveredAccount(user.id, 'long-absence-manual', 200 * 24 * HOUR);
+  const manualForward = await AccountImportService.createNormalRefreshForUser(user.id, oldManual.account.id, NOW);
+  assert.equal(manualForward.importRun.mode, 'INCREMENTAL_FORWARD');
+  assert.equal(manualForward.importRun.requestedFrom, oldManual.coverage.coveredThrough.toISOString());
+  assert.equal(manualForward.importRun.requestedTo, NOW.toISOString());
+
+  const cursor = new Date('2026-01-15T00:00:00.000Z');
+  const noCoverage = await prisma.externalAccount.create({
+    data: {
+      userId: user.id,
+      provider: 'CHESS_COM',
+      username: `onb-025-long-absence-no-coverage-${suffix}`,
+      lastSyncAt: new Date('2026-02-01T00:00:00.000Z'),
+      syncCursorTime: cursor,
+    },
+  });
+  const manualInitial = await AccountImportService.createNormalRefreshForUser(user.id, noCoverage.id, NOW);
+  assert.equal(manualInitial.importRun.mode, 'BOUNDED_INITIAL');
+  assert.equal(manualInitial.importRun.requestedFrom, cursor.toISOString());
+  assert.equal(manualInitial.importRun.requestedTo, NOW.toISOString());
+
+  const brandNew = await prisma.externalAccount.create({
+    data: { userId: user.id, provider: 'LICHESS', username: `onb-025-new-${suffix}` },
+  });
+  const brandNewInitial = await AccountImportService.createNormalRefreshForUser(user.id, brandNew.id, NOW);
+  assert.equal(brandNewInitial.importRun.requestedFrom, '2026-05-31T18:00:00.000Z');
 
   const throttled = await createCoveredAccount(user.id, 'throttled', 25 * HOUR);
   await createAutomaticFailure(user.id, throttled.account.id, NOW.getTime() - 20 * MINUTE);

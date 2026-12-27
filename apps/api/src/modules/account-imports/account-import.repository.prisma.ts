@@ -161,6 +161,10 @@ export interface AccountImportRepository {
   createRun(input: CreateAccountImportRunInput): Promise<StoredAccountImportRun>;
   getRun(userId: number, importRunId: number): Promise<StoredAccountImportRun | null>;
   getActiveRunForAccount(userId: number, accountId: number): Promise<StoredAccountImportRun | null>;
+  getPreviousSyncDates(userId: number, accountId: number): Promise<{
+    lastSyncAt: Date | null;
+    syncCursorTime: Date | null;
+  }>;
   getCoverage(
     userId: number,
     accountId: number,
@@ -321,6 +325,15 @@ export function createAccountImportRepository(
       `);
       const row = rows[0];
       return row ? toStoredRun(row) : null;
+    },
+
+    async getPreviousSyncDates(userId, accountId) {
+      const account = await database.externalAccount.findFirst({
+        where: { id: accountId, userId },
+        select: { lastSyncAt: true, syncCursorTime: true },
+      });
+      if (!account) throw new AccountImportAccountNotFoundError();
+      return account;
     },
 
     async getCoverage(userId, accountId, scope) {

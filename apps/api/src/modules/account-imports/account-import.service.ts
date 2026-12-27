@@ -92,7 +92,10 @@ export const AccountImportService = {
       NORMAL_ACCOUNT_REFRESH_SCOPE,
     );
     const requestedFrom = coverage?.coveredThrough
-      ?? shiftUtcMonths(requestedTo, -NORMAL_ACCOUNT_REFRESH_MONTHS);
+      ?? resolveInitialAccountRefreshStart(
+        requestedTo,
+        await AccountImportRepository.getPreviousSyncDates(userId, accountId),
+      );
 
     if (requestedFrom >= requestedTo) {
       throw new AccountImportRangeUnavailableError('Account import coverage is already current.');
@@ -267,7 +270,20 @@ async function createRun(
   return { importRun: toAccountImportRun(run) };
 }
 
-export function shiftUtcMonths(value: Date, months: number): Date {
+export function resolveInitialAccountRefreshStart(
+  requestedTo: Date,
+  previous: { lastSyncAt: Date | null; syncCursorTime: Date | null },
+): Date {
+  // Previous sync dates extend the requested range only. The provider import
+  // must still prove coverage over every window of that range.
+  let requestedFrom = shiftUtcMonths(requestedTo, -NORMAL_ACCOUNT_REFRESH_MONTHS);
+  for (const date of [previous.lastSyncAt, previous.syncCursorTime]) {
+    if (date && date < requestedFrom) requestedFrom = date;
+  }
+  return requestedFrom;
+}
+
+function shiftUtcMonths(value: Date, months: number): Date {
   if (Number.isNaN(value.getTime())) throw new AccountImportRangeUnavailableError('Invalid import date.');
   const result = new Date(value.getTime());
   const day = result.getUTCDate();

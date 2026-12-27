@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { computed, DestroyRef, Injectable, inject, signal } from '@angular/core';
 import type {
   AccountImportRun,
@@ -12,14 +13,17 @@ const ACTIVE_IMPORT_STATUSES = new Set<AccountImportStatus>([
 ]);
 const ACTIVE_POLL_INTERVAL_MS = 2_000;
 const IDLE_POLL_INTERVAL_MS = 15_000;
+const AUTOMATIC_REFRESH_RECHECK_INTERVAL_MS = 24 * 60 * 60 * 1_000;
 const MAX_RECENT_IMPORTS = 3;
 
 @Injectable({ providedIn: 'root' })
 export class AccountImportSessionStore {
   private readonly api = inject(AccountImportBootstrapApiService);
+  private readonly document = inject(DOCUMENT);
   private initializationInFlight: Promise<void> | null = null;
   private initializingSessionKey: string | null = null;
   private initializedSessionKey: string | null = null;
+  private lastAutomaticRefreshAttemptAt = 0;
   private storeGeneration = 0;
   private pollTimer?: ReturnType<typeof setTimeout>;
   private readonly historyState = signal<AccountImportRun[]>([]);
@@ -75,7 +79,7 @@ export class AccountImportSessionStore {
     }
 
     const generation = this.storeGeneration;
-    const task = this.performInitialization(sessionKey, generation);
+    const task = this.evaluateAutomaticRefresh(sessionKey, generation);
     this.initializationInFlight = task;
     this.initializingSessionKey = sessionKey;
     try {
@@ -103,24 +107,26 @@ export class AccountImportSessionStore {
     this.initializationInFlight = null;
     this.initializingSessionKey = null;
     this.initializedSessionKey = null;
+    this.lastAutomaticRefreshAttemptAt = 0;
     this.responseState.set(null);
     this.errorState.set(null);
   }
 
-  private async performInitialization(sessionKey: string, generation: number): Promise<void> {
+  private async evaluateAutomaticRefresh(sessionKey: string, generation: number): Promise<void> {
+    this.lastAutomaticRefreshAttemptAt = Date.now();
     this.errorState.set(null);
     try {
       const response = await firstValueFrom(this.api.refreshStaleAccounts());
       if (!this.isCurrent(sessionKey, generation)) return;
 
       this.responseState.set(response);
-      const runs: Record<number, AccountImportRun> = {};
+      const runs = new Map(this.historyState().map((run) => [run.id, run]));
       for (const item of response.items) {
         if (item.status === 'accepted' || item.status === 'alreadyActive') {
-          runs[item.accountId] = item.importRun;
+          runs.set(item.importRun.id, item.importRun);
         }
       }
-      this.historyState.set(Object.values(runs));
+      this.historyState.set([...runs.values()].sort(compareNewestFirst));
     } catch (error) {
       if (this.isCurrent(sessionKey, generation)) {
         this.errorState.set(readError(error));
@@ -138,6 +144,16 @@ export class AccountImportSessionStore {
 
   private async refreshHistory(generation: number): Promise<void> {
     try {
+      const sessionKey = this.initializedSessionKey;
+      if (
+        sessionKey !== null
+        && generation === this.storeGeneration
+        && this.document.visibilityState === 'visible'
+        && Date.now() - this.lastAutomaticRefreshAttemptAt >= AUTOMATIC_REFRESH_RECHECK_INTERVAL_MS
+      ) {
+        await this.evaluateAutomaticRefresh(sessionKey, generation);
+      }
+      if (generation !== this.storeGeneration) return;
       const [active, recent] = await Promise.all([
         firstValueFrom(this.api.listImports(true)),
         firstValueFrom(this.api.listImports(false)),
@@ -150,7 +166,7 @@ export class AccountImportSessionStore {
       }
       const runs = [...byId.values()]
         .filter((run) => run.mode !== 'LEGACY_SYNC')
-        .sort((left, right) => right.createdAt.localeCompare(left.createdAt) || right.id - left.id);
+        .sort(compareNewestFirst);
       this.historyState.set(runs);
       this.pollErrorState.set(null);
       if (runs.some((run) => !this.usernamesState()[run.accountId])) {
@@ -176,6 +192,10 @@ export class AccountImportSessionStore {
     return generation === this.storeGeneration
       && (this.initializedSessionKey === null || this.initializedSessionKey === sessionKey);
   }
+}
+
+function compareNewestFirst(left: AccountImportRun, right: AccountImportRun): number {
+  return right.createdAt.localeCompare(left.createdAt) || right.id - left.id;
 }
 
 function readError(error: unknown, fallback = 'Automatic account refresh could not be evaluated.'): string {

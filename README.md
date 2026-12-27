@@ -72,7 +72,7 @@ The shared chess domain owns deterministic move validation, fixed-path opponent 
 
 - Track multiple Lichess and Chess.com accounts.
 - Synchronize finished games from either provider.
-- Active accounts refresh automatically when a web session starts and the 24-hour cooldown has elapsed. Accounts without import coverage establish it automatically, starting with the recent three months or the previous sync time if older. Archive an account to stop automatic refresh while keeping manual imports available. Existing accepted imports continue.
+- Active accounts refresh automatically when a web session starts or a visible authenticated tab rechecks after 24 hours, subject to the server cooldown. Refresh catches up from the last verified coverage timestamp regardless of time away. Accounts without import coverage establish it from the recent three months, extending back to an older previous sync time or cursor if available. Archive an account to stop automatic refresh while keeping manual imports available. Existing accepted imports continue.
 - Use the account settings actions for a bounded recent refresh, one older three-month expansion, or an explicit full supported Lichess-history import; the page states the included scope and exclusions.
 - Browse `/games` with SQL-backed filtering, cursor pagination, deep-linkable filter state, responsive evidence cards, and durable processing status.
 - Heart imported games into **Liked games**, or organize them into multiple named **Game libraries** from the Games submenu. Create, rename, and delete libraries without deleting their games (web).

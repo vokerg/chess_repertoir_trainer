@@ -75,7 +75,7 @@ const accountImportModule: FastifyPluginAsyncZod = async (app) => {
       operationId: 'refreshStaleExternalAccounts',
       tags: ['Account Imports'],
       summary: 'Evaluate stale owned accounts for automatic refresh',
-      description: 'Bodyless authenticated bootstrap command. It evaluates active owned accounts, persists eligible incremental-forward work, reuses existing active imports, and returns without provider traversal.',
+      description: 'Bodyless authenticated bootstrap command. It evaluates active owned accounts, persists eligible initial or incremental-forward work, reuses existing active imports, and returns without provider traversal.',
       response: {
         200: automaticAccountRefreshResponseSchema,
         401: unauthorizedResponseSchema,

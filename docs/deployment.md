@@ -197,9 +197,9 @@ Account-import stale-after must also remain more than twice its heartbeat interv
 
 ### Automatic account refresh
 
-The authenticated web session bootstrap calls `POST /api/me/account-imports/automatic-refresh`. Active, unarchived accounts are eligible. A successful normal forward refresh starts a rolling 24-hour cooldown. Without existing normal import coverage, the automatic command accepts a bounded initial import covering the last three months or the previous sync time when older. Only provider-proved windows establish coverage. Automatic initial and forward failures use the existing persisted retry policy.
+The authenticated web session bootstrap calls `POST /api/me/account-imports/automatic-refresh`. Open authenticated tabs also recheck at most once per 24 hours while visible, including after a long inactive period. Active, unarchived accounts are eligible. A successful normal forward refresh starts a rolling 24-hour cooldown. With existing normal import coverage, both manual and automatic refresh start at its exact covered-through timestamp, even after months or years away. Without coverage, both accept an initial import covering at least the last three months, extended to the earlier previous sync time or sync cursor when present. Only provider-proved windows establish coverage. Automatic initial and forward failures use the existing persisted retry policy.
 
-`PATCH /api/me/accounts/:id` accepts `isArchived`, which defaults to `false` for existing and new accounts. Archiving excludes the account from future automatic scheduling. Explicit refresh, backfill, and accepted imports remain available. Unarchiving makes the account eligible at the next session bootstrap. To keep purged game data from being automatically imported again, archive the account before purging it.
+`PATCH /api/me/accounts/:id` accepts `isArchived`, which defaults to `false` for existing and new accounts. Archiving excludes the account from future automatic scheduling. Explicit refresh, backfill, and accepted imports remain available. Unarchiving makes the account eligible at the next automatic check. To keep purged game data from being automatically imported again, archive the account before purging it.
 
 ### Account-import cutover rollout and rollback
 
