@@ -36,7 +36,8 @@ try {
       provider: 'LICHESS',
       username: `onb-025-no-coverage-${suffix}`,
       lastSyncAt: new Date(Date.now() - 180 * 24 * HOUR),
-      createdAt: new Date(Date.now() - 181 * 24 * HOUR),
+      syncCursorTime: new Date(Date.now() - 190 * 24 * HOUR),
+      createdAt: new Date(Date.now() - 191 * 24 * HOUR),
     },
   });
   const throttled = await createCoveredAccount(devUser.id, 'LICHESS', 'throttled', 25);
@@ -82,7 +83,7 @@ try {
     assert.equal(firstItems.get(fresh.account.id)?.status, 'fresh');
     assert.equal(firstItems.get(noCoverage.id)?.status, 'accepted');
     assert.equal(firstItems.get(noCoverage.id)?.importRun.mode, 'BOUNDED_INITIAL');
-    assert.equal(firstItems.get(noCoverage.id)?.importRun.requestedFrom, noCoverage.lastSyncAt.toISOString());
+    assert.equal(firstItems.get(noCoverage.id)?.importRun.requestedFrom, noCoverage.syncCursorTime.toISOString());
     assert.equal(firstItems.get(noCoverage.id)?.importRun.priority, 10);
     assert.equal(firstItems.has(archived.account.id), false);
     assert.equal(firstItems.has(archivedNoCoverage.id), false);

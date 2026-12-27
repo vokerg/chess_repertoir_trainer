@@ -88,6 +88,32 @@ describe('AccountImportSessionStore', () => {
     expect(store.visibleRuns()).toEqual([]);
   }));
 
+  it('reevaluates automatic refresh when a long-idle authenticated tab becomes visible', fakeAsync(() => {
+    let now = Date.now();
+    spyOn(Date, 'now').and.callFake(() => now);
+    const visibility = spyOnProperty(document, 'visibilityState', 'get').and.returnValue('hidden');
+    api.refreshStaleAccounts.and.returnValue(of({ items: [] }));
+    void store.initialize(7, 1);
+    flushMicrotasks();
+    tick(0);
+
+    now += 120 * 24 * 60 * 60 * 1_000;
+    tick(15_000);
+    expect(api.refreshStaleAccounts).toHaveBeenCalledTimes(1);
+
+    visibility.and.returnValue('visible');
+    const catchUp = accountImportRun(5, 101);
+    api.refreshStaleAccounts.and.returnValue(of({ items: [{ accountId: 101, status: 'accepted', importRun: catchUp }] }));
+    api.listImports.and.returnValue(of({ items: [catchUp] }));
+    tick(15_000);
+    expect(api.refreshStaleAccounts).toHaveBeenCalledTimes(2);
+    expect(store.activeRuns()).toEqual([catchUp]);
+
+    tick(2_000);
+    expect(api.refreshStaleAccounts).toHaveBeenCalledTimes(2);
+    store.reset();
+  }));
+
   it('discards an in-flight history response after session reset', fakeAsync(() => {
     const response = new Subject<{ items: AccountImportRun[] }>();
     api.refreshStaleAccounts.and.returnValue(of({ items: [] }));
