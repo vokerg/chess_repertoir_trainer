@@ -1,3 +1,4 @@
+import type { UpdateExternalAccountRequest } from '@chess-trainer/contracts/external-accounts';
 import prisma from '../prisma';
 
 export type ExternalProvider = 'LICHESS' | 'CHESS_COM';
@@ -71,7 +72,7 @@ export const ExternalAccountService = {
     return withDefaultProgressFlag(account, await getDefaultProgressAccountId(userId));
   },
 
-  updateForUser: async (userId: number, id: number, data: { displayName?: string | null; isActive?: boolean }) => {
+  updateForUser: async (userId: number, id: number, data: UpdateExternalAccountRequest) => {
     const existing = await prisma.externalAccount.findFirst({ where: { id, userId } });
     if (!existing) return null;
 

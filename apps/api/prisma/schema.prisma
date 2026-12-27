@@ -84,6 +84,7 @@ model ExternalAccount {
   displayName            String?
   providerUserId         String?
   isActive               Boolean                 @default(true)
+  isArchived             Boolean                 @default(false)
   lastSyncAt             DateTime?
   syncCursorTime         DateTime?
   lastSyncRunId          Int?

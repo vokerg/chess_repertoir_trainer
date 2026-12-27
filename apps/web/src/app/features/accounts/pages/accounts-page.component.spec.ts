@@ -21,6 +21,7 @@ describe('AccountsPageComponent', () => {
     displayName: 'Training account',
     providerUserId: null,
     isActive: true,
+    isArchived: false,
     isDefaultProgressAccount: false,
     lastSyncAt: '2026-08-05T04:00:00.000Z',
     syncCursorTime: '2026-08-01T00:00:00.000Z',
@@ -51,6 +52,7 @@ describe('AccountsPageComponent', () => {
         'isImportControlling',
         'setDefaultProgressAccount',
         'toggleActive',
+        'toggleArchived',
         'openLifecycle',
         'closeLifecycle',
         'setLifecycleAction',
@@ -105,6 +107,18 @@ describe('AccountsPageComponent', () => {
   });
 
   afterEach(() => fixture.destroy());
+
+  it('offers archive and unarchive controls independently of import activity', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    const archive = root.querySelector<HTMLButtonElement>('button[aria-label="Archive tester (automatic refresh)"]')!;
+    expect(archive.disabled).toBeFalse();
+    archive.click();
+    expect(store.toggleArchived).toHaveBeenCalledWith(account);
+    store.accounts.set([{ ...account, isArchived: true }]);
+    fixture.detectChanges();
+    expect(buttonLabels(root)).toContain('Unarchive account');
+    expect(root.textContent).toContain('Archived');
+  });
 
   it('renders persisted import evidence instead of raw cursor state', () => {
     const root = fixture.nativeElement as HTMLElement;

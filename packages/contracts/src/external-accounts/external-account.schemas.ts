@@ -11,12 +11,19 @@ export const externalAccountResponseSchema = z.object({
   displayName: z.string().nullable(),
   providerUserId: z.string().nullable(),
   isActive: z.boolean(),
+  isArchived: z.boolean(),
   lastSyncAt: z.iso.datetime({ offset: true }).nullable(),
   syncCursorTime: z.iso.datetime({ offset: true }).nullable(),
   lastSyncRunId: z.number().int().positive().nullable(),
   createdAt: z.iso.datetime({ offset: true }),
   updatedAt: z.iso.datetime({ offset: true }),
   isDefaultProgressAccount: z.boolean(),
+});
+
+export const updateExternalAccountRequestSchema = z.object({
+  displayName: z.string().min(1).nullable().optional(),
+  isActive: z.boolean().optional(),
+  isArchived: z.boolean().optional(),
 });
 
 export const externalAccountListResponseSchema = z.array(externalAccountResponseSchema);
@@ -140,6 +147,7 @@ export const accountRatingStatsResponseSchema = z.object({
 });
 
 export type ExternalAccountProvider = z.infer<typeof externalAccountProviderSchema>;
+export type UpdateExternalAccountRequest = z.infer<typeof updateExternalAccountRequestSchema>;
 export type ExternalAccountResponse = z.infer<typeof externalAccountResponseSchema>;
 export type ExternalAccountDeleteResponse = z.infer<typeof externalAccountDeleteResponseSchema>;
 export type DefaultProgressAccountResponse = z.infer<typeof defaultProgressAccountResponseSchema>;

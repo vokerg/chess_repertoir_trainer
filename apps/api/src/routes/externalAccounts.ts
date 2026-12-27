@@ -37,17 +37,13 @@ import {
   externalAccountListResponseSchema,
   externalAccountResponseSchema,
   externalAccountWorkflowSummaryResponseSchema,
+  updateExternalAccountRequestSchema,
 } from '@chess-trainer/contracts/external-accounts';
 
 const createAccountSchema = z.object({
   provider: z.enum(['LICHESS', 'CHESS_COM']),
   username: z.string().min(1),
   displayName: z.string().min(1).optional(),
-});
-
-const updateAccountSchema = z.object({
-  displayName: z.string().min(1).nullable().optional(),
-  isActive: z.boolean().optional(),
 });
 
 const defaultProgressAccountSchema = z.object({
@@ -396,7 +392,7 @@ const externalAccountsRoutes: FastifyPluginAsyncZod = async (app) => {
     {
       schema: accountSchema('updateExternalAccount', 'Update external account metadata', {
         params: accountIdParamsSchema,
-        body: updateAccountSchema,
+        body: updateExternalAccountRequestSchema,
         response: {
           200: externalAccountResponseSchema,
           400: validationErrorResponseSchema,

@@ -26,11 +26,17 @@ try {
   const concurrent = await createCoveredAccount(devUser.id, 'CHESS_COM', 'concurrent', 25);
   const fresh = await createCoveredAccount(devUser.id, 'LICHESS', 'fresh', 23);
   const inactive = await createCoveredAccount(devUser.id, 'LICHESS', 'inactive', 25, false);
+  const archived = await createCoveredAccount(devUser.id, 'CHESS_COM', 'archived', 25);
+  const archivedNoCoverage = await prisma.externalAccount.create({
+    data: { userId: devUser.id, provider: 'CHESS_COM', username: `archived-no-coverage-${suffix}`, isArchived: true },
+  });
   const noCoverage = await prisma.externalAccount.create({
     data: {
       userId: devUser.id,
       provider: 'LICHESS',
       username: `onb-025-no-coverage-${suffix}`,
+      lastSyncAt: new Date(Date.now() - 180 * 24 * HOUR),
+      createdAt: new Date(Date.now() - 181 * 24 * HOUR),
     },
   });
   const throttled = await createCoveredAccount(devUser.id, 'LICHESS', 'throttled', 25);
@@ -53,6 +59,15 @@ try {
   try {
     await app.ready();
 
+    const archivedResponse = await app.inject({
+      method: 'PATCH',
+      url: `/api/me/accounts/${archived.account.id}`,
+      payload: { isArchived: true },
+    });
+    assert.equal(archivedResponse.statusCode, 200, archivedResponse.body);
+    assert.equal(archivedResponse.json().isArchived, true);
+    assert.equal(archivedResponse.json().isActive, true);
+
     const first = await app.inject({
       method: 'POST',
       url: '/api/me/account-imports/automatic-refresh',
@@ -65,8 +80,22 @@ try {
     assert.equal(firstItems.get(stale.account.id)?.importRun.source, 'ACCOUNT_REFRESH');
     assert.equal(firstItems.get(stale.account.id)?.importRun.priority, 10);
     assert.equal(firstItems.get(fresh.account.id)?.status, 'fresh');
-    assert.equal(firstItems.get(noCoverage.id)?.status, 'failed');
-    assert.equal(firstItems.get(noCoverage.id)?.code, 'ACCOUNT_IMPORT_INVALID_RANGE');
+    assert.equal(firstItems.get(noCoverage.id)?.status, 'accepted');
+    assert.equal(firstItems.get(noCoverage.id)?.importRun.mode, 'BOUNDED_INITIAL');
+    assert.equal(firstItems.get(noCoverage.id)?.importRun.requestedFrom, noCoverage.lastSyncAt.toISOString());
+    assert.equal(firstItems.get(noCoverage.id)?.importRun.priority, 10);
+    assert.equal(firstItems.has(archived.account.id), false);
+    assert.equal(firstItems.has(archivedNoCoverage.id), false);
+
+    const manualArchived = await app.inject({ method: 'POST', url: `/api/me/accounts/${archived.account.id}/sync` });
+    assert.equal(manualArchived.statusCode, 202, manualArchived.body);
+    assert.equal(manualArchived.json().importRun.priority, 100);
+
+    const unarchive = await app.inject({
+      method: 'PATCH', url: `/api/me/accounts/${archivedNoCoverage.id}`, payload: { isArchived: false },
+    });
+    assert.equal(unarchive.statusCode, 200, unarchive.body);
+    assert.equal(unarchive.json().isArchived, false);
     assert.equal(firstItems.get(throttled.account.id)?.status, 'failed');
     assert.equal(firstItems.get(throttled.account.id)?.code, 'ACCOUNT_IMPORT_RETRY_THROTTLED');
     assert.equal(firstItems.has(inactive.account.id), false, 'inactive accounts are not evaluated');
@@ -88,6 +117,26 @@ try {
       method: 'POST',
       url: '/api/me/account-imports/automatic-refresh',
     });
+    const unarchivedItem = staleAgain.json().items.find((item) => item.accountId === archivedNoCoverage.id);
+    assert.equal(unarchivedItem?.status, 'accepted');
+    assert.equal(unarchivedItem?.importRun.mode, 'BOUNDED_INITIAL');
+    const initialRun = firstItems.get(noCoverage.id).importRun;
+    await prisma.importRun.update({
+      where: { id: initialRun.id },
+      data: { status: 'FAILED', completedAt: new Date(), errorCode: 'PROVIDER_TEMPORARY' },
+    });
+    const failedInitial = await app.inject({ method: 'POST', url: '/api/me/account-imports/automatic-refresh' });
+    assert.equal(failedInitial.json().items.find((item) => item.accountId === noCoverage.id)?.code, 'ACCOUNT_IMPORT_RETRY_THROTTLED');
+    await prisma.importRun.update({
+      where: { id: initialRun.id },
+      data: { completedAt: new Date(Date.now() - 16 * MINUTE) },
+    });
+    const retryInitial = await app.inject({ method: 'POST', url: '/api/me/account-imports/automatic-refresh' });
+    const retriedInitial = retryInitial.json().items.find((item) => item.accountId === noCoverage.id)?.importRun;
+    assert.equal(retriedInitial?.retryOfImportRunId, initialRun.id);
+    assert.equal(retriedInitial?.mode, 'BOUNDED_INITIAL');
+    assert.equal(retriedInitial?.requestedFrom, initialRun.requestedFrom);
+
     const staleAgainItem = staleAgain.json().items.find((item) => item.accountId === stale.account.id);
     assert.equal(staleAgainItem?.status, 'alreadyActive');
     assert.equal(staleAgainItem?.importRun.id, firstItems.get(stale.account.id)?.importRun.id);

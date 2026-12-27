@@ -30,6 +30,7 @@ describe('AccountsStore', () => {
       'cancelImport',
       'retryImport',
       'setActive',
+      'setArchived',
       'setDefaultProgressAccount',
       'getLichessConnection',
       'startLichessConnection',
@@ -79,6 +80,21 @@ describe('AccountsStore', () => {
     expect(store.importRunForAccount(failedAccount.id)?.status).toBe('FAILED');
     expect(store.isImportActive(completedAccount.id)).toBeFalse();
     expect(store.isImportActive(failedAccount.id)).toBeFalse();
+  });
+
+  it('archives an account while keeping it active for manual refresh', async () => {
+    const original = account(1, 'tracked', true);
+    const archived = { ...original, isArchived: true };
+    store.accounts.set([original]);
+    api.setArchived.and.returnValue(of(archived));
+
+    await store.toggleArchived(original);
+
+    expect(api.setArchived).toHaveBeenCalledWith(original.id, true);
+    expect(store.accounts()).toEqual([archived]);
+    api.syncAccount.and.returnValue(of({ importRun: importRun(100, archived.id, 'QUEUED') }));
+    await store.syncActiveAccounts();
+    expect(api.syncAccount).toHaveBeenCalledWith(archived.id);
   });
 
   it('queues refreshes for active accounts independently and keeps durable run state', async () => {
@@ -287,6 +303,7 @@ function account(id: number, username: string, isActive: boolean): ExternalAccou
     displayName: null,
     providerUserId: null,
     isActive,
+    isArchived: false,
     lastSyncAt: null,
     syncCursorTime: null,
     lastSyncRunId: null,

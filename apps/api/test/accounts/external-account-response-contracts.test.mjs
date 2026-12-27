@@ -6,6 +6,7 @@ import {
   defaultProgressAccountResponseSchema,
   externalAccountListResponseSchema,
   externalAccountResponseSchema,
+  updateExternalAccountRequestSchema,
 } from '@chess-trainer/contracts/external-accounts';
 import { buildApp } from '../../dist/app.js';
 import prismaModule from '../../dist/prisma.js';
@@ -20,6 +21,7 @@ const account = {
   displayName: null,
   providerUserId: 'lichess-17',
   isActive: true,
+  isArchived: false,
   lastSyncAt: '2026-08-14T18:00:00.000Z',
   syncCursorTime: null,
   lastSyncRunId: 91,
@@ -99,6 +101,8 @@ const ratingStats = {
 };
 
 assert.deepEqual(externalAccountResponseSchema.parse(account), account);
+assert.deepEqual(updateExternalAccountRequestSchema.parse({ isArchived: true }), { isArchived: true });
+assert.equal(updateExternalAccountRequestSchema.safeParse({ isArchived: "true" }).success, false);
 assert.deepEqual(externalAccountListResponseSchema.parse([account]), [account]);
 assert.deepEqual(
   defaultProgressAccountResponseSchema.parse({
@@ -265,6 +269,7 @@ async function verifyHttpBoundary() {
     assert.equal(created.syncCursorTime, null);
     assert.equal(created.lastSyncRunId, null);
     assert.equal(created.isDefaultProgressAccount, false);
+    assert.equal(created.isArchived, false);
     assert.equal(typeof created.createdAt, 'string');
     assert.equal(typeof created.updatedAt, 'string');
 

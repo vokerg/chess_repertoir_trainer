@@ -117,6 +117,7 @@ function account(id: number, overrides: Partial<ExternalAccount> = {}): External
     displayName: null,
     providerUserId: null,
     isActive: true,
+    isArchived: false,
     lastSyncAt: null,
     syncCursorTime: null,
     lastSyncRunId: null,

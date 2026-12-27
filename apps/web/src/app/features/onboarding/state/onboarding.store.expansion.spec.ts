@@ -62,6 +62,7 @@ function account(): ExternalAccount {
     username: 'player',
     displayName: 'player',
     isActive: true,
+    isArchived: false,
     isDefaultProgressAccount: true,
   } as ExternalAccount;
 }

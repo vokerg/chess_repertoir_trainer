@@ -203,6 +203,7 @@ function account(
     username,
     displayName: username,
     isActive,
+    isArchived: false,
     isDefaultProgressAccount,
   } as ExternalAccount;
 }
