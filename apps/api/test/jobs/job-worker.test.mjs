@@ -285,6 +285,90 @@ for (const failingOperation of ['recoverStaleTasks', 'skipOrphanedTasks']) {
   assert.equal(claimCount, 0, 'shutdown interrupts maintenance retry without claiming work');
 }
 
+// Database failures at every scheduler boundary must keep the worker alive.
+for (const failingOperation of ['claimNextTask', 'hasHigherPriorityRunnableWork', 'touchJobRun']) {
+  const warnings = [];
+  const recoveryMessages = [];
+  const executed = [];
+  const claims = [task(50, 50, 100), task(51, 50, 100), task(52, 50, 100)];
+  let failures = 0;
+  let worker;
+  const failTemporarily = () => {
+    if (failures === 2) return;
+    const code = failures++ === 0 ? 'P1017' : 'P2028';
+    throw Object.assign(new Error('Database temporarily unavailable'), { code });
+  };
+  const repository = fakeRepository({
+    claimNextTask: async () => {
+      if (failingOperation === 'claimNextTask') failTemporarily();
+      return claims.shift() ?? null;
+    },
+    hasHigherPriorityRunnableWork: async () => {
+      if (failingOperation === 'hasHigherPriorityRunnableWork') failTemporarily();
+      return false;
+    },
+    touchJobRun: async () => {
+      if (failingOperation === 'touchJobRun') failTemporarily();
+    },
+  });
+  const executors = new JobTaskExecutorRegistry([{
+    kind: 'INDEX_GAMES',
+    async execute(claim) {
+      executed.push(claim.id);
+      if (executed.length === 3) worker.requestStop('Scheduling recovery test complete.');
+      return 'COMPLETED';
+    },
+  }]);
+  worker = createJobWorker({
+    repository, executors, config,
+    logger: {
+      ...logger,
+      warn: (context) => warnings.push(context),
+      info: (_context, message) => {
+        if (message.includes('database operations recovered')) recoveryMessages.push(message);
+      },
+    },
+  });
+  await worker.run();
+  assert.deepEqual(executed, [50, 51, 52], 'tasks complete once after the scheduler recovers');
+  assert.deepEqual(warnings.map(({ retryDelayMs }) => retryDelayMs), [5, 10]);
+  assert.equal(recoveryMessages.length, 1);
+}
+
+{
+  let claimCount = 0;
+  let retryStartedResolve;
+  const retryStarted = new Promise((resolve) => { retryStartedResolve = resolve; });
+  const worker = createJobWorker({
+    repository: fakeRepository({
+      claimNextTask: async () => {
+        claimCount += 1;
+        // Prisma initialization errors carry errorCode instead of code.
+        throw Object.assign(new Error('Cannot reach database'), { errorCode: 'P1001' });
+      },
+    }),
+    executors: new JobTaskExecutorRegistry([{ kind: 'INDEX_GAMES', async execute() {} }]),
+    config: { ...config, pollIntervalMs: 60_000 },
+    logger: { ...logger, warn: ({ retryDelayMs }) => retryStartedResolve(retryDelayMs) },
+  });
+  const runPromise = worker.run();
+  assert.equal(await retryStarted, 30_000, 'retry delay is capped');
+  worker.requestStop('Stop during scheduler backoff.');
+  await runPromise;
+  assert.equal(claimCount, 1, 'shutdown interrupts backoff without another claim');
+}
+
+{
+  const failure = Object.assign(new Error('Unexpected schema error'), { code: 'P2022' });
+  const worker = createJobWorker({
+    repository: fakeRepository({ claimNextTask: async () => { throw failure; } }),
+    executors: new JobTaskExecutorRegistry([{ kind: 'INDEX_GAMES', async execute() {} }]),
+    config,
+    logger,
+  });
+  await assert.rejects(worker.run(), (error) => error === failure);
+}
+
 console.log('Persistent job worker scheduling tests passed.');
 
 function task(id, jobRunId, priority) {

@@ -38,6 +38,19 @@ type ExecutionOutcome =
   | { ok: true; status: JobTaskExecutionStatus }
   | { ok: false; error: unknown };
 
+const MAX_RETRY_DELAY_MS = 30_000;
+
+// Retry known database availability, transaction and connection-pool failures.
+const RETRYABLE_DATABASE_CODES = new Set([
+  'P1001', 'P1002', 'P1008', 'P1017', 'P2024', 'P2028', 'P2034',
+]);
+
+function isRetryableDatabaseError(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  const code = 'code' in error ? error.code : 'errorCode' in error ? error.errorCode : undefined;
+  return typeof code === 'string' && RETRYABLE_DATABASE_CODES.has(code);
+}
+
 const consoleLogger: JobWorkerLogger = {
   info(context, message) {
     console.info(message, context);
@@ -73,6 +86,21 @@ export function createJobWorker(input: CreateJobWorkerInput): JobWorker {
       running = true;
       let slice: SchedulingSlice | null = null;
       let nextMaintenanceAt = 0;
+      let retryDelayMs = 0;
+
+      const retry = async (error: unknown, message: string) => {
+        retryDelayMs = Math.min(
+          MAX_RETRY_DELAY_MS,
+          retryDelayMs === 0 ? input.config.pollIntervalMs : retryDelayMs * 2,
+        );
+        logger.warn({ err: error, retryDelayMs }, message);
+        await waitForPoll(retryDelayMs);
+      };
+      const reportRecovery = () => {
+        if (retryDelayMs === 0) return;
+        retryDelayMs = 0;
+        logger.info({}, 'Persistent job worker database operations recovered');
+      };
 
       logger.info({}, 'Persistent job worker started');
 
@@ -83,8 +111,7 @@ export function createJobWorker(input: CreateJobWorkerInput): JobWorker {
               await runMaintenance(input.repository, input.config, logger, now);
               await input.runScheduledRetention?.();
             } catch (error) {
-              logger.warn({ err: error }, 'Persistent job worker maintenance failed; retrying');
-              await waitForIdle();
+              await retry(error, 'Persistent job worker maintenance failed; retrying');
               continue;
             }
             if (stopRequested) break;
@@ -97,74 +124,85 @@ export function createJobWorker(input: CreateJobWorkerInput): JobWorker {
               loggedEmptyRegistry = true;
               logger.info({}, 'No persistent job executors are registered; worker is idle');
             }
+            reportRecovery();
             await waitForIdle();
             continue;
           }
           loggedEmptyRegistry = false;
 
-          let claimedTask: ClaimedJobTask | null = null;
-          if (slice && slice.processed < input.config.sliceSize) {
-            const shouldPreempt = await input.repository.hasHigherPriorityRunnableWork(
-              slice.priority,
-              supportedKinds,
-            );
-            if (stopRequested) break;
-
-            if (!shouldPreempt) {
-              claimedTask = await input.repository.claimNextTask({
+          try {
+            let claimedTask: ClaimedJobTask | null = null;
+            if (slice && slice.processed < input.config.sliceSize) {
+              const shouldPreempt = await input.repository.hasHigherPriorityRunnableWork(
+                slice.priority,
                 supportedKinds,
-                jobRunId: slice.jobRunId,
-              });
+              );
+              if (stopRequested) break;
+
+              if (!shouldPreempt) {
+                claimedTask = await input.repository.claimNextTask({
+                  supportedKinds,
+                  jobRunId: slice.jobRunId,
+                });
+                if (stopRequested) {
+                  if (claimedTask) await releaseClaimDuringShutdown(claimedTask);
+                  break;
+                }
+              }
+            }
+
+            if (!claimedTask && slice) {
+              await input.repository.touchJobRun(slice.jobRunId);
+              slice = null;
+              if (stopRequested) break;
+            }
+
+            if (!claimedTask) {
+              claimedTask = await input.repository.claimNextTask({ supportedKinds });
               if (stopRequested) {
                 if (claimedTask) await releaseClaimDuringShutdown(claimedTask);
                 break;
               }
+              if (!claimedTask) {
+                reportRecovery();
+                await waitForIdle();
+                continue;
+              }
+              slice = {
+                jobRunId: claimedTask.jobRunId,
+                priority: claimedTask.priority,
+                processed: 0,
+              };
             }
-          }
 
-          if (!claimedTask && slice) {
-            await input.repository.touchJobRun(slice.jobRunId);
-            slice = null;
-            if (stopRequested) break;
-          }
-
-          if (!claimedTask) {
-            claimedTask = await input.repository.claimNextTask({ supportedKinds });
             if (stopRequested) {
-              if (claimedTask) await releaseClaimDuringShutdown(claimedTask);
+              await releaseClaimDuringShutdown(claimedTask);
               break;
             }
-            if (!claimedTask) {
-              await waitForIdle();
-              continue;
+
+            await executeClaimedTask(
+              claimedTask,
+              input.repository,
+              input.executors,
+              input.config,
+              logger,
+            );
+
+            input.idleSchedule?.noteWork();
+            if (slice && slice.jobRunId === claimedTask.jobRunId) {
+              slice.processed += 1;
+              if (slice.processed >= input.config.sliceSize) {
+                await input.repository.touchJobRun(slice.jobRunId);
+                slice = null;
+              }
             }
-            slice = {
-              jobRunId: claimedTask.jobRunId,
-              priority: claimedTask.priority,
-              processed: 0,
-            };
-          }
-
-          if (stopRequested) {
-            await releaseClaimDuringShutdown(claimedTask);
-            break;
-          }
-
-          await executeClaimedTask(
-            claimedTask,
-            input.repository,
-            input.executors,
-            input.config,
-            logger,
-          );
-
-          input.idleSchedule?.noteWork();
-          if (slice && slice.jobRunId === claimedTask.jobRunId) {
-            slice.processed += 1;
-            if (slice.processed >= input.config.sliceSize) {
-              await input.repository.touchJobRun(slice.jobRunId);
-              slice = null;
-            }
+            reportRecovery();
+          } catch (error) {
+            if (!isRetryableDatabaseError(error)) throw error;
+            // A claim may have committed before the connection was lost. Keep the
+            // durable claim intact and let stale recovery handle ambiguous outcomes.
+            nextMaintenanceAt = 0;
+            await retry(error, 'Persistent job worker scheduling failed; retrying');
           }
         }
       } finally {
