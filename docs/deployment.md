@@ -143,6 +143,8 @@ JOB_WORKER_SLICE_SIZE=25
 JOB_WORKER_SHUTDOWN_TIMEOUT_MS=30000
 ```
 
+The job worker retries transient database failures during maintenance and scheduling, including connection loss and transaction timeouts. Its retry delay doubles from the configured poll interval up to 30 seconds, and normal polling resumes after successful scheduling. During an outage, peer worker loops remain running and durable claims with uncertain outcomes are recovered by the existing stale-claim scan. Unexpected scheduling errors still cause the worker process to exit unsuccessfully. Shutdown interrupts the retry delay.
+
 The stale timeout must remain more than twice the heartbeat interval. The platform shutdown grace period should be at least `JOB_WORKER_SHUTDOWN_TIMEOUT_MS`; that budget covers executor abort, retained cancellation leases, terminal-retention work, and Prisma disconnection. The worker exits unsuccessfully if complete cleanup exceeds the budget.
 
 ### Optional scheduled scans for an idle worker
